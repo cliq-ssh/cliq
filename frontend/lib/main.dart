@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:cliq/modules/settings/provider/log_service.provider.dart';
 import 'package:cliq/modules/settings/provider/sync.provider.dart';
+import 'package:cliq/shared/data/database.dart';
 import 'package:cliq/shared/data/store.dart';
 import 'package:cliq/shared/model/localized_exception.dart';
 import 'package:cliq/shared/model/router.model.dart';
@@ -43,6 +44,7 @@ void main() async {
     SharedPreferences.setPrefix('cliq.');
     await EasyLocalization.ensureInitialized();
     await KeyValueStore.init();
+    await CliqDatabase.initializeEncryption();
     await PasswordCipher.init();
 
     await _configureWindow();
