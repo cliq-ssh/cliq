@@ -5,6 +5,12 @@ complexity:
   LongMethod:
     excludes:
       - '**/test/**'
+      - '**/db/migration/**'
+
+naming:
+  ClassNaming:
+    excludes:
+      - '**/db/migration/**'
 
 style:
   UnusedImport:
