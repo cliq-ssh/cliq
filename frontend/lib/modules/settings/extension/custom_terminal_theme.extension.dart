@@ -2,8 +2,20 @@ import 'package:cliq/shared/data/database.dart';
 import 'package:flterm/flterm.dart';
 
 extension CustomTerminalThemeExtension on CustomTerminalTheme {
-  TerminalTheme toTerminalTheme() {
-    return .new(palette: toColorPalette(), selection: toSelectionTheme());
+  TerminalTheme toTerminalTheme({
+    required CursorShape shape,
+    required Duration blinkInterval,
+  }) {
+    return .new(
+      cursor: .new(
+        shape: shape,
+        blinkInterval: blinkInterval,
+        color: .fixed(cursor),
+        text: .fixed(cursorText),
+      ),
+      palette: toColorPalette(),
+      selection: toSelectionTheme(),
+    );
   }
 
   ColorPalette toColorPalette() {

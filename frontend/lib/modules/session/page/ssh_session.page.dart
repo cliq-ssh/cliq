@@ -59,6 +59,9 @@ class _SshSessionPageState extends ConsumerState<SshSessionPage>
     final scrollbackSize = useStore(.sshScrollbackSize);
     final bellSound = useStore(.terminalBellSound);
 
+    final terminalCursorShape = useStore(.terminalCursorShape);
+    final terminalCursorBlinkInterval = useStore(.terminalCursorBlinkInterval);
+
     final zoom = ref.watch(
       terminalZoomProvider.select((m) => m[widget.sessionId] ?? 0),
     );
@@ -205,7 +208,10 @@ class _SshSessionPageState extends ConsumerState<SshSessionPage>
       defaultTerminalTheme.value,
     );
 
-    final baseTheme = effectiveTerminalTheme.toTerminalTheme();
+    final baseTheme = effectiveTerminalTheme.toTerminalTheme(
+      shape: terminalCursorShape.value,
+      blinkInterval: Duration(milliseconds: terminalCursorBlinkInterval.value),
+    );
 
     return GenericSessionPage(
       session: session,

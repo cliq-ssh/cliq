@@ -33,4 +33,11 @@ class const TerminalTypography({
     'fontFamily': fontFamily,
     'fontSize': fontSize,
   };
+
+  TerminalTypography copyWith({String? fontFamily, int? fontSize}) {
+    return TerminalTypography(
+      fontFamily: fontFamily ?? this.fontFamily,
+      fontSize: fontSize ?? this.fontSize,
+    );
+  }
 }

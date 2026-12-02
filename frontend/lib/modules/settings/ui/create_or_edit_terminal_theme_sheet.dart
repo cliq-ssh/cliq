@@ -185,7 +185,7 @@ class CreateOrEditTerminalThemeSheet extends HookConsumerWidget {
 
       if (doesExist) {
         await Commons.showToast(
-          'terminal_themes_already_exist'.tr(),
+          'terminal_themes.already_exist'.tr(),
           prefix: const Icon(LucideIcons.fileExclamationPoint),
         );
         return;
@@ -259,11 +259,8 @@ class CreateOrEditTerminalThemeSheet extends HookConsumerWidget {
                           controller: controller,
                           onChange: (_) => setState(() {}),
                         ),
-                        label: Text(
-                          'terminal_themes_theme_colors.$labelKey'.tr(),
-                        ),
-                        hint: 'terminal_themes_theme_add_color_placeholder'
-                            .tr(),
+                        label: Text('terminal_themes.colors.$labelKey'.tr()),
+                        hint: 'terminal_theme.add_color_placeholder'.tr(),
                         validator: (value) => Validators.chain(context, [
                           Validators.nonEmpty,
                           Validators.hexColor,
@@ -293,8 +290,8 @@ class CreateOrEditTerminalThemeSheet extends HookConsumerWidget {
           children: [
             FTextFormField(
               control: .managed(controller: nameCtrl),
-              label: Text('terminal_themes_theme_add_label'.tr()),
-              hint: 'terminal_themes_theme_add_label_placeholder'.tr(),
+              label: Text('terminal_theme.add_label'.tr()),
+              hint: 'terminal_theme.add_label_placeholder'.tr(),
               validator: (s) => Validators.nonEmpty(context, s),
             ),
             Wrap(

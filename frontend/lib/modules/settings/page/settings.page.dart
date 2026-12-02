@@ -8,9 +8,8 @@ import 'package:cliq/modules/settings/page/known_hosts_settings.page.dart';
 import 'package:cliq/modules/settings/page/licenses.page.dart';
 import 'package:cliq/modules/settings/page/logs_settings.page.dart';
 import 'package:cliq/modules/settings/page/shortcuts_settings.page.dart';
-import 'package:cliq/modules/settings/page/ssh_sftp_settings.page.dart';
 import 'package:cliq/modules/settings/page/sync_settings.page.dart';
-import 'package:cliq/modules/settings/page/terminal_theme_settings.page.dart';
+import 'package:cliq/modules/settings/page/terminal_settings.page.dart';
 import 'package:cliq/modules/settings/provider/sync.provider.dart';
 import 'package:cliq/modules/settings/ui/version_indicator.dart';
 import 'package:cliq/modules/vaults/provider/vault_service.provider.dart';
@@ -151,12 +150,13 @@ class const _SettingsOverview() extends HookConsumerWidget {
                             settingsPage: const KnownHostsSettingsPage(),
                           ),
                           buildSettingsTile(
-                            prefix: LucideIcons.swatchBook,
+                            prefix: LucideIcons.terminal,
                             suffix: LucideIcons.chevronRight,
-                            settingsPage: const TerminalThemeSettingsPage(),
+                            settingsPage: const TerminalSettingsPage(),
                           ),
                         ],
                       ),
+
                       FTileGroup(
                         label: Text('app'.tr()),
                         children: [
@@ -176,11 +176,6 @@ class const _SettingsOverview() extends HookConsumerWidget {
                               suffix: LucideIcons.chevronRight,
                               settingsPage: const ShortcutsSettingsPage(),
                             ),
-                          buildSettingsTile(
-                            prefix: LucideIcons.terminal,
-                            suffix: LucideIcons.chevronRight,
-                            settingsPage: const SshSftpSettingsPage(),
-                          ),
                           buildSettingsTile(
                             prefix: LucideIcons.fileText,
                             suffix: LucideIcons.chevronRight,

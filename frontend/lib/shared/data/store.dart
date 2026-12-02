@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const int defaultSshScrollbackSize = 2000;
-const CursorTheme defaultCursorTheme = .new();
+const CursorShape defaultCursorShape = .bar;
 
 enum StoreKey<T> {
   developerMode<bool>('developer_mode', type: bool, defaultValue: kDebugMode),
@@ -126,12 +126,12 @@ enum StoreKey<T> {
     type: bool,
     defaultValue: true,
   ),
-  terminalCursorStyle<CursorTheme>(
-    'terminal_cursor_style',
-    type: CursorTheme,
-    defaultValue: defaultCursorTheme,
-    fromValue: _cursorThemeFromValue,
-    toValue: _cursorThemeToValue,
+  terminalCursorShape<CursorShape>(
+    'terminal_cursor_shape',
+    type: CursorShape,
+    defaultValue: defaultCursorShape,
+    fromValue: _cursorShapeFromValue,
+    toValue: _enumToValue,
   ),
   terminalCursorBlinkInterval<int>(
     'terminal_cursor_blink_interval',
@@ -199,17 +199,8 @@ enum StoreKey<T> {
   static EntityCardViewType? _entityCardViewTypeFromValue(String? value) =>
       _enumFromValue(value, EntityCardViewType.values);
 
-  static String? _cursorThemeToValue(CursorTheme? value) {
-    if (value == null) return null;
-    // TODO: implement
-    return '';
-  }
-
-  static CursorTheme? _cursorThemeFromValue(String? value) {
-    if (value == null) return null;
-    // TODO: implement
-    return const CursorTheme();
-  }
+  static CursorShape? _cursorShapeFromValue(String? value) =>
+      _enumFromValue(value, CursorShape.values);
 
   static String? _routeOptionsToValue(RouteOptions? value) {
     if (value == null) return null;
