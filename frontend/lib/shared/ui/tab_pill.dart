@@ -168,7 +168,7 @@ class const TabPill({
                   ),
                 ),
                 child: Padding(
-                  padding: const .only(left: 8, right: 6),
+                  padding: const .only(left: 6, right: 6),
                   child: Row(
                     mainAxisSize: .min,
                     mainAxisAlignment: .spaceBetween,
