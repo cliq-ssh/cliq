@@ -2,7 +2,7 @@ import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.DetektCreateBaselineTask
 
 plugins {
-    val kotlinVersion = "2.4.21"
+    val kotlinVersion = "2.5.0"
     // Kotlin
     kotlin("jvm") version kotlinVersion
     kotlin("plugin.spring") version kotlinVersion
@@ -34,7 +34,7 @@ group = "sh.cliq"
 version = "0.0.1"
 description = "Open source SSH & SFTP client with focus on security and portability"
 
-val targetJvmVersion = 26
+val targetJvmVersion = 27
 
 java {
     toolchain {
