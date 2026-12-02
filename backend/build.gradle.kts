@@ -15,7 +15,7 @@ plugins {
     id("io.spring.dependency-management") version "1.1.7"
 
     // Linter and Formatter
-    id("dev.detekt") version "2.0.0-alpha.6"
+    id("dev.detekt") version "2.0.0-alpha.7"
 }
 
 // Fixes: https://github.com/detekt/detekt/issues/6198
@@ -71,7 +71,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-actuator")
 
     // Rate limiting
-    val bucket4JVersion = "8.22.0"
+    val bucket4JVersion = "8.23.0"
     implementation("com.bucket4j:bucket4j_jdk17-core:$bucket4JVersion")
     implementation("com.bucket4j:bucket4j_jdk17-caffeine:$bucket4JVersion")
 
@@ -104,13 +104,13 @@ dependencies {
 
     // E-Mail
     implementation("org.springframework.boot:spring-boot-starter-mail")
-    implementation("io.pebbletemplates:pebble-spring-boot-starter:4.1.3")
+    implementation("io.pebbletemplates:pebble-spring-boot-starter:4.2.0")
 
     // Validation
     implementation("org.springframework.boot:spring-boot-starter-validation")
 
     // OpenAPI
-    val springdocVersion = "3.2.0"
+    val springdocVersion = "3.2.1"
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-api:$springdocVersion")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:$springdocVersion")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-scalar:$springdocVersion")
@@ -151,20 +151,20 @@ dependencies {
     testImplementation("org.apache.commons:commons-email2-jakarta:2.0.0-M1")
 
     // Mockito
-    testImplementation("org.mockito:mockito-core:5.24.0")
-    testImplementation("org.mockito:mockito-junit-jupiter:5.24.0")
+    testImplementation("org.mockito:mockito-core:5.25.0")
+    testImplementation("org.mockito:mockito-junit-jupiter:5.25.0")
     testImplementation("org.mockito.kotlin:mockito-kotlin:6.4.0")
 
     // AssertJ
     testImplementation("org.assertj:assertj-core:3.27.7")
 
     // Kotlin specifics
-    testImplementation("org.awaitility:awaitility-kotlin:4.3.0")
+    testImplementation("org.awaitility:awaitility-kotlin:4.4.0")
 
     // Linting
 
     // Detekt
-    detektPlugins("dev.detekt:detekt-rules-ktlint-wrapper:2.0.0-alpha.6")
+    detektPlugins("dev.detekt:detekt-rules-ktlint-wrapper:2.0.0-alpha.7")
 }
 
 kotlin {

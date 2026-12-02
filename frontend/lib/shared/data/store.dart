@@ -18,6 +18,11 @@ const CursorTheme defaultCursorTheme = .new();
 
 enum StoreKey<T> {
   developerMode<bool>('developer_mode', type: bool, defaultValue: kDebugMode),
+  databaseEncryptionKey<String?>(
+    'database_encryption_key',
+    type: String,
+    isSecure: true,
+  ),
   syncHost<RouteOptions?>(
     'sync_host',
     type: RouteOptions,
@@ -167,6 +172,9 @@ enum StoreKey<T> {
       KeyValueStore._instance.readAsStringAsync(this);
 
   void write(T value) => KeyValueStore._instance.write(this, value);
+
+  Future<void> writeAsync(T value) =>
+      KeyValueStore._instance.write(this, value);
 
   FutureOr<void> delete() => KeyValueStore._instance.delete(this);
 

@@ -37,7 +37,7 @@ class SrpService(
         val verifier = BigIntegerUtils.fromHex(user.srpVerifier)
         val salt = BigIntegerUtils.fromHex(user.srpSalt)
         if (salt == null || verifier == null) {
-            logger.error("Salt: \"${salt}\"or verifier \"${verifier}\" is null for user ${user.id}")
+            logger.error("""Salt: "$salt"or verifier "$verifier" is null for user "${user.id}"""")
 
             throw IllegalStateException("Salt or verifier is null for user ${user.id}")
         }
