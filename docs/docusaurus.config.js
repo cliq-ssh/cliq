@@ -106,8 +106,8 @@ const config = {
             title: 'Docs',
             items: [
               {
-                label: 'Getting Started',
-                to: '/docs/welcome',
+                label: 'Backend Deployment',
+                to: '/docs/backend/deployment',
               },
             ],
           },
@@ -139,6 +139,7 @@ const config = {
       prism: {
         theme: prismThemes.github,
         darkTheme: prismThemes.dracula,
+        additionalLanguages: ['bash', 'yaml'],
       },
     }),
 };
