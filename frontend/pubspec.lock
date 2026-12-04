@@ -538,10 +538,10 @@ packages:
     dependency: "direct main"
     description:
       name: forui
-      sha256: de5e4b3a2f6601c76dfaf49a49e1c1dc854867ce1399df992ce5657e251799de
+      sha256: b9652d6bc56109bc3210dc94606b8ec7e3a8513bf583d23a452c02eb17fa8bb5
       url: "https://pub.dev"
     source: hosted
-    version: "0.28.0"
+    version: "0.28.1"
   forui_hooks:
     dependency: "direct main"
     description:
