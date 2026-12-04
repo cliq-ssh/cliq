@@ -538,10 +538,10 @@ packages:
     dependency: "direct main"
     description:
       name: forui
-      sha256: de5e4b3a2f6601c76dfaf49a49e1c1dc854867ce1399df992ce5657e251799de
+      sha256: b9652d6bc56109bc3210dc94606b8ec7e3a8513bf583d23a452c02eb17fa8bb5
       url: "https://pub.dev"
     source: hosted
-    version: "0.28.0"
+    version: "0.28.1"
   forui_hooks:
     dependency: "direct main"
     description:
@@ -770,10 +770,10 @@ packages:
     dependency: "direct main"
     description:
       name: lucide_flutter
-      sha256: "4e3d4ab9d394999568a778f7bb9b6100cc93b6935146587de958abfb3a09fcac"
+      sha256: "1d08798b99e083b4cff841a529a9318d5bf772ff97d0e38ea3a308b3a408dbda"
       url: "https://pub.dev"
     source: hosted
-    version: "1.86.0"
+    version: "1.87.0"
   macos_window_utils:
     dependency: "direct main"
     description:

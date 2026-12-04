@@ -1,0 +1,13 @@
+version: 1
+
+project:
+  name: cliq
+  display_name: cliq
+  app_id: sh.cliq.cliq
+  description: "cliq: Portable and secure SSH and SFTP client."
+  homepage: https://www.cliq.sh/
+  icon: assets/icon/icon.png
+  license: AGPL-3.0
+  maintainer: Jason Lessenich <jasonlessenich@gmail.com>
+
+output: dist/
