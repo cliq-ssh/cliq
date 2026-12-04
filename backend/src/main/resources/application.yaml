@@ -67,9 +67,9 @@ spring:
       ddl-auto: none
     open-in-view: true
   datasource:
-    url: jdbc:postgresql://\${POSTGRES_HOST}:\${POSTGRES_PORT}/\${POSTGRES_DB}
-    username: \${POSTGRES_USER}
-    password: \${POSTGRES_PASSWORD}
+    url: \${DATABASE_URL}
+    username: \${DATABASE_USERNAME}
+    password: \${DATABASE_PASSWORD}
   flyway:
     enabled: true
     baseline-on-migrate: true

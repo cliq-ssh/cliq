@@ -18,8 +18,8 @@ services:
       KC_DB_URL_HOST: db
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://db:5432/${KEYCLOAK_DB_NAME}
-      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
-      KC_DB_USERNAME: ${POSTGRES_USER}
+      KC_DB_PASSWORD: ${DATABASE_PASSWORD}
+      KC_DB_USERNAME: ${DATABASE_USERNAME}
 
       # Features
       KC_HEALTH_ENABLED: true
@@ -39,16 +39,16 @@ services:
     init: true
     environment:
       TZ: ${TZ}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${DATABASE_USERNAME}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+      POSTGRES_DB: ${DATABASE_NAME}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
       - postgres-data:/var/lib/postgresql
       - ./docker/postgres/init:/docker-entrypoint-initdb.d
     healthcheck:
-      test: [ "CMD-SHELL", "sh -c 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB} || exit 1'" ]
+      test: [ "CMD-SHELL", "sh -c 'pg_isready -U ${DATABASE_USERNAME} -d ${DATABASE_NAME} || exit 1'" ]
       interval: 10s
       timeout: 3s
       retries: 3
