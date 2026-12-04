@@ -37,7 +37,7 @@ dependencies:
   drift_flutter: 0.3.1
   sqlite3: ^3.9.2
   path_provider: ^2.1.6
-  forui: 0.28.0
+  forui: 0.28.1
   forui_hooks: 0.28.0
   uuid: 4.6.0
   simple_icons: ^16.23.0
