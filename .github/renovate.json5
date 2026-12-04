@@ -8,6 +8,22 @@
         "frontend/macos/",
         "frontend/ios/"
     ],
+    "customManagers": [
+        // Update FASTFORGE_VERSION in frontend-build.yaml workflow
+        {
+            "customType": "regex",
+            "managerFilePatterns": [
+                "/^\\.github/workflows/frontend-build\\.yaml$/"
+            ],
+            "matchStrings": [
+                "FASTFORGE_VERSION: (?<currentValue>[^\\s]+)"
+            ],
+            "depNameTemplate": "fastforgedev/fastforge",
+            "datasourceTemplate": "github-releases",
+            "versioningTemplate": "semver",
+            "extractVersionTemplate": "^v(?<version>.*)$"
+        }
+    ],
     "packageRules": [
         {
           "matchPackageNames": ["*"],
