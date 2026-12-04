@@ -29,6 +29,9 @@ defaults:
   run:
     working-directory: ./frontend  # Change the working directory to /frontend
 
+env:
+  FASTFORGE_VERSION: 0.7.2
+
 # Limits the permissions for the actions
 permissions:
   contents: read
@@ -45,6 +48,7 @@ jobs:
 
       - &write-build-metadata
         name: Write build metadata
+        id: write-build-metadata
         shell: bash
         env:
           RELEASE_CHANNEL: ${{ inputs.release-channel }}
@@ -62,6 +66,7 @@ jobs:
               CLIQ_GIT_SHA_SHORT: $gitShaShort,
               CLIQ_RELEASE_CHANNEL: $releaseChannel
             }' > build_metadata.json
+          echo "dart-defines=$(jq -c '{CLIQ_VERSION, CLIQ_BUILD_NUMBER, CLIQ_GIT_SHA, CLIQ_GIT_SHA_SHORT, CLIQ_RELEASE_CHANNEL}' build_metadata.json)" >> "$GITHUB_OUTPUT"
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -129,32 +134,27 @@ jobs:
 
       - *write-build-metadata
 
-      - name: Install Inno Setup
-        run: choco install innosetup -y
-
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: ${{ matrix.flutter-channel }}
           cache: true
 
-      - &install-fastforge
-        name: Install fastforge
-        run: dart pub global activate fastforge
+      - &setup-fastforge
+        uses: fastforgedev/actions/setup@48e39c45303705b8ab3eeea5700cd40ed3c38d93
+        with:
+          fastforge-version: ${{ env.FASTFORGE_VERSION }}
 
       - *get-flutter-dependencies
 
       - name: Build Windows Installer (${{ matrix.arch }})
-        run: |
-          $metadata = Get-Content build_metadata.json | ConvertFrom-Json
-          fastforge package `
-            --platform windows `
-            --targets exe `
-            "--build-dart-define=CLIQ_VERSION=$($metadata.CLIQ_VERSION)" `
-            "--build-dart-define=CLIQ_BUILD_NUMBER=$($metadata.CLIQ_BUILD_NUMBER)" `
-            "--build-dart-define=CLIQ_GIT_SHA=$($metadata.CLIQ_GIT_SHA)" `
-            "--build-dart-define=CLIQ_GIT_SHA_SHORT=$($metadata.CLIQ_GIT_SHA_SHORT)" `
-            "--build-dart-define=CLIQ_RELEASE_CHANNEL=$($metadata.CLIQ_RELEASE_CHANNEL)"
+        uses: fastforgedev/actions/package@48e39c45303705b8ab3eeea5700cd40ed3c38d93
+        with:
+          platform: windows
+          target: exe
+          working-directory: frontend
+          output: dist/
+          dart-define: ${{ steps.write-build-metadata.outputs.dart-defines }}
 
       - name: Rename EXE
         run: mv dist/**/*.exe dist/cliq-windows-${{ matrix.arch }}.exe
@@ -178,28 +178,24 @@ jobs:
 
       - *write-build-metadata
 
-      - name: Install dependencies
-        run: npm install -g appdmg
-
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
           cache: true
 
-      - *install-fastforge
+      - *setup-fastforge
+
       - *get-flutter-dependencies
 
       - name: Build macOS Installer
-        run: |
-          fastforge package \
-            --platform macos \
-            --targets dmg \
-            --build-dart-define="CLIQ_VERSION=$(jq -r '.CLIQ_VERSION' build_metadata.json)" \
-            --build-dart-define="CLIQ_BUILD_NUMBER=$(jq -r '.CLIQ_BUILD_NUMBER' build_metadata.json)" \
-            --build-dart-define="CLIQ_GIT_SHA=$(jq -r '.CLIQ_GIT_SHA' build_metadata.json)" \
-            --build-dart-define="CLIQ_GIT_SHA_SHORT=$(jq -r '.CLIQ_GIT_SHA_SHORT' build_metadata.json)" \
-            --build-dart-define="CLIQ_RELEASE_CHANNEL=$(jq -r '.CLIQ_RELEASE_CHANNEL' build_metadata.json)"
+        uses: fastforgedev/actions/package@48e39c45303705b8ab3eeea5700cd40ed3c38d93
+        with:
+          platform: macos
+          target: dmg
+          working-directory: frontend
+          output: dist/
+          dart-define: ${{ steps.write-build-metadata.outputs.dart-defines }}
 
       - name: Rename DMG
         run: mv dist/**/*.dmg dist/cliq-macos.dmg
@@ -267,19 +263,17 @@ jobs:
           channel: ${{ matrix.flutter-channel }}
           cache: true
 
-      - *install-fastforge
+      - *setup-fastforge
       - *get-flutter-dependencies
 
       - name: Build Linux AppImage
-        run: |
-          fastforge package \
-            --platform linux \
-            --targets appimage \
-            --build-dart-define="CLIQ_VERSION=$(jq -r '.CLIQ_VERSION' build_metadata.json)" \
-            --build-dart-define="CLIQ_BUILD_NUMBER=$(jq -r '.CLIQ_BUILD_NUMBER' build_metadata.json)" \
-            --build-dart-define="CLIQ_GIT_SHA=$(jq -r '.CLIQ_GIT_SHA' build_metadata.json)" \
-            --build-dart-define="CLIQ_GIT_SHA_SHORT=$(jq -r '.CLIQ_GIT_SHA_SHORT' build_metadata.json)" \
-            --build-dart-define="CLIQ_RELEASE_CHANNEL=$(jq -r '.CLIQ_RELEASE_CHANNEL' build_metadata.json)"
+        uses: fastforgedev/actions/package@48e39c45303705b8ab3eeea5700cd40ed3c38d93
+        with:
+          platform: linux
+          target: appimage
+          working-directory: frontend
+          output: dist/
+          dart-define: ${{ steps.write-build-metadata.outputs.dart-defines }}
 
       - name: Rename AppImage
         run: mv dist/**/*.AppImage dist/cliq-linux-${{ matrix.arch }}.AppImage
@@ -321,19 +315,17 @@ jobs:
           channel: ${{ matrix.flutter-channel }}
           cache: true
 
-      - *install-fastforge
+      - *setup-fastforge
       - *get-flutter-dependencies
 
       - name: Build Linux deb
-        run: |
-          fastforge package \
-            --platform linux \
-            --targets deb \
-            --build-dart-define="CLIQ_VERSION=$(jq -r '.CLIQ_VERSION' build_metadata.json)" \
-            --build-dart-define="CLIQ_BUILD_NUMBER=$(jq -r '.CLIQ_BUILD_NUMBER' build_metadata.json)" \
-            --build-dart-define="CLIQ_GIT_SHA=$(jq -r '.CLIQ_GIT_SHA' build_metadata.json)" \
-            --build-dart-define="CLIQ_GIT_SHA_SHORT=$(jq -r '.CLIQ_GIT_SHA_SHORT' build_metadata.json)" \
-            --build-dart-define="CLIQ_RELEASE_CHANNEL=$(jq -r '.CLIQ_RELEASE_CHANNEL' build_metadata.json)"
+        uses: fastforgedev/actions/package@48e39c45303705b8ab3eeea5700cd40ed3c38d93
+        with:
+          platform: linux
+          target: deb
+          working-directory: frontend
+          output: dist/
+          dart-define: ${{ steps.write-build-metadata.outputs.dart-defines }}
 
       - name: Rename deb
         run: mv dist/**/*.deb dist/cliq-linux-${{ matrix.arch }}.deb
@@ -376,19 +368,17 @@ jobs:
           channel: ${{ matrix.flutter-channel }}
           cache: true
 
-      - *install-fastforge
+      - *setup-fastforge
       - *get-flutter-dependencies
 
       - name: Build Linux deb
-        run: |
-          fastforge package \
-            --platform linux \
-            --targets rpm \
-            --build-dart-define="CLIQ_VERSION=$(jq -r '.CLIQ_VERSION' build_metadata.json)" \
-            --build-dart-define="CLIQ_BUILD_NUMBER=$(jq -r '.CLIQ_BUILD_NUMBER' build_metadata.json)" \
-            --build-dart-define="CLIQ_GIT_SHA=$(jq -r '.CLIQ_GIT_SHA' build_metadata.json)" \
-            --build-dart-define="CLIQ_GIT_SHA_SHORT=$(jq -r '.CLIQ_GIT_SHA_SHORT' build_metadata.json)" \
-            --build-dart-define="CLIQ_RELEASE_CHANNEL=$(jq -r '.CLIQ_RELEASE_CHANNEL' build_metadata.json)"
+        uses: fastforgedev/actions/package@48e39c45303705b8ab3eeea5700cd40ed3c38d93
+        with:
+          platform: linux
+          target: rpm
+          working-directory: frontend
+          output: dist/
+          dart-define: ${{ steps.write-build-metadata.outputs.dart-defines }}
 
       - name: Rename rpm
         run: mv dist/**/*.rpm dist/cliq-linux-${{ matrix.arch }}.rpm
