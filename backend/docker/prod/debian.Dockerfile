@@ -1,4 +1,4 @@
-ARG JDK_VERSION=26
+ARG JDK_VERSION=27
 ARG JRE_VERSION=27
 
 # Stage 1: Build the application
