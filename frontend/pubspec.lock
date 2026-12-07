@@ -254,10 +254,10 @@ packages:
     description:
       path: "."
       ref: master
-      resolved-ref: f703e88c3d76d00ae456db14820fadff053fdc86
+      resolved-ref: b8461d2c9951b36b04e6a1b056ee549c3b82ecc7
       url: "https://github.com/cliq-ssh/dartssh2.git"
     source: git
-    version: "4.2.0"
+    version: "4.3.0"
   dio:
     dependency: transitive
     description:
@@ -546,10 +546,10 @@ packages:
     dependency: "direct main"
     description:
       name: forui
-      sha256: de5e4b3a2f6601c76dfaf49a49e1c1dc854867ce1399df992ce5657e251799de
+      sha256: b9652d6bc56109bc3210dc94606b8ec7e3a8513bf583d23a452c02eb17fa8bb5
       url: "https://pub.dev"
     source: hosted
-    version: "0.28.0"
+    version: "0.28.1"
   forui_hooks:
     dependency: "direct main"
     description:
@@ -786,10 +786,10 @@ packages:
     dependency: "direct main"
     description:
       name: lucide_flutter
-      sha256: "85f40562399a696196d090172335b236351a4e322e5f0e31a0967401d4978e2a"
+      sha256: "89b0af8544f06baa72452fc6a51130a40bb244b87808c2f5dfc6244b82fb169b"
       url: "https://pub.dev"
     source: hosted
-    version: "1.85.0"
+    version: "1.88.0"
   macos_window_utils:
     dependency: "direct main"
     description:
@@ -818,10 +818,10 @@ packages:
     dependency: "direct main"
     description:
       name: material_ui
-      sha256: a6b19012df437a356cbc01f8ea22a105e07194c47c9a6009da0032a0ce35c4ab
+      sha256: "222670e8b0340f8dd873b21e7a5fcc7fd1872402faa3b21848cd6d96366a3c88"
       url: "https://pub.dev"
     source: hosted
-    version: "1.11.1"
+    version: "1.12.0"
   meta:
     dependency: transitive
     description:
@@ -947,10 +947,10 @@ packages:
     dependency: transitive
     description:
       name: petitparser
-      sha256: "2f1564aadb14215e478563b5406cb80729d022158c01dc50c96013c2f7eb4790"
+      sha256: e26319313eacfffd9bd6050936e8f737348774320a1413df686c5568abfa14f8
       url: "https://pub.dev"
     source: hosted
-    version: "7.1.0"
+    version: "7.3.0"
   pinenacl:
     dependency: transitive
     description:
@@ -1131,18 +1131,18 @@ packages:
     dependency: transitive
     description:
       name: shelf_packages_handler
-      sha256: "89f967eca29607c933ba9571d838be31d67f53f6e4ee15147d5dc2934fee1b1e"
+      sha256: "7b777031586485816f79d8ea15470dcac045aee762d77b930185ae23374721ab"
       url: "https://pub.dev"
     source: hosted
-    version: "3.0.2"
+    version: "3.0.3"
   shelf_static:
     dependency: transitive
     description:
       name: shelf_static
-      sha256: "480504af9e5323899c5be26a4f6c2fc4437d50954d39842f0290f4ae733d57b4"
+      sha256: fe0820d26d78b824abb2d5bfdecf10606b586144c43b8304402c1c3fb1df62dd
       url: "https://pub.dev"
     source: hosted
-    version: "1.2.0"
+    version: "1.2.1"
   shelf_web_socket:
     dependency: transitive
     description:
@@ -1216,10 +1216,10 @@ packages:
     dependency: "direct main"
     description:
       name: sqlite3
-      sha256: "1ae2e821614e7b69628ecb64273e8bc5401b14ab166ee7ea0035c35bb136cbd7"
+      sha256: "8efa54b108f59226dbbadde218c7949e87ebccbe29eb9fa69d3dede486cb1e7d"
       url: "https://pub.dev"
     source: hosted
-    version: "3.9.2"
+    version: "3.9.3"
   sqlite3_flutter_libs:
     dependency: transitive
     description:
@@ -1392,10 +1392,10 @@ packages:
     dependency: transitive
     description:
       name: url_launcher_windows
-      sha256: "6c5ad3f22cd4c38e089b81963b3cd7bb83b111b2df5dce008bb066162f42e429"
+      sha256: "6c8c27735f7fe778dce3d6e534d3b480ca58ad82432514c9d8c43bf94290e665"
       url: "https://pub.dev"
     source: hosted
-    version: "3.1.6"
+    version: "3.1.7"
   uuid:
     dependency: "direct main"
     description:
@@ -1480,10 +1480,10 @@ packages:
     dependency: transitive
     description:
       name: xml
-      sha256: "0fe8cc98946def31cbcbc8734aa4067031e6f65ea3a78a508060bfed2200bfeb"
+      sha256: e50aca797a31e0cc84de6fad87088c28adc6ea9f0cc41528c4218024e2253f59
       url: "https://pub.dev"
     source: hosted
-    version: "7.1.0"
+    version: "7.2.0"
   yaml:
     dependency: transitive
     description:

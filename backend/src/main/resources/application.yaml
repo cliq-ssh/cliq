@@ -50,7 +50,10 @@ logging:
     root: \${LOG_LEVEL_ROOT:info}
 
 server:
-  forward-headers-strategy: framework
+  request:
+    header:
+      forwarded:
+        strategy: framework
 
 spring:
   cache:
