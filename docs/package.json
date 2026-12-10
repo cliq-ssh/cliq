@@ -16,6 +16,7 @@
   "dependencies": {
     "@docusaurus/core": "3.10.2",
     "@docusaurus/preset-classic": "3.10.2",
+    "@easyops-cn/docusaurus-search-local": "^0.55.3",
     "@mdx-js/react": "^3.1.1",
     "clsx": "^2.1.1",
     "prism-react-renderer": "^2.4.1",
@@ -23,9 +24,9 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@docusaurus/faster": "3.10.2",
     "@docusaurus/module-type-aliases": "3.10.2",
-    "@docusaurus/types": "3.10.2",
-    "@docusaurus/faster": "3.10.2"
+    "@docusaurus/types": "3.10.2"
   },
   "browserslist": {
     "production": [
