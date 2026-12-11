@@ -15,7 +15,7 @@ plugins {
     id("io.spring.dependency-management") version "1.1.7"
 
     // Linter and Formatter
-    id("dev.detekt") version "2.0.0-alpha.7"
+    id("dev.detekt") version "2.0.0-alpha.8"
 }
 
 // Fixes: https://github.com/detekt/detekt/issues/6198
@@ -34,7 +34,7 @@ group = "sh.cliq"
 version = "0.0.1"
 description = "Open source SSH & SFTP client with focus on security and portability"
 
-val targetJvmVersion = 26
+val targetJvmVersion = 27
 
 java {
     toolchain {
@@ -164,7 +164,7 @@ dependencies {
     // Linting
 
     // Detekt
-    detektPlugins("dev.detekt:detekt-rules-ktlint-wrapper:2.0.0-alpha.7")
+    detektPlugins("dev.detekt:detekt-rules-ktlint-wrapper:2.0.0-alpha.8")
 }
 
 kotlin {

@@ -11,6 +11,7 @@ import sh.cliq.backend.config.OIDC_SECURITY_SCHEME_NAME
 import sh.cliq.backend.error.ApiException
 
 // Features
+// Annotation config
 @SecurityRequirements(
     SecurityRequirement(name = JWT_SECURITY_SCHEME_NAME),
     SecurityRequirement(name = OIDC_SECURITY_SCHEME_NAME),
@@ -35,7 +36,6 @@ import sh.cliq.backend.error.ApiException
         ),
     ],
 )
-// Annotation config
 @Target(AnnotationTarget.FUNCTION, AnnotationTarget.CLASS)
 @Retention(AnnotationRetention.RUNTIME)
 annotation class Authenticated
