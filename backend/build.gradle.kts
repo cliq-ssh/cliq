@@ -15,7 +15,7 @@ plugins {
     id("io.spring.dependency-management") version "1.1.7"
 
     // Linter and Formatter
-    id("dev.detekt") version "2.0.0-alpha.7"
+    id("dev.detekt") version "2.0.0-alpha.8"
 }
 
 // Fixes: https://github.com/detekt/detekt/issues/6198
