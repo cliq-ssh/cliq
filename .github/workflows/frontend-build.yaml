@@ -95,7 +95,8 @@ jobs:
       - name: Set up Java
         uses: actions/setup-java@v6
         with:
-          java-version: "27"
+          # We should use the latest LTS version of Java here
+          java-version: "25"
           distribution: "temurin"
 
       - name: Setup Flutter
@@ -132,6 +133,11 @@ jobs:
           ref: ${{ inputs.ref || github.ref }}
 
       - *write-build-metadata
+
+      # See: https://github.com/subosito/flutter-action/issues/408
+      - name: Install dependencies
+        shell: pwsh
+        run: choco install unzip -y --no-progress
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
