@@ -1,5 +1,6 @@
 import 'package:cliq/modules/connections/ui/connection_icon.dart';
 import 'package:cliq/modules/session/hook/use_ssh_session.dart';
+import 'package:cliq/modules/session/model/session.model.dart';
 import 'package:cliq/shared/model/tab.model.dart';
 import 'package:cliq/shared/provider/tab.provider.dart' show tabProvider;
 import 'package:cliq/shared/ui/hover_builder.dart';
@@ -82,13 +83,52 @@ class const TabPill({
     }
 
     buildIcon() {
+      buildBadge() {
+        if (session == null) return null;
+        final isConnecting = session.status is SessionConnecting;
+        final isError = session.status is SessionFailed;
+
+        Widget? item;
+        if (isConnecting) {
+          item = const FCircularProgress(size: .xs);
+        } else if (isError) {
+          item = Icon(
+            LucideIcons.alertCircle,
+            size: 12,
+            color: context.theme.colors.errorForeground,
+          );
+        }
+
+        if (item == null) return null;
+
+        return Positioned(
+          right: -4,
+          top: -4,
+          child: Container(
+            decoration: BoxDecoration(
+              shape: .circle,
+              color: isError
+                  ? context.theme.colors.error
+                  : cardStyleDecoration.color,
+            ),
+            padding: const .all(2),
+            child: item,
+          ),
+        );
+      }
+
       return switch (tab.content) {
         .settings => Icon(
           LucideIcons.settings,
           color: context.theme.colors.foreground,
         ),
-        .ssh ||
-        .sftp => ConnectionIcon.fromConnection(session!.connection, size: 14),
+        .ssh || .sftp => Stack(
+          clipBehavior: .none,
+          children: [
+            ConnectionIcon.fromConnection(session!.connection, size: 14),
+            ?buildBadge(),
+          ],
+        ),
         _ => null,
       };
     }
