@@ -167,48 +167,44 @@ class const ConnectionCard({
       popoverController: primaryPopoverController,
       builder: (context) {
         return TitleCard(
+          onTap: PlatformUtils.isDesktop ? null : connect,
+          onDoubleTap: PlatformUtils.isDesktop ? connect : null,
           title: Row(
             spacing: 8,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Flexible(
-                child: GestureDetector(
-                  onTap: PlatformUtils.isMobile ? connect : null,
-                  onDoubleTap: PlatformUtils.isDesktop ? connect : null,
-                  child: Row(
-                    spacing: 16,
-                    children: [
-                      ConnectionIcon.fromConnection(
-                        connection,
-                        borderRadius: 16,
-                        size: 28,
-                        padding: 10,
-                      ),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
+                child: Row(
+                  spacing: 16,
+                  children: [
+                    ConnectionIcon.fromConnection(
+                      connection,
+                      borderRadius: 16,
+                      size: 28,
+                      padding: 10,
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            connection.label,
+                            overflow: .fade,
+                            softWrap: false,
+                            style: context.theme.typography.body.lg,
+                          ),
+                          if (connection.effectiveUsername != null)
                             Text(
-                              connection.label,
-                              overflow: .fade,
-                              softWrap: false,
-                              style: context.theme.typography.body.lg,
-                            ),
-                            if (connection.effectiveUsername != null)
-                              Text(
-                                connection.effectiveUsername!,
-                                style: context.theme.typography.body.xs
-                                    .copyWith(
-                                      color:
-                                          context.theme.colors.mutedForeground,
-                                      fontWeight: .normal,
-                                    ),
+                              connection.effectiveUsername!,
+                              style: context.theme.typography.body.xs.copyWith(
+                                color: context.theme.colors.mutedForeground,
+                                fontWeight: .normal,
                               ),
-                          ],
-                        ),
+                            ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
               buildPopoverMenu(

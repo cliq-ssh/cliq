@@ -8,6 +8,7 @@ import 'package:cliq/modules/session/model/sftp_transfer_params.model.dart';
 import 'package:cliq/modules/session/page/generic_session.page.dart';
 import 'package:cliq/modules/session/provider/session.provider.dart';
 import 'package:cliq/shared/data/store.dart';
+import 'package:cliq/shared/hook/use_multi_selection.dart';
 import 'package:cliq/shared/model/tab.model.dart';
 import 'package:cliq/shared/provider/file_transfer.provider.dart';
 import 'package:cliq/shared/provider/store.provider.dart';
@@ -258,7 +259,8 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
     final currentDirectory = useState<List<String>?>([]);
     final currentFiles = useState<List<SftpName>?>(null);
 
-    final selectedFilesIds = useState<Set<String>>({});
+    final selectedFilesIds = useMultiSelection<String>();
+    final selectedFiles = useValueListenable(selectedFilesIds);
 
     final fileTransfers = ref.watch(fileTransferProvider);
     // modified file data that needs to be confirmed by the user before writing
@@ -1060,7 +1062,7 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                       },
                       rowCount:
                           files.length + (isCreatingDirectory.value ? 1 : 0),
-                      selectedRows: selectedFilesIds.value
+                      selectedRows: selectedFiles
                           .map((id) => fileToIndex[id])
                           .whereType<int>()
                           .toList(growable: false),
@@ -1080,44 +1082,17 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
 
                         final id = getFileIdFromSftpName(file);
 
-                        // shift selects range
-                        if (HardwareKeyboard.instance.isShiftPressed &&
-                            selectedFilesIds.value.isNotEmpty) {
-                          // get first selected index and select all to tapped index
-                          final firstIndex =
-                              fileToIndex[selectedFilesIds.value.first]!;
-                          final range = firstIndex <= index
-                              ? [
-                                  for (var i = firstIndex; i <= index; i++)
-                                    getFileIdFromSftpName(getFileByIndex(i)!),
-                                ]
-                              : [
-                                  for (var i = index; i <= firstIndex; i++)
-                                    getFileIdFromSftpName(getFileByIndex(i)!),
-                                ];
-                          selectedFilesIds.value = {
-                            selectedFilesIds.value.first,
-                            ...range,
-                          };
-                          return;
-                        }
+                        final orderedFileIds = fileToIndex.entries.toList()
+                          ..sort((a, b) => a.value.compareTo(b.value));
 
-                        // ctrl/cmd toggles selection
-                        if (HardwareKeyboard.instance.isMetaPressed ||
-                            HardwareKeyboard.instance.isControlPressed) {
-                          if (selectedFilesIds.value.contains(id)) {
-                            selectedFilesIds.value = {
-                              ...selectedFilesIds.value..remove(id),
-                            };
-                          } else {
-                            selectedFilesIds.value = {
-                              ...selectedFilesIds.value..add(id),
-                            };
-                          }
-                          return;
-                        }
-
-                        selectedFilesIds.value = {id};
+                        selectedFilesIds.select(
+                          id,
+                          orderedFileIds.map((entry) => entry.key).toList(),
+                          extend: HardwareKeyboard.instance.isShiftPressed,
+                          toggle:
+                              HardwareKeyboard.instance.isMetaPressed ||
+                              HardwareKeyboard.instance.isControlPressed,
+                        );
                       },
                       onRowDoubleTap: (index) {
                         final file = getFileByIndex(index)!;

@@ -95,21 +95,19 @@ class const TabPill({
           item = Icon(
             LucideIcons.alertCircle,
             size: 12,
-            color: context.theme.colors.errorForeground,
+            color: context.theme.colors.error,
           );
         }
 
         if (item == null) return null;
 
         return Positioned(
-          right: -4,
+          right: -6,
           top: -4,
           child: Container(
             decoration: BoxDecoration(
               shape: .circle,
-              color: isError
-                  ? context.theme.colors.error
-                  : cardStyleDecoration.color,
+              color: cardStyleDecoration.color,
             ),
             padding: const .all(2),
             child: item,
