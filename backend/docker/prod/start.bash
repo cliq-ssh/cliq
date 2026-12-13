@@ -8,7 +8,6 @@ JAR_PATH="${JAR_PATH:-cliq.jar}"
 
 ENABLE_ZGC="${ENABLE_ZGC:-1}"
 ENABLE_STRING_DEDUP="${ENABLE_STRING_DEDUP:-1}"
-ENABLE_COMPACT_OBJECT_HEADERS="${ENABLE_COMPACT_OBJECT_HEADERS:-1}"
 ENABLE_EXIT_ON_OOM="${ENABLE_EXIT_ON_OOM:-1}"
 
 JAVA_SECURITY_EGD="${JAVA_SECURITY_EGD:-file:/dev/./urandom}"
@@ -31,10 +30,6 @@ fi
 
 if [[ "${ENABLE_STRING_DEDUP}" == "1" ]]; then
   java_opts+=("-XX:+UseStringDeduplication")
-fi
-
-if [[ "${ENABLE_COMPACT_OBJECT_HEADERS}" == "1" ]]; then
-  java_opts+=("-XX:+UseCompactObjectHeaders")
 fi
 
 if [[ "${ENABLE_EXIT_ON_OOM}" == "1" ]]; then
