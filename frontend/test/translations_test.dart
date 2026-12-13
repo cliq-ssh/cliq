@@ -96,7 +96,7 @@ void main() {
 
       // ignore: avoid_print
       print(
-        '$locale: ${base.difference(translations)} missing translation keys',
+        '$locale: ${base.difference(translations).length} missing translation keys',
       );
     }
   });
