@@ -95,7 +95,9 @@ void main() {
       );
 
       // ignore: avoid_print
-      print('$locale: ${base.difference(translations)} missing translation keys');
+      print(
+        '$locale: ${base.difference(translations)} missing translation keys',
+      );
     }
   });
 }
