@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 class const LicenseSettingsPage({super.key}) extends AbstractSettingsPage {
   @override
-  String get title => 'licenses'.tr();
+  String get title => 'about.licenses.title'.tr();
 
   @override
   Widget buildBodyWrapper(BuildContext context, WidgetRef ref, Widget body) =>
@@ -58,7 +58,7 @@ class const LicenseSettingsPage({super.key}) extends AbstractSettingsPage {
                             child: TitleCard(
                               title: Text(license.key),
                               subtitle: Text(
-                                'licenses_subtitle'.plural(
+                                'about.licenses.subtitle'.plural(
                                   license.value.length,
                                 ),
                               ),

@@ -63,7 +63,7 @@ enum _SftpColumn {
   });
 
   String getDisplayName(BuildContext context) {
-    return 'sftp_row.${this.name}'.tr(context: context);
+    return 'sftp.row.${this.name}'.tr(context: context);
   }
 
   static String _buildName(BuildContext context, SftpName file) =>
@@ -94,12 +94,12 @@ enum _SftpColumn {
 
   static String _buildKind(BuildContext context, SftpName file) {
     if (file.attr.isDirectory) {
-      return 'sftp_kind.directory'.tr(context: context);
+      return 'sftp.kind.directory'.tr(context: context);
     }
     if (file.attr.isSymbolicLink) {
-      return 'sftp_kind.symlink'.tr(context: context);
+      return 'sftp.kind.symlink'.tr(context: context);
     }
-    return 'sftp_kind.file'.tr(context: context);
+    return 'sftp.kind.file'.tr(context: context);
   }
 
   static String _buildAccessed(BuildContext context, SftpName file) =>
@@ -349,7 +349,7 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
           if (!context.mounted) return;
 
           await Commons.showToast(
-            'sftp_failed_to_open'.tr(args: [e.message]),
+            'sftp.failed_to_open'.tr(args: [e.message]),
             prefix: const Icon(LucideIcons.folderLock),
             variant: .destructive,
           );
@@ -494,10 +494,10 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
       if (largeDownloadWarning.value &&
           file.attr.size! > Constants.largeFileSizeThreshold) {
         final shouldContinue = await Commons.showConfirmationDialog(
-          title: 'dialog_large_file_title'.tr(),
+          title: 'dialogs.large_file_title'.tr(),
           children: (context, _, _) => TextUtils.renderText(
             context,
-            'dialog_large_file_body'.tr(
+            'dialogs.large_file_body'.tr(
               namedArgs: {
                 'name': file.filename,
                 'maxSize': TextUtils.formatBytes(
@@ -508,7 +508,7 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
               },
             ),
           ),
-          confirmButtonText: 'dialog_large_file_confirm'.tr(),
+          confirmButtonText: 'dialogs.large_file_confirm'.tr(),
         );
 
         if (shouldContinue != true) {
@@ -646,11 +646,11 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
 
         String message = e.message;
         if (e.code == 4) {
-          message = 'sftp_file_already_exists'.tr();
+          message = 'sftp.file_already_exists'.tr();
         }
 
         await Commons.showToast(
-          'sftp_failed_to_rename'.tr(args: [message]),
+          'sftp.failed_to_rename'.tr(args: [message]),
           prefix: const Icon(LucideIcons.pencilOff),
           variant: .destructive,
         );
@@ -680,12 +680,12 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
             bool result = false;
             if (directoryNotEmptyWarning.value) {
               result = await Commons.showConfirmationDialog(
-                title: 'dialog_directory_not_empty_title'.tr(),
+                title: 'dialogs.directory_not_empty_title'.tr(),
                 children: (context, _, _) => TextUtils.renderText(
                   context,
-                  'dialog_directory_not_empty_body'.tr(args: [file.filename]),
+                  'dialogs.directory_not_empty_body'.tr(args: [file.filename]),
                 ),
-                confirmButtonText: 'dialog_directory_not_empty_confirm'.tr(),
+                confirmButtonText: 'dialogs.directory_not_empty_confirm'.tr(),
               );
             }
             if (!directoryNotEmptyWarning.value || result) {
@@ -783,7 +783,7 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                       spacing: 8,
                       children: [
                         CliqTooltip(
-                          text: Text('sftp_navigate_back'.tr()),
+                          text: Text('sftp.navigate_back'.tr()),
                           child: FButton.icon(
                             variant: .outline,
                             onPress: backStack.value.isEmpty
@@ -804,7 +804,7 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                           ),
                         ),
                         CliqTooltip(
-                          text: Text('sftp_navigate_forward'.tr()),
+                          text: Text('sftp.navigate_forward'.tr()),
                           child: FButton.icon(
                             variant: .outline,
                             onPress: forwardStack.value.isEmpty
@@ -866,12 +866,12 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                           .group(
                             children: [
                               .item(
-                                title: Text('sftp_refresh'.tr()),
+                                title: Text('sftp.refresh'.tr()),
                                 prefix: const Icon(LucideIcons.refreshCw),
                                 onPress: onAction(reloadDirectory),
                               ),
                               .item(
-                                title: Text('sftp_new_folder'.tr()),
+                                title: Text('sftp.new_folder'.tr()),
                                 prefix: const Icon(LucideIcons.folderPlus),
                                 onPress: onAction(createDirectory),
                               ),
@@ -903,7 +903,7 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                           .group(
                             children: [
                               .item(
-                                title: Text('sftp_hidden_files'.tr()),
+                                title: Text('sftp.hidden_files'.tr()),
                                 prefix: showHiddenFiles.value
                                     ? const Icon(LucideIcons.check)
                                     : const SizedBox(width: 16),
@@ -971,15 +971,15 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                     try {
                       await sftp!.stat(destinationPath);
                       await Commons.showConfirmationDialog(
-                        title: 'dialog_overwrite_title'.tr(),
+                        title: 'dialogs.overwrite_title'.tr(),
                         children: (context, _, _) => TextUtils.renderText(
                           context,
-                          'dialog_overwrite_body'.tr(
+                          'dialogs.overwrite_body'.tr(
                             args: [fileEntry.value.fileName],
                           ),
                         ),
                         onConfirm: transfer,
-                        confirmButtonText: 'dialog_overwrite_confirm'.tr(),
+                        confirmButtonText: 'dialogs.overwrite_confirm'.tr(),
                       );
                     } on SftpStatusError catch (_) {
                       transfer();
@@ -1034,12 +1034,12 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                       key: ValueKey(currentDirectory.value),
                       actions: [
                         .new(
-                          label: 'sftp_refresh'.tr(),
+                          label: 'sftp.refresh'.tr(),
                           icon: LucideIcons.refreshCw,
                           onPress: reloadDirectory,
                         ),
                         .new(
-                          label: 'sftp_new_folder'.tr(),
+                          label: 'sftp.new_folder'.tr(),
                           icon: LucideIcons.folderPlus,
                           onPress: createDirectory,
                         ),
@@ -1231,7 +1231,7 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                                       FTile(
                                         title: Text(
                                           getFileFromId(id)?.filename ??
-                                              'sftp_file_unknown'.tr(),
+                                              'sftp.file_unknown'.tr(),
                                         ),
                                         prefix: getFileFromId(id) == null
                                             ? null
@@ -1313,13 +1313,13 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                           actions: [
                             if (file.attr.isFile)
                               .new(
-                                label: 'sftp_file_open'.tr(),
+                                label: 'sftp.file_open'.tr(),
                                 icon: LucideIcons.filePen,
                                 onPress: () => openFile(file, id),
                               ),
                             if (file.attr.isDirectory)
                               .new(
-                                label: 'sftp_directory_open'.tr(),
+                                label: 'sftp.directory_open'.tr(),
                                 icon: LucideIcons.folderOpen,
                                 onPress: () => openFolder(file),
                               ),
@@ -1327,12 +1327,12 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                               file.filename,
                             )) ...[
                               .new(
-                                label: 'sftp_file_rename'.tr(),
+                                label: 'sftp.file_rename'.tr(),
                                 icon: LucideIcons.pencilLine,
                                 onPress: () => renameItemId.value = id,
                               ),
                               .new(
-                                label: 'sftp_file_download'.tr(),
+                                label: 'sftp.file_download'.tr(),
                                 icon: LucideIcons.download,
                                 onPress: () async {
                                   final location = await getDirectoryPath();
@@ -1341,7 +1341,7 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                                 },
                               ),
                               .new(
-                                label: 'sftp_file_delete'.tr(),
+                                label: 'sftp.file_delete'.tr(),
                                 icon: LucideIcons.trash,
                                 variant: .destructive,
                                 onPress: () => deleteItem(file, id),

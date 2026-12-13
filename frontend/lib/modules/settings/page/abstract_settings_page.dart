@@ -40,7 +40,7 @@ abstract class const AbstractSettingsPage({super.key})
               FBreadcrumbItem(
                 onPress: () =>
                     Navigator.of(context).popUntil((route) => route.isFirst),
-                child: Text('settings'.tr()),
+                child: Text('settings.title'.tr()),
               ),
               FBreadcrumbItem(current: true, child: Text(title)),
             ],

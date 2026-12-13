@@ -51,7 +51,7 @@ class CliqSettingsImporter extends AbstractSettingsImporter {
     Uint8List decoded = base64Decode(content);
     if (PasswordCipher.isEncrypted(decoded)) {
       if (password == null) {
-        throw const LocalizedException('sync_import_error.encrypted');
+        throw const LocalizedException('settings.import_error.encrypted');
       }
       try {
         decoded = await PasswordCipher.instance.decrypt(
@@ -59,7 +59,7 @@ class CliqSettingsImporter extends AbstractSettingsImporter {
           utf8.encode(password),
         );
       } catch (e) {
-        throw const LocalizedException('sync_import_error_incorrect_password');
+        throw const LocalizedException('sync.import_error_incorrect_password');
       }
     }
     return decoded;

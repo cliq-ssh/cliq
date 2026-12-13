@@ -24,7 +24,7 @@ class const LogsSettingsPage({super.key}) extends AbstractSettingsPage {
       .toList();
 
   @override
-  String get title => 'logs'.tr();
+  String get title => 'logs.title'.tr();
 
   @override
   Widget buildBodyWrapper(BuildContext context, WidgetRef ref, Widget body) =>
@@ -62,7 +62,7 @@ class const LogsSettingsPage({super.key}) extends AbstractSettingsPage {
 
     deleteAll() async {
       await Commons.showDeleteDialog(
-        entity: 'logs_all'.tr(),
+        entity: 'logs.all'.tr(),
         onDelete: () async {
           await ref.read(logServiceProvider).deleteAll();
         },
@@ -106,7 +106,7 @@ class const LogsSettingsPage({super.key}) extends AbstractSettingsPage {
           mainAxisSize: .min,
           children: [
             Text(
-              'filters_no_match'.tr(),
+              'common.filters.no_match'.tr(),
               textAlign: TextAlign.center,
               style: typography.body.md.copyWith(
                 color: context.theme.colors.mutedForeground,
@@ -121,7 +121,7 @@ class const LogsSettingsPage({super.key}) extends AbstractSettingsPage {
                     .map((level) => level.value)
                     .toSet();
               },
-              child: Text('filters_reset'.tr()),
+              child: Text('common.filters.reset'.tr()),
             ),
           ],
         ),
@@ -130,7 +130,7 @@ class const LogsSettingsPage({super.key}) extends AbstractSettingsPage {
 
     buildDeleteAllButton() {
       return CliqTooltip(
-        text: Text('delete_all'.tr()),
+        text: Text('common.delete_all'.tr()),
         child: FButton.icon(
           onPress: deleteAll,
           variant: .destructive,
@@ -141,7 +141,9 @@ class const LogsSettingsPage({super.key}) extends AbstractSettingsPage {
 
     buildDownloadButton() {
       return CliqTooltip(
-        text: PlatformUtils.isMobile ? Text('share'.tr()) : Text('export'.tr()),
+        text: PlatformUtils.isMobile
+            ? Text('common.share'.tr())
+            : Text('common.export'.tr()),
         child: FButton.icon(
           onPress: exportLogs,
           child: const Icon(LucideIcons.download),
@@ -151,7 +153,7 @@ class const LogsSettingsPage({super.key}) extends AbstractSettingsPage {
 
     buildFilterMenuButton() {
       return CliqTooltip(
-        text: Text('filter'.tr()),
+        text: Text('common.filter'.tr()),
         child: FPopoverMenu(
           arrow: .childCenter,
           menu: [
@@ -187,7 +189,7 @@ class const LogsSettingsPage({super.key}) extends AbstractSettingsPage {
           .group(
             children: [
               .submenu(
-                title: Text('filter'.tr()),
+                title: Text('common.filter'.tr()),
                 prefix: const Icon(LucideIcons.listFilter),
                 submenu: [
                   .group(
@@ -208,12 +210,12 @@ class const LogsSettingsPage({super.key}) extends AbstractSettingsPage {
                 ],
               ),
               .item(
-                title: Text('share'.tr()),
+                title: Text('common.share'.tr()),
                 prefix: const Icon(LucideIcons.share),
                 onPress: exportLogs,
               ),
               .item(
-                title: Text('delete_all'.tr()),
+                title: Text('common.delete_all'.tr()),
                 variant: .destructive,
                 prefix: const Icon(LucideIcons.trash),
                 onPress: deleteAll,
@@ -231,7 +233,7 @@ class const LogsSettingsPage({super.key}) extends AbstractSettingsPage {
     }
 
     if (logs.entities.isEmpty) {
-      return Center(child: Text('no_logs'.tr()));
+      return Center(child: Text('logs.empty'.tr()));
     }
 
     return Column(
@@ -246,7 +248,7 @@ class const LogsSettingsPage({super.key}) extends AbstractSettingsPage {
                     padding: const .only(bottom: 16),
                     child: CliqTooltip(
                       text: TextWithShortcutInfo(
-                        'filter_items'.tr(),
+                        'common.filter_items'.tr(),
                         shortcut: KeyboardShortcut(
                           .keyF,
                           modifiers: {.control},
@@ -254,7 +256,7 @@ class const LogsSettingsPage({super.key}) extends AbstractSettingsPage {
                       ),
                       child: FTextField(
                         control: .managed(controller: filterController),
-                        hint: 'filter'.tr(),
+                        hint: 'common.filter'.tr(),
                         prefixBuilder: (_, _, _) => IconTheme(
                           data: context.theme.textFieldStyles.md.iconStyle.base,
                           child: const Padding(

@@ -9,7 +9,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 class const KnownHostsSettingsPage({super.key}) extends AbstractSettingsPage {
   @override
-  String get title => 'known_hosts'.tr();
+  String get title => 'known_hosts.title'.tr();
 
   @override
   Widget buildBodyWrapper(BuildContext context, WidgetRef ref, Widget body) =>
@@ -23,8 +23,8 @@ class const KnownHostsSettingsPage({super.key}) extends AbstractSettingsPage {
       entities: knownHosts.entities,
       entityCardBuilder: (knownHost) => KnownHostCard(knownHost: knownHost),
       viewTypeKey: .knownHostsCardViewType,
-      noEntitiesTitle: 'known_hosts_empty'.tr(),
-      noEntitiesSubtitle: 'known_hosts_empty_subtitle'.tr(),
+      noEntitiesTitle: 'known_hosts.empty.title'.tr(),
+      noEntitiesSubtitle: 'known_hosts.empty.subtitle'.tr(),
       filterableVaultId: (k) => k.vaultId,
     );
   }

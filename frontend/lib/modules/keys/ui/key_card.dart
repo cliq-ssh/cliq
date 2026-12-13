@@ -81,14 +81,14 @@ class const KeyCard({super.key, required final Key keyEntity})
                 children: [
                   FItem(
                     prefix: const Icon(LucideIcons.pencil),
-                    title: Text('edit'.tr()),
+                    title: Text('common.edit'.tr()),
                     enabled: !hasVaultError,
                     onPress: hasVaultError ? null : edit,
                   ),
                   FItem(
                     variant: .destructive,
                     prefix: const Icon(LucideIcons.trash),
-                    title: Text('delete'.tr()),
+                    title: Text('common.delete'.tr()),
                     enabled: !hasVaultError,
                     onPress: hasVaultError ? null : delete,
                   ),

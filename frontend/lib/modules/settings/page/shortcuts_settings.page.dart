@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 
 class const ShortcutsSettingsPage({super.key}) extends AbstractSettingsPage {
   @override
-  String get title => 'shortcuts'.tr();
+  String get title => 'shortcuts.title'.tr();
 
   @override
   Widget buildBody(BuildContext context, WidgetRef ref) {
@@ -108,12 +108,12 @@ class const ShortcutsSettingsPage({super.key}) extends AbstractSettingsPage {
             size: .xs,
             variant: .outline,
             onPress: record,
-            child: Text('shortcuts_not_set'.tr()),
+            child: Text('shortcuts.not_set'.tr()),
           );
         }
 
         return CliqTooltip(
-          text: Text('shortcuts_right_click_to_unset'.tr()),
+          text: Text('shortcuts.right_click_to_unset'.tr()),
           child: FTappable(
             onPress: record,
             onSecondaryPress: delete,
@@ -130,7 +130,7 @@ class const ShortcutsSettingsPage({super.key}) extends AbstractSettingsPage {
         title: Text(type.getDisplayName()),
         subtitle: duplicates.isNotEmpty
             ? Text(
-                'shortcuts_conflicts'.plural(
+                'shortcuts.conflicts'.plural(
                   duplicates.length,
                   namedArgs: {
                     'count': duplicates.length.toString(),
@@ -174,15 +174,15 @@ class const ShortcutsSettingsPage({super.key}) extends AbstractSettingsPage {
             ],
           ),
         FTileGroup(
-          label: Text('shortcuts_presets'.tr()),
+          label: Text('shortcuts.presets'.tr()),
           children: [
             FTile(
-              title: Text('shortcuts_presets_apply.macos'.tr()),
+              title: Text('shortcuts.presets_apply.macos'.tr()),
               prefix: const Icon(LucideIcons.listRestart),
               onPress: () => applyKeyboardShortcutsSet(defaultMacShortcuts),
             ),
             FTile(
-              title: Text('shortcuts_presets_apply.pc'.tr()),
+              title: Text('shortcuts.presets_apply.pc'.tr()),
               prefix: const Icon(LucideIcons.listRestart),
               onPress: () => applyKeyboardShortcutsSet(defaultShortcuts),
             ),

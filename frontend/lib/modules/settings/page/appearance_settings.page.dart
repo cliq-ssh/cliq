@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 class const AppearanceSettingsPage({super.key}) extends AbstractSettingsPage {
   @override
-  String get title => 'appearance'.tr();
+  String get title => 'settings.appearance.title'.tr();
 
   @override
   Widget buildBody(BuildContext context, WidgetRef ref) {
@@ -25,9 +25,9 @@ class const AppearanceSettingsPage({super.key}) extends AbstractSettingsPage {
 
     getThemeModeDisplayName(ThemeMode mode) {
       return switch (mode) {
-        ThemeMode.system => 'theme_mode_system'.tr(),
-        ThemeMode.light => 'theme_mode_light'.tr(),
-        ThemeMode.dark => 'theme_mode_dark'.tr(),
+        ThemeMode.system => 'settings.appearance.theme_mode.system'.tr(),
+        ThemeMode.light => 'settings.appearance.theme_mode.light'.tr(),
+        ThemeMode.dark => 'settings.appearance.theme_mode.dark'.tr(),
       };
     }
 
@@ -82,9 +82,9 @@ class const AppearanceSettingsPage({super.key}) extends AbstractSettingsPage {
         FTileGroup(
           children: [
             FSelectMenuTile<ThemeMode>(
-              title: Text('appearance_theme_mode'.tr()),
+              title: Text('settings.appearance.theme_mode.title'.tr()),
               prefix: const Icon(LucideIcons.sunMoon),
-              subtitle: Text('appearance_theme_mode_subtitle'.tr()),
+              subtitle: Text('settings.appearance.theme_mode.subtitle'.tr()),
               selectControl: .managedRadio(
                 initial: themeMode.value,
                 onChange: (value) => StoreKey.themeMode.write(value.first),
@@ -107,9 +107,9 @@ class const AppearanceSettingsPage({super.key}) extends AbstractSettingsPage {
         FTileGroup(
           children: [
             buildAppearanceSelect<PresetBaseColors>(
-              title: 'appearance_base_colors'.tr(),
+              title: 'settings.appearance.base_colors.title'.tr(),
               prefix: LucideIcons.paintBucket,
-              subtitle: 'appearance_base_colors_subtitle'.tr(),
+              subtitle: 'settings.appearance.base_colors.subtitle'.tr(),
               initial: currentBaseColors.value,
               key: .appearanceBaseColors,
               all: PresetBaseColors.values,
@@ -117,9 +117,9 @@ class const AppearanceSettingsPage({super.key}) extends AbstractSettingsPage {
                   Color(baseColors.getByThemeMode(themeMode.value).card),
             ),
             buildAppearanceSelect<PresetPrimaryColor>(
-              title: 'appearance_primary_color'.tr(),
+              title: 'settings.appearance.primary_color.title'.tr(),
               prefix: LucideIcons.paintbrush,
-              subtitle: 'appearance_primary_color_subtitle'.tr(),
+              subtitle: 'settings.appearance.primary_color.subtitle'.tr(),
               initial: currentPrimaryColor.value,
               key: .appearancePrimaryColor,
               all: PresetPrimaryColor.values,
@@ -131,8 +131,8 @@ class const AppearanceSettingsPage({super.key}) extends AbstractSettingsPage {
         FTileGroup(
           children: [
             CustomToggleTile(
-              title: 'appearance_apply_terminal_theme_color_to_navigation',
-              subtitle: 'appearance_apply_terminal_theme_color_to_navigation_subtitle',
+              title: 'settings.appearance.apply_terminal_theme_color_to_navigation.title',
+              subtitle: 'settings.appearance.apply_terminal_theme_color_to_navigation.subtitle',
               prefix: const Icon(LucideIcons.paintBucket),
               storeKey: .applyTerminalThemeColorToNavigation,
               value: applyTerminalThemeColorToNavigation.value,

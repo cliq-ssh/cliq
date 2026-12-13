@@ -47,8 +47,11 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
     }
 
     MultiViewDesktop.setMenuItems([
-      .new(title: 'shortcut.new_window'.tr(), onPressed: _openNewWindow),
-      .new(title: 'shortcut.new_tab'.tr(), onPressed: _openNewTab),
+      .new(
+        title: 'shortcuts.actions.new_window'.tr(),
+        onPressed: _openNewWindow,
+      ),
+      .new(title: 'shortcuts.actions.new_tab'.tr(), onPressed: _openNewTab),
     ]);
   }
 
@@ -116,7 +119,7 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
       _buildEditMenu(),
       _buildViewMenu(showPlatformProvidedItems: true),
       PlatformMenu(
-        label: 'desktop_menu.window'.tr(),
+        label: 'menus.desktop.window'.tr(),
         menus: const [
           PlatformProvidedMenuItem(type: .minimizeWindow),
           PlatformProvidedMenuItem(type: .zoomWindow),
@@ -259,7 +262,7 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
     ];
 
     return PlatformMenu(
-      label: 'shortcut_group.tabs'.tr(),
+      label: 'shortcuts.groups.tabs'.tr(),
       menus: [
         for (final type in selectTabTypes)
           _buildShortcutItem(
@@ -279,7 +282,7 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
 
   PlatformMenuItem _buildFileMenu({PlatformMenuItem? prefix}) {
     return PlatformMenu(
-      label: 'desktop_menu.file'.tr(),
+      label: 'menus.desktop.file'.tr(),
       menus: [
         ?prefix,
         PlatformMenuItemGroup(
@@ -300,7 +303,7 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
 
   PlatformMenuItem _buildEditMenu() {
     return PlatformMenu(
-      label: 'desktop_menu.edit'.tr(),
+      label: 'menus.desktop.edit'.tr(),
       menus: [
         PlatformMenuItemGroup(
           members: [
@@ -341,7 +344,7 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
 
   PlatformMenuItem _buildViewMenu({bool showPlatformProvidedItems = false}) {
     return PlatformMenu(
-      label: 'desktop_menu.view'.tr(),
+      label: 'menus.desktop.view'.tr(),
       menus: [
         if (showPlatformProvidedItems)
           const PlatformProvidedMenuItem(type: .toggleFullScreen),

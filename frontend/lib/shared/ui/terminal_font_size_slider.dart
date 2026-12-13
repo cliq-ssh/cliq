@@ -28,7 +28,10 @@ class TerminalFontSizeSlider extends HookConsumerWidget {
         onChange: (val) => sliderValue.value = val,
         value: sliderValue.value,
       ),
-      label: Text('${isDefault ? 'default_' : ''}font_size'.tr()),
+      label: Text(
+        'settings.terminal.${isDefault ? 'default_font_size' : 'font_size'}'
+            .tr(),
+      ),
       tooltipBuilder: (_, value) => Text('${(value * 48).round() + 4}'),
       onEnd: (value) => onEnd?.call((value.max * 48).round() + 4),
       marks: [

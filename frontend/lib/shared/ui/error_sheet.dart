@@ -51,7 +51,7 @@ class ErrorSheet extends ConsumerWidget {
                   FAccordion(
                     children: [
                       FAccordionItem(
-                        title: Text('error_stacktrace'.tr()),
+                        title: Text('errors.stacktrace'.tr()),
                         child: buildErrorDetailsCard(stackTrace.toString()),
                       ),
                     ],
@@ -60,7 +60,7 @@ class ErrorSheet extends ConsumerWidget {
                   children: [
                     FTile(
                       prefix: const Icon(LucideIcons.bug),
-                      title: Text('error_copy_error_details'.tr()),
+                      title: Text('errors.copy_error_details'.tr()),
                       onPress: () async {
                         final details =
                             'Error: $error\n\nStacktrace:\n${stackTrace ?? "No stack trace available."}';
@@ -70,7 +70,7 @@ class ErrorSheet extends ConsumerWidget {
                     FTile(
                       prefix: const Icon(SimpleIcons.github),
                       suffix: const Icon(LucideIcons.externalLink),
-                      title: Text('error_report_issue_on_github'.tr()),
+                      title: Text('errors.report_issue_on_github'.tr()),
                       onPress: () => Commons.launchGitHubCreateIssueUrl(),
                     ),
                   ],

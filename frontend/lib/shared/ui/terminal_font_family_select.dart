@@ -28,7 +28,10 @@ class TerminalFontFamilySelect extends StatelessWidget {
           }
         },
       ),
-      label: Text('${isDefault ? 'default_' : ''}font_family'.tr()),
+      label: Text(
+        'settings.terminal.${isDefault ? 'default_font_family' : 'font_family'}'
+            .tr(),
+      ),
       hint: selectedFontFamily,
       format: (s) => s,
       children: [

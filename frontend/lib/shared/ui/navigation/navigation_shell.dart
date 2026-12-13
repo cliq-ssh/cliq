@@ -154,7 +154,7 @@ class NavigationShellState extends ConsumerState<NavigationShell>
     buildNewTabButton() {
       return CliqTooltip(
         text: TextWithShortcutInfo(
-          'shortcut.new_tab'.tr(),
+          'shortcuts.actions.new_tab'.tr(),
           shortcut: KeyboardShortcut(.keyT, modifiers: {.meta}),
         ),
         child: FButton.icon(
@@ -371,7 +371,7 @@ class NavigationShellState extends ConsumerState<NavigationShell>
                               Padding(
                                 padding: const .only(right: _tabGap),
                                 child: CliqTooltip(
-                                  text: Text('dashboard'.tr()),
+                                  text: Text('common.dashboard'.tr()),
                                   child: FButton.icon(
                                     variant: .ghost,
                                     selected:
@@ -446,11 +446,11 @@ class NavigationShellState extends ConsumerState<NavigationShell>
         children: [
           FBottomNavigationBarItem(
             icon: const Icon(LucideIcons.layoutDashboard),
-            label: Text('dashboard'.tr()),
+            label: Text('common.dashboard'.tr()),
           ),
           FBottomNavigationBarItem(
             icon: const Icon(LucideIcons.settings),
-            label: Text('settings'.tr()),
+            label: Text('settings.title'.tr()),
           ),
         ],
       );

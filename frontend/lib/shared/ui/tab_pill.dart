@@ -39,8 +39,8 @@ class const TabPill({
         return tab.customLabel!;
       }
       return switch (tab.content) {
-        .newTab => 'shortcut.new_tab'.tr(context: context),
-        .settings => 'settings'.tr(context: context),
+        .newTab => 'shortcuts.actions.new_tab'.tr(context: context),
+        .settings => 'settings.title'.tr(context: context),
         .ssh || .sftp => session!.connection.label,
       };
     }
@@ -138,19 +138,22 @@ class const TabPill({
             children: [
               if (tab.content.canPin)
                 if (!tab.pinned)
-                  .item(title: Text('tab_pin'.tr()), onPress: pin)
+                  .item(title: Text('tabs.pin'.tr()), onPress: pin)
                 else
                   .item(
-                    title: Text('tab_unpin'.tr()),
+                    title: Text('tabs.unpin'.tr()),
                     onPress: () => pin(unpin: true),
                   ),
               if (tab.content.canRename)
-                .item(title: Text('tab_rename'.tr()), onPress: rename),
+                .item(title: Text('tabs.rename'.tr()), onPress: rename),
             ],
           ),
           .group(
             children: [
-              .item(title: Text('shortcut.close_tab'.tr()), onPress: close),
+              .item(
+                title: Text('shortcuts.actions.close_tab'.tr()),
+                onPress: close,
+              ),
             ],
           ),
         ],

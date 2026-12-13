@@ -11,7 +11,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 class const IdentitiesSettingsPage({super.key}) extends AbstractSettingsPage {
   @override
-  String get title => 'identities'.tr();
+  String get title => 'identities.title'.tr();
 
   @override
   Widget buildBodyWrapper(BuildContext context, WidgetRef ref, Widget body) =>
@@ -24,9 +24,9 @@ class const IdentitiesSettingsPage({super.key}) extends AbstractSettingsPage {
     return EntityCardView<IdentityFull>(
       entities: identities.entities,
       viewTypeKey: .identitiesCardViewType,
-      noEntitiesTitle: 'identities_empty'.tr(),
-      noEntitiesSubtitle: 'identities_empty_subtitle'.tr(),
-      addEntityTitle: 'identities_add'.tr(),
+      noEntitiesTitle: 'identities.empty.title'.tr(),
+      noEntitiesSubtitle: 'identities.empty.subtitle'.tr(),
+      addEntityTitle: 'identities.add'.tr(),
       onAddEntity: () => Commons.showResponsiveSheet(
         (_) => const CreateOrEditIdentitySheet.create(),
       ),

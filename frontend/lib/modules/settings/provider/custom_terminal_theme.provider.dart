@@ -54,13 +54,13 @@ class CustomTerminalThemeNotifier
     final parser = TerminalThemeParser.getParser(file.name, content);
     if (parser == null) {
       throw const LocalizedException(
-        'terminal_themes.import_error.unrecognized_format',
+        'settings.terminal.theme.import_error.unrecognized_format',
       );
     }
     final theme = parser.tryParse(file.name, content);
     if (theme == null) {
       throw const LocalizedException(
-        'terminal_themes.import_error.parsing_failed',
+        'settings.terminal.theme.import_error.parsing_failed',
       );
     }
 
@@ -70,7 +70,9 @@ class CustomTerminalThemeNotifier
           .createCustomTerminalTheme(theme);
     } catch (e) {
       logger.warning('Failed to import terminal theme (${file.name}): $e');
-      throw const LocalizedException('terminal_themes.import_error.generic');
+      throw const LocalizedException(
+        'settings.terminal.theme.import_error.generic',
+      );
     }
 
     logger.info(

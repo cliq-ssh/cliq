@@ -60,13 +60,13 @@ class const LogCard({super.key, required final Log log})
                 children: [
                   .item(
                     prefix: const Icon(LucideIcons.copy),
-                    title: Text('copy'.tr()),
+                    title: Text('common.copy'.tr()),
                     onPress: copy,
                   ),
                   .item(
                     variant: .destructive,
                     prefix: const Icon(LucideIcons.trash),
-                    title: Text('delete'.tr()),
+                    title: Text('common.delete'.tr()),
                     onPress: delete,
                   ),
                 ],
@@ -80,7 +80,7 @@ class const LogCard({super.key, required final Log log})
         ],
       ),
       subtitle: Text(
-        'log_title'.tr(
+        'logs.entry'.tr(
           namedArgs: {
             'level': level.name,
             'loggerName': log.loggerName,

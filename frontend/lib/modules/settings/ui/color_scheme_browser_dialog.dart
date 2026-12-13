@@ -108,13 +108,13 @@ class ColorSchemeBrowserDialog extends HookConsumerWidget {
         spacing: 4,
         crossAxisAlignment: .start,
         children: [
-          Text('dialog_color_scheme_browser_title'.tr()),
+          Text('dialogs.color_scheme_browser_title'.tr()),
           Text.rich(
             style: subtitleStyle,
             TextSpan(
               children: TextUtils.renderText(
                 context,
-                'dialog_color_scheme_browser_subtitle'.tr(),
+                'dialogs.color_scheme_browser_subtitle'.tr(),
                 style: subtitleStyle,
               ),
             ),
@@ -176,7 +176,7 @@ class ColorSchemeBrowserDialog extends HookConsumerWidget {
                             });
                           },
                         ),
-                        hint: 'filter'.tr(),
+                        hint: 'common.filter'.tr(),
                         prefixBuilder: (_, _, _) => IconTheme(
                           data: context.theme.textFieldStyles.md.iconStyle.base,
                           child: const Padding(
@@ -216,7 +216,7 @@ class ColorSchemeBrowserDialog extends HookConsumerWidget {
                               mainAxisAlignment: .center,
                               children: [
                                 Text(
-                                  'filters_no_match'.tr(),
+                                  'common.filters.no_match'.tr(),
                                   textAlign: TextAlign.center,
                                   style: context.theme.typography.body.sm
                                       .copyWith(
@@ -233,7 +233,7 @@ class ColorSchemeBrowserDialog extends HookConsumerWidget {
                                       variant: .outline,
                                       onPress: () => filterText.value =
                                           TextEditingValue.empty,
-                                      child: Text('filters_reset'.tr()),
+                                      child: Text('common.filters.reset'.tr()),
                                     ),
                                   ],
                                 ),
@@ -268,12 +268,12 @@ class ColorSchemeBrowserDialog extends HookConsumerWidget {
       actions: [
         FButton(
           variant: .outline,
-          child: Text('close'.tr()),
+          child: Text('common.close'.tr()),
           onPress: () => Navigator.of(context).pop(),
         ),
         FButton(
           variant: .primary,
-          child: Text('import'.tr()),
+          child: Text('common.import'.tr()),
           onPress: () {
             final selectedColorScheme = cs.iterm2ColorSchemeValues
                 .where((theme) => theme.name == selectedSchemeName.value)

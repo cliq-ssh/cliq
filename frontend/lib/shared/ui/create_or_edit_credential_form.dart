@@ -36,8 +36,8 @@ enum _AllowedCredentialType {
 
   String getDisplayName(BuildContext context) {
     return switch (this) {
-      .password => 'credentials_form_auth.password'.tr(),
-      .key => 'credentials_form_auth.private_key'.tr(),
+      .password => 'forms.credentials.auth.password'.tr(),
+      .key => 'forms.credentials.auth.private_key'.tr(),
     };
   }
 }
@@ -293,7 +293,9 @@ class CreateOrEditCredentialsFormState
                                     color: context.theme.colors.foreground,
                                   ),
                                   data.key.isEmpty
-                                      ? Text('credentials_form_create_key'.tr())
+                                      ? Text(
+                                          'forms.credentials.create_key'.tr(),
+                                        )
                                       : const Text(
                                           'credentials_form_create_key_named',
                                         ).tr(args: [data.key]),
@@ -330,7 +332,7 @@ class CreateOrEditCredentialsFormState
                             if (id == null ||
                                 (keysFuture.hasData &&
                                     !keysFuture.data!.any((k) => k.id == id))) {
-                              return 'credentials_form_error_invalid_key'.tr();
+                              return 'forms.credentials.error_invalid_key'.tr();
                             }
                             return null;
                           },
@@ -405,7 +407,7 @@ class CreateOrEditCredentialsFormState
                           prefix: const Icon(LucideIcons.plus),
                           onPress: controller.toggle,
                           child: Flexible(
-                            child: Text('credentials_form_add_auth'.tr()),
+                            child: Text('forms.credentials.add_auth'.tr()),
                           ),
                         );
                       },

@@ -116,7 +116,7 @@ class CreateOrEditIdentitySheet extends HookConsumerWidget {
                 .map((c) => c.label)
                 .toList(),
           if (preview.keyIds.isNotEmpty)
-            .key: ['keys_label'.plural(preview.keyIds.length)],
+            .key: ['keys.label'.plural(preview.keyIds.length)],
         };
 
         if (!context.mounted) return;
@@ -148,15 +148,15 @@ class CreateOrEditIdentitySheet extends HookConsumerWidget {
           children: [
             FTextFormField(
               control: .managed(controller: labelCtrl),
-              label: Text('identities_label'.tr()),
-              hint: 'identities_label_placeholder'.tr(),
+              label: Text('identities.label'.tr()),
+              hint: 'identities.label_placeholder'.tr(),
               validator: (s) => Validators.nonEmpty(context, s),
             ),
 
             FTextFormField(
               control: .managed(controller: usernameCtrl),
-              label: Text('identities_username'.tr()),
-              hint: 'identities_username_placeholder'.tr(),
+              label: Text('identities.username'.tr()),
+              hint: 'identities.username_placeholder'.tr(),
               validator: (s) => Validators.nonEmpty(context, s),
             ),
 

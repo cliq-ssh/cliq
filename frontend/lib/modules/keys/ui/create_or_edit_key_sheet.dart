@@ -96,7 +96,7 @@ class CreateOrEditKeySheet extends HookConsumerWidget {
       return FButton(
         variant: .ghost,
         prefix: const Icon(LucideIcons.folderOpen),
-        child: Text('keys_import'.tr()),
+        child: Text('keys.import'.tr()),
         onPress: () async {
           final keyFile = await openFile(
             acceptedTypeGroups: [Commons.getKeyGroup(context)],
@@ -108,7 +108,7 @@ class CreateOrEditKeySheet extends HookConsumerWidget {
           if (!context.mounted) return;
           if (pem == null) {
             await Commons.showToast(
-              'keys_import_error_format'.tr(),
+              'keys.import_error_format'.tr(),
               variant: .destructive,
               prefix: const Icon(LucideIcons.triangleAlert),
             );
@@ -119,7 +119,7 @@ class CreateOrEditKeySheet extends HookConsumerWidget {
           showFToast(
             context: context,
             icon: const Icon(LucideIcons.circleCheck),
-            title: Text('keys_import_success'.tr()),
+            title: Text('keys.import_success'.tr()),
           );
         },
       );
@@ -129,7 +129,7 @@ class CreateOrEditKeySheet extends HookConsumerWidget {
       return FButton(
         variant: .ghost,
         prefix: const Icon(LucideIcons.copy),
-        child: Text('copy'.tr()),
+        child: Text('common.copy'.tr()),
         onPress: () async {
           await Commons.copyToClipboard(context, controller.text);
         },
@@ -159,7 +159,7 @@ class CreateOrEditKeySheet extends HookConsumerWidget {
 
         final relations = <EntityType, List<String>>{
           if (otherKeyIds.isNotEmpty)
-            .key: ['keys_label'.plural(otherKeyIds.length)],
+            .key: ['keys.label'.plural(otherKeyIds.length)],
           if (identities.isNotEmpty)
             .identity: identities.map((i) => i.label).toList(),
           if (connections.isNotEmpty)
@@ -195,8 +195,8 @@ class CreateOrEditKeySheet extends HookConsumerWidget {
           children: [
             FTextFormField(
               control: .managed(controller: labelCtrl),
-              label: Text('keys_import_label'.tr()),
-              hint: 'keys_import_label_placeholder'.tr(),
+              label: Text('keys.import_label'.tr()),
+              hint: 'keys.import_label_placeholder'.tr(),
               validator: (s) => Validators.nonEmpty(context, s),
             ),
             FTextFormField(
@@ -204,27 +204,27 @@ class CreateOrEditKeySheet extends HookConsumerWidget {
               label: Row(
                 crossAxisAlignment: .end,
                 children: [
-                  Text('keys_import_public_key'.tr()),
+                  Text('keys.import_public_key'.tr()),
                   const Spacer(),
                   buildImportKeyButton(publicKeyCtrl, .public),
                   buildCopyButton(publicKeyCtrl),
                 ],
               ),
               maxLines: 1,
-              hint: 'keys_import_public_key_placeholder'.tr(),
+              hint: 'keys.import_public_key_placeholder'.tr(),
             ),
             FTextFormField(
               control: .managed(controller: privateKeyCtrl),
               label: Row(
                 crossAxisAlignment: .end,
                 children: [
-                  Text('keys_import_private_key'.tr()),
+                  Text('keys.import_private_key'.tr()),
                   const Spacer(),
                   buildImportKeyButton(privateKeyCtrl, .private),
                   buildCopyButton(privateKeyCtrl),
                 ],
               ),
-              hint: 'keys_import_private_key_placeholder'.tr(),
+              hint: 'keys.import_private_key_placeholder'.tr(),
               minLines: 8,
               maxLines: 8,
               validator: (s) => Validators.pem(context, s),
@@ -232,7 +232,7 @@ class CreateOrEditKeySheet extends HookConsumerWidget {
             ),
             FTextFormField.password(
               control: .managed(controller: passCtrl),
-              label: Text('keys_import_passphrase'.tr()),
+              label: Text('keys.import_passphrase'.tr()),
               maxLines: 1,
               autovalidateMode: .onUserInteraction,
             ),

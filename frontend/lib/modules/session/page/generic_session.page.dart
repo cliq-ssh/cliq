@@ -35,7 +35,7 @@ class const GenericSessionPage({
           TextSpan(
             children: TextUtils.renderText(
               context,
-              'hosts_connecting_to'.tr(
+              'connections.connecting_to'.tr(
                 args: [session.connection.addressAndPort],
               ),
             ),
@@ -66,7 +66,7 @@ class const GenericSessionPage({
         ),
         if (error.knownHost != null)
           Text(
-            'hosts_update_fingerprint_subtitle'.tr(),
+            'connections.update_fingerprint_subtitle'.tr(),
             style: typography.body.md.copyWith(
               color: context.theme.colors.mutedForeground,
             ),
@@ -79,7 +79,7 @@ class const GenericSessionPage({
             children: [
               Text('${error.algorithm} (SHA256)'),
               CliqTooltip(
-                text: Text('click_to_copy'.tr()),
+                text: Text('common.click_to_copy'.tr()),
                 child: FButton.icon(
                   onPress: () =>
                       Commons.copyToClipboard(context, error.fingerprintString),
@@ -97,13 +97,13 @@ class const GenericSessionPage({
             FButton(
               variant: .outline,
               onPress: close,
-              child: Text('close'.tr()),
+              child: Text('common.close'.tr()),
             ),
             const Spacer(),
             FButton(
               variant: .outline,
               onPress: () => onRetry?.call(skipHostKeyVerification: true),
-              child: Text('hosts_update_fingerprint_accept'.tr()),
+              child: Text('connections.update_fingerprint_accept'.tr()),
             ),
             FButton(
               onPress: () async {
@@ -116,7 +116,7 @@ class const GenericSessionPage({
                     );
                 onRetry?.call();
               },
-              child: Text('hosts_update_fingerprint_save_accept'.tr()),
+              child: Text('connections.update_fingerprint_save_accept'.tr()),
             ),
           ],
         ),
@@ -131,7 +131,7 @@ class const GenericSessionPage({
           TextSpan(
             children: TextUtils.renderText(
               context,
-              'hosts_failed_to_connect_to'.tr(
+              'connections.failed_to_connect_to'.tr(
                 args: [session.connection.addressAndPort],
               ),
             ),
@@ -149,9 +149,12 @@ class const GenericSessionPage({
             FButton(
               variant: .outline,
               onPress: close,
-              child: Text('close'.tr()),
+              child: Text('common.close'.tr()),
             ),
-            FButton(onPress: () => onRetry?.call(), child: Text('retry'.tr())),
+            FButton(
+              onPress: () => onRetry?.call(),
+              child: Text('common.retry'.tr()),
+            ),
           ],
         ),
       ];

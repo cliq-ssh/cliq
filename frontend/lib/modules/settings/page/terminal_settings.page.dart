@@ -60,7 +60,7 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
       '\x1b[1m\x1b[32muser@cliq\x1b[0m:\x1b[1m\x1b[34m~/projects/cliq\x1b[0m\$ ';
 
   @override
-  String get title => 'terminal_and_sftp'.tr();
+  String get title => 'settings.ssh_sftp.title'.tr();
 
   @override
   Widget buildBody(BuildContext context, WidgetRef ref) {
@@ -153,7 +153,7 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
 
             if (doesExist) {
               await Commons.showToast(
-                'terminal_theme.already_exist'.tr(),
+                'settings.terminal.theme.already_exists'.tr(),
                 prefix: const Icon(LucideIcons.messageCircleWarning),
               );
               return;
@@ -161,7 +161,7 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
 
             await terminalThemeService.createCustomTerminalTheme(colorScheme);
             await Commons.showToast(
-              'terminal_theme.import_success'.tr(),
+              'settings.terminal.theme.import_success'.tr(),
               prefix: const Icon(LucideIcons.circleCheck),
             );
           },
@@ -188,7 +188,7 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
       showFToast(
         context: context,
         icon: const Icon(LucideIcons.circleCheck),
-        title: Text('terminal_theme.import_success'.tr()),
+        title: Text('settings.terminal.theme.import_success'.tr()),
       );
     }
 
@@ -209,7 +209,7 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
               padding: 8,
             ),
             suffix: CliqTooltip(
-              text: Text('terminal_theme.overrides_revert'.tr()),
+              text: Text('settings.terminal.theme.overrides_revert'.tr()),
               child: FButton.icon(
                 onPress: () async {
                   await ref
@@ -319,7 +319,7 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
             mainAxisAlignment: .spaceBetween,
             crossAxisAlignment: .end,
             children: [
-              Text('default_color_scheme'.tr()),
+              Text('settings.terminal.default_color_scheme'.tr()),
               if (breakpoint > .md)
                 Row(
                   children: [
@@ -327,19 +327,19 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
                       variant: .ghost,
                       prefix: const Icon(LucideIcons.plus),
                       onPress: create,
-                      child: Text('terminal_theme.add'.tr()),
+                      child: Text('settings.terminal.theme.add'.tr()),
                     ),
                     FButton(
                       variant: .ghost,
                       prefix: const Icon(LucideIcons.swatchBook),
                       onPress: openBrowser,
-                      child: Text('terminal_theme.browser'.tr()),
+                      child: Text('settings.terminal.theme.browser'.tr()),
                     ),
                     FButton(
                       variant: .ghost,
                       prefix: const Icon(LucideIcons.folderOpen),
                       onPress: importFile,
-                      child: Text('terminal_theme.import'.tr()),
+                      child: Text('settings.terminal.theme.import'.tr()),
                     ),
                   ],
                 )
@@ -351,7 +351,7 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
                     .group(
                       children: [
                         .tile(
-                          title: Text('terminal_theme.add'.tr()),
+                          title: Text('settings.terminal.theme.add'.tr()),
                           prefix: const Icon(LucideIcons.plus),
                           onPress: () async {
                             await popoverController.hide();
@@ -359,7 +359,7 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
                           },
                         ),
                         .tile(
-                          title: Text('terminal_themes.browser'.tr()),
+                          title: Text('settings.terminal.theme.browser'.tr()),
                           prefix: const Icon(LucideIcons.swatchBook),
                           onPress: () async {
                             await popoverController.hide();
@@ -367,7 +367,7 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
                           },
                         ),
                         .tile(
-                          title: Text('terminal_theme.import'.tr()),
+                          title: Text('settings.terminal.theme.import'.tr()),
                           prefix: const Icon(LucideIcons.folderOpen),
                           onPress: () async {
                             await popoverController.hide();
@@ -423,12 +423,12 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
             }
 
             return FTileGroup(
-              label: Text('terminal_theme.overrides'.tr()),
+              label: Text('settings.terminal.theme.overrides'.tr()),
               description: Text.rich(
                 TextSpan(
                   children: TextUtils.renderText(
                     context,
-                    'terminal_theme.overrides_description'.tr(),
+                    'settings.terminal.theme.overrides_description'.tr(),
                     style: subtitleStyle,
                   ),
                 ),
@@ -441,9 +441,9 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
         FTileGroup(
           children: [
             .tile(
-              title: Text('terminal_scrollback'.tr()),
+              title: Text('settings.terminal.scrollback.title'.tr()),
               subtitle: Text(
-                'terminal_scrollback_subtitle'.tr(),
+                'settings.terminal.scrollback.subtitle'.tr(),
                 overflow: .visible,
               ),
               prefix: const Icon(LucideIcons.history),
@@ -459,8 +459,8 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
             ),
 
             CustomToggleTile(
-              title: 'terminal_bell_sound',
-              subtitle: 'terminal_bell_sound_subtitle',
+              title: 'settings.terminal.bell_sound.title',
+              subtitle: 'settings.terminal.bell_sound.subtitle',
               prefix: const Icon(LucideIcons.bellRing),
               storeKey: .terminalBellSound,
               value: terminalBellSound.value,
@@ -471,9 +471,9 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
         FTileGroup(
           children: [
             .selectMenu<CursorShape>(
-              title: Text('terminal_cursor_shape'.tr()),
+              title: Text('settings.terminal.cursor_shape.title'.tr()),
               prefix: const Icon(LucideIcons.textCursorInput),
-              subtitle: Text('terminal_cursor_shape_subtitle'.tr()),
+              subtitle: Text('settings.terminal.cursor_shape.subtitle'.tr()),
               selectControl: .managedRadio(
                 initial: terminalCursorShape.value,
                 onChange: (value) =>
@@ -481,12 +481,16 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
               ),
               detailsBuilder: (context, value, _) {
                 if (value.isEmpty) return const SizedBox.shrink();
-                return Text('terminal_cursor_shapes.${value.first.name}'.tr());
+                return Text(
+                  'settings.terminal.cursor_shapes.${value.first.name}'.tr(),
+                );
               },
               menu: [
                 for (CursorShape t in CursorShape.values) ...[
                   .tile(
-                    title: Text('terminal_cursor_shapes.${t.name}'.tr()),
+                    title: Text(
+                      'settings.terminal.cursor_shapes.${t.name}'.tr(),
+                    ),
                     value: t,
                   ),
                 ],
@@ -494,9 +498,9 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
             ),
 
             .tile(
-              title: Text('terminal_cursor_blink_interval'.tr()),
+              title: Text('settings.terminal.cursor_blink_interval.title'.tr()),
               subtitle: Text(
-                'terminal_cursor_blink_interval_subtitle'.tr(),
+                'settings.terminal.cursor_blink_interval.subtitle'.tr(),
                 overflow: .visible,
               ),
               prefix: const Icon(LucideIcons.timer),
@@ -514,19 +518,19 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
         ),
 
         FTileGroup(
-          label: Text('sftp'.tr()),
+          label: Text('sftp.title'.tr()),
           children: [
             CustomToggleTile(
-              title: 'sftp_show_hidden_files',
-              subtitle: 'sftp_show_hidden_files_subtitle',
+              title: 'settings.ssh_sftp.show_hidden_files.title',
+              subtitle: 'settings.ssh_sftp.show_hidden_files.subtitle',
               prefix: const Icon(LucideIcons.fileSearchCorner),
               storeKey: .sftpShowHiddenFiles,
               value: sftpShowHiddenFiles.value,
             ),
 
             CustomToggleTile(
-              title: 'sftp_large_download_warning',
-              subtitle: 'sftp_large_download_warning_subtitle',
+              title: 'settings.ssh_sftp.large_download_warning.title',
+              subtitle: 'settings.ssh_sftp.large_download_warning.subtitle',
               subtitleArgs: [
                 TextUtils.formatBytes(
                   Constants.largeFileSizeThreshold,
@@ -539,8 +543,9 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
             ),
 
             CustomToggleTile(
-              title: 'sftp_directory_not_empty_warning',
-              subtitle: 'sftp_directory_not_empty_warning_subtitle',
+              title: 'settings.ssh_sftp.directory_not_empty_warning.title',
+              subtitle:
+                  'settings.ssh_sftp.directory_not_empty_warning.subtitle',
               prefix: const Icon(LucideIcons.folders),
               storeKey: .sftpDirectoryNotEmptyWarning,
               value: sftpDirectoryNotEmptyWarning.value,
@@ -551,7 +556,9 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
                 children: [
                   Row(
                     children: [
-                      Text('sftp_clear_temporary_files'.tr()),
+                      Text(
+                        'settings.ssh_sftp.clear_temporary_files.title'.tr(),
+                      ),
                       FutureBuilder(
                         future: tempDirSizeFuture,
                         builder: (context, snap) {
@@ -568,7 +575,9 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
                   ),
                 ],
               ),
-              subtitle: Text('sftp_clear_temporary_files_subtitle'.tr()),
+              subtitle: Text(
+                'settings.ssh_sftp.clear_temporary_files.subtitle'.tr(),
+              ),
               prefix: const Icon(LucideIcons.brushCleaning),
               variant: .destructive,
               onPress: () async {

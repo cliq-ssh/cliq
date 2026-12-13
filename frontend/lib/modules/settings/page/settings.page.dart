@@ -74,16 +74,16 @@ class const _SettingsOverview() extends HookConsumerWidget {
 
     buildStatusSubtitle() {
       if (sync.isError) {
-        return Text('sync_error'.tr());
+        return Text('sync.error.title'.tr());
       }
       if (sync.isLikelyLoading) {
-        return Text('sync_loading'.tr());
+        return Text('sync.loading'.tr());
       }
       return Text(
-        'sync_last_updated'.tr(
+        'sync.last_updated'.tr(
           args: [
             lastUpdated.value == null || lastUpdated.value == 0
-                ? 'n_a'.tr()
+                ? 'common.not_available'.tr()
                 : DateTime.fromMillisecondsSinceEpoch(
                     lastUpdated.value!.toInt(),
                     isUtc: true,
@@ -126,7 +126,7 @@ class const _SettingsOverview() extends HookConsumerWidget {
                     spacing: 16,
                     children: [
                       FTileGroup(
-                        label: Text('my_vault'.tr()),
+                        label: Text('vaults.mine'.tr()),
                         children: [
                           buildSettingsTile(
                             prefix: LucideIcons.refreshCcw,
@@ -158,7 +158,7 @@ class const _SettingsOverview() extends HookConsumerWidget {
                       ),
 
                       FTileGroup(
-                        label: Text('app'.tr()),
+                        label: Text('common.app'.tr()),
                         children: [
                           buildSettingsTile(
                             prefix: LucideIcons.palette,

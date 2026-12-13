@@ -22,7 +22,7 @@ import 'package:url_launcher/url_launcher.dart';
 final class const Commons._() {
   static XTypeGroup getCustomTerminalThemeGroup(BuildContext context) {
     return XTypeGroup(
-      label: 'file_groups.terminal_theme'.tr(context: context),
+      label: 'files.groups.terminal_theme'.tr(context: context),
       uniformTypeIdentifiers: TerminalThemeParser.values
           .map(
             (e) => Constants.extensionToUniformTypeIdentifier[e.fileExtension]!,
@@ -36,7 +36,7 @@ final class const Commons._() {
 
   static XTypeGroup getSettingsGroup(BuildContext context) {
     return XTypeGroup(
-      label: 'file_groups.settings_export'.tr(context: context),
+      label: 'files.groups.settings_export'.tr(context: context),
       uniformTypeIdentifiers: SettingsImporter.values
           .map(
             (e) => Constants.extensionToUniformTypeIdentifier[e.fileExtension]!,
@@ -50,7 +50,7 @@ final class const Commons._() {
 
   static XTypeGroup getKeyGroup(BuildContext context) {
     return XTypeGroup(
-      label: 'file_groups.key'.tr(context: context),
+      label: 'files.groups.ssh_key'.tr(context: context),
       uniformTypeIdentifiers: const [],
       extensions: const [],
     );
@@ -107,14 +107,14 @@ final class const Commons._() {
           actions: [
             FButton(
               variant: .outline,
-              child: Text('dialog_cancel'.tr(context: context)),
+              child: Text('dialogs.cancel'.tr(context: context)),
               onPress: () => Navigator.of(context).pop(false),
             ),
             FButton(
               variant: .destructive,
               child: confirmButtonText != null
                   ? Text(confirmButtonText)
-                  : Text('dialog_confirm'.tr(context: context)),
+                  : Text('dialogs.confirm'.tr(context: context)),
               onPress: () {
                 onConfirm?.call();
                 Navigator.of(context).pop(true);
@@ -143,14 +143,14 @@ final class const Commons._() {
     }
 
     return showConfirmationDialog(
-      confirmButtonText: 'dialog_delete_confirm'.tr(context: context),
-      title: 'dialog_delete_title'.tr(context: context),
+      confirmButtonText: 'dialogs.delete_confirm'.tr(context: context),
+      title: 'dialogs.delete_title'.tr(context: context),
       onConfirm: onDelete,
       children: (context, _, _) => TextUtils.renderText(
         context,
-        '${'dialog_delete_body'.tr(context: context, args: [entity])}'
-        '${PlatformUtils.isDesktop && canInstantDelete ? '\n\n${'dialog_delete_body_instant_delete'.tr(context: context)}' : ''}'
-        '${mayNeedAppRestart ? '\n\n${'dialog_delete_body_may_need_relaunch'.tr(context: context)}' : ''}',
+        '${'dialogs.delete_body'.tr(context: context, args: [entity])}'
+        '${PlatformUtils.isDesktop && canInstantDelete ? '\n\n${'dialogs.delete_body_instant_delete'.tr(context: context)}' : ''}'
+        '${mayNeedAppRestart ? '\n\n${'dialogs.delete_body_may_need_relaunch'.tr(context: context)}' : ''}',
       ),
     );
   }
@@ -188,7 +188,7 @@ final class const Commons._() {
 
   static Future<void> showCliqException(CliqException exception) async {
     return showToast(
-      'api_error_codes.${exception.errorCode}'.tr(),
+      'errors.api_codes.${exception.errorCode}'.tr(),
       prefix: const Icon(LucideIcons.alertCircle),
       variant: .destructive,
     );
@@ -209,7 +209,7 @@ final class const Commons._() {
     if (context.mounted) {
       showFToast(
         context: context,
-        title: Text('copy_to_clipboard_success'.tr(context: context)),
+        title: Text('common.copy_to_clipboard_success'.tr(context: context)),
       );
     }
   }

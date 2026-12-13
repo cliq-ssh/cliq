@@ -284,7 +284,7 @@ class _ImportOrExportSettingsViewState
                   controller.update(id, add: true);
                 }
               },
-              child: Text('select_all'.tr(), style: toolbarTextStyle),
+              child: Text('common.select_all'.tr(), style: toolbarTextStyle),
             ),
             Text('|', style: toolbarTextStyle),
             FTappable(
@@ -302,7 +302,7 @@ class _ImportOrExportSettingsViewState
                   controller.update(id, add: false);
                 }
               },
-              child: Text('deselect_all'.tr(), style: toolbarTextStyle),
+              child: Text('common.deselect_all'.tr(), style: toolbarTextStyle),
             ),
           ],
         ),
@@ -327,8 +327,8 @@ class _ImportOrExportSettingsViewState
       initialVaultId: selectedVaultId.value,
       onVaultSelected: (vaultId) => selectedVaultId.value = vaultId,
       withVaultSelector: true,
-      editLabel: 'sync_import'.tr(),
-      createLabel: 'sync_export'.tr(),
+      editLabel: 'sync.import'.tr(),
+      createLabel: 'sync.export'.tr(),
       child: Form(
         key: formKey,
         child: Column(
@@ -340,9 +340,9 @@ class _ImportOrExportSettingsViewState
                   if (!widget.isImport)
                     FTextFormField.password(
                       control: .managed(controller: passwordController),
-                      label: Text('sync_export_password'.tr()),
+                      label: Text('sync.export_password'.tr()),
                       description: Text(
-                        'sync_export_password_description'.tr(),
+                        'sync.export_password_description'.tr(),
                       ),
                       inputFormatters: InputFormatters.password(),
                     ),
@@ -350,7 +350,7 @@ class _ImportOrExportSettingsViewState
                   if (settings.value!.connections?.isNotEmpty == true)
                     buildEntityTiles<ConnectionsCompanion, DbId>(
                       controller: connectionsTileController,
-                      label: 'connections'.tr(),
+                      label: 'connections.title'.tr(),
                       entities: settings.value!.connections,
                       idSelector: (c) => c.id.value,
                       titleBuilder: (c) => c.label.value,
@@ -412,7 +412,7 @@ class _ImportOrExportSettingsViewState
                   if (settings.value!.identities?.isNotEmpty == true)
                     buildEntityTiles<IdentitiesCompanion, DbId>(
                       controller: identitiesTileController,
-                      label: 'identities'.tr(),
+                      label: 'identities.title'.tr(),
                       entities: settings.value!.identities,
                       idSelector: (i) => i.id.value,
                       titleBuilder: (i) => i.label.value,
@@ -445,7 +445,7 @@ class _ImportOrExportSettingsViewState
                   if (settings.value!.keys?.isNotEmpty == true)
                     buildEntityTiles<KeysCompanion, DbId>(
                       controller: keysTileController,
-                      label: 'keys'.tr(),
+                      label: 'keys.title'.tr(),
                       entities: settings.value!.keys,
                       idSelector: (k) => k.id.value,
                       titleBuilder: (k) => k.label.value,
@@ -457,7 +457,7 @@ class _ImportOrExportSettingsViewState
                   if (settings.value!.customTerminalThemes?.isNotEmpty == true)
                     buildEntityTiles<CustomTerminalThemesCompanion, DbId>(
                       controller: terminalThemesTileController,
-                      label: 'custom_color_schemes'.tr(),
+                      label: 'settings.terminal.color_schemes'.tr(),
                       entities: settings.value!.customTerminalThemes,
                       idSelector: (c) => c.id.value,
                       titleBuilder: (c) => c.name.value,
@@ -468,7 +468,7 @@ class _ImportOrExportSettingsViewState
                   if (settings.value!.knownHosts?.isNotEmpty == true)
                     buildEntityTiles<KnownHostsCompanion, DbId>(
                       controller: knownHostsTileController,
-                      label: 'known_hosts'.tr(),
+                      label: 'known_hosts.title'.tr(),
                       entities: settings.value!.knownHosts,
                       idSelector: (k) => k.id.value,
                       titleBuilder: (k) => k.host.value,
@@ -503,7 +503,7 @@ class _ImportOrExportSettingsViewState
                           children: [
                             const Icon(LucideIcons.triangleAlert),
                             Expanded(
-                              child: Text('sync_export_password_warning'.tr()),
+                              child: Text('sync.export_password_warning'.tr()),
                             ),
                           ],
                         ),

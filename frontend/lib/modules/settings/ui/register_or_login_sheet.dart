@@ -63,7 +63,7 @@ class const RegisterOrLoginSheet({super.key}) extends HookConsumerWidget {
       passwordConfirmCtrl.clear();
       TextInput.finishAutofillContext();
 
-      await Commons.showToast('sync_login_success'.tr());
+      await Commons.showToast('sync.login_success'.tr());
       if (!context.mounted) return;
       Navigator.of(context).pop();
     }
@@ -203,9 +203,9 @@ class const RegisterOrLoginSheet({super.key}) extends HookConsumerWidget {
         FTextFormField(
           key: const ValueKey('host_url_field'),
           control: .managed(controller: hostCtrl),
-          label: Text('sync_host_url'.tr()),
-          description: Text('sync_host_url_subtitle'.tr()),
-          hint: 'sync_host_url_placeholder'.tr(),
+          label: Text('sync.host_url.title'.tr()),
+          description: Text('sync.host_url.subtitle'.tr()),
+          hint: 'sync.host_url_placeholder'.tr(),
           autofillHints: const [AutofillHints.url],
           autovalidateMode: .onUserInteraction,
           validator: (value) => Validators.syncServerUrl(context, value),
@@ -213,15 +213,15 @@ class const RegisterOrLoginSheet({super.key}) extends HookConsumerWidget {
           enabled: !isLoading.value,
         ),
         if (showHttpsWarning.value)
-          ErrorCard(text: 'sync_host_url_http_warning'.tr()),
+          ErrorCard(text: 'sync.host_url_http_warning'.tr()),
         FButton(
           onPress: isFormValid.value && !isLoading.value ? onTestHostUrl : null,
           child: isLoading.value
               ? const FCircularProgress()
               : Text(
                   showHttpsWarning.value
-                      ? 'sync_test_host_url_anyway'.tr()
-                      : 'sync_test_host_url'.tr(),
+                      ? 'sync.test_host_url_anyway'.tr()
+                      : 'sync.test_host_url'.tr(),
                 ),
         ),
       ];
@@ -236,7 +236,7 @@ class const RegisterOrLoginSheet({super.key}) extends HookConsumerWidget {
       if (!isLoginEnabled) {
         return [
           Text(
-            'sync_login_disabled'.tr(),
+            'sync.login_disabled'.tr(),
             textAlign: .center,
             style: context.theme.typography.body.md.copyWith(
               color: context.theme.colors.mutedForeground,
@@ -249,8 +249,8 @@ class const RegisterOrLoginSheet({super.key}) extends HookConsumerWidget {
         FTextFormField.email(
           key: const ValueKey('email_field'),
           control: .managed(controller: emailCtrl),
-          label: Text('email'.tr()),
-          hint: 'email_placeholder'.tr(),
+          label: Text('account.email'.tr()),
+          hint: 'account.email_placeholder'.tr(),
           autofillHints: const [AutofillHints.username, AutofillHints.email],
           validator: (value) => Validators.email(context, value),
           readOnly: isLoading.value,
@@ -259,7 +259,7 @@ class const RegisterOrLoginSheet({super.key}) extends HookConsumerWidget {
         FTextFormField.password(
           key: const ValueKey('password_field'),
           control: .managed(controller: passwordCtrl),
-          label: Text('password'.tr()),
+          label: Text('account.password'.tr()),
           autofillHints: [AutofillHints.password],
           readOnly: isLoading.value,
           enabled: !isLoading.value,
@@ -271,7 +271,7 @@ class const RegisterOrLoginSheet({super.key}) extends HookConsumerWidget {
               onPress: isFormValid.value && !isLoading.value ? onLogin : null,
               child: isLoading.value
                   ? const FCircularProgress()
-                  : Text('login'.tr()),
+                  : Text('account.login'.tr()),
             ),
             if (isRegisterEnabled)
               FButton(
@@ -281,10 +281,10 @@ class const RegisterOrLoginSheet({super.key}) extends HookConsumerWidget {
                     : () {
                         step.value = .register;
                       },
-                child: Text('sync_go_register'.tr()),
+                child: Text('sync.go_register'.tr()),
               ),
             Text(
-              'sync_login_vault_hint'.tr(),
+              'sync.login_vault_hint'.tr(),
               textAlign: .center,
               style: context.theme.typography.body.xs.copyWith(
                 color: context.theme.colors.mutedForeground,
@@ -300,8 +300,8 @@ class const RegisterOrLoginSheet({super.key}) extends HookConsumerWidget {
         FTextFormField(
           key: const ValueKey('username_field'),
           control: .managed(controller: usernameCtrl),
-          label: Text('username'.tr()),
-          hint: 'username_placeholder'.tr(),
+          label: Text('account.username'.tr()),
+          hint: 'account.username_placeholder'.tr(),
           autofillHints: const [AutofillHints.newUsername],
           readOnly: isLoading.value,
           enabled: !isLoading.value,
@@ -309,8 +309,8 @@ class const RegisterOrLoginSheet({super.key}) extends HookConsumerWidget {
         FTextFormField.email(
           key: const ValueKey('email_field'),
           control: .managed(controller: emailCtrl),
-          label: Text('email'.tr()),
-          hint: 'email_placeholder'.tr(),
+          label: Text('account.email'.tr()),
+          hint: 'account.email_placeholder'.tr(),
           autofillHints: const [AutofillHints.username, AutofillHints.email],
           validator: (value) => Validators.email(context, value),
           readOnly: isLoading.value,
@@ -319,7 +319,7 @@ class const RegisterOrLoginSheet({super.key}) extends HookConsumerWidget {
         FTextFormField.password(
           key: const ValueKey('password_field'),
           control: .managed(controller: passwordCtrl),
-          label: Text('password'.tr()),
+          label: Text('account.password'.tr()),
           autofillHints: [AutofillHints.newPassword],
           readOnly: isLoading.value,
           enabled: !isLoading.value,
@@ -327,7 +327,7 @@ class const RegisterOrLoginSheet({super.key}) extends HookConsumerWidget {
         FTextFormField.password(
           key: const ValueKey('password_confirm_field'),
           control: .managed(controller: passwordConfirmCtrl),
-          label: Text('confirm_password'.tr()),
+          label: Text('account.confirm_password'.tr()),
           autofillHints: [AutofillHints.newPassword],
           validator: (value) =>
               Validators.passwordConfirm(context, passwordCtrl.text, value),
@@ -343,7 +343,7 @@ class const RegisterOrLoginSheet({super.key}) extends HookConsumerWidget {
                   : null,
               child: isLoading.value
                   ? const FCircularProgress()
-                  : Text('register'.tr()),
+                  : Text('account.register'.tr()),
             ),
             FButton(
               variant: .outline,
@@ -352,7 +352,7 @@ class const RegisterOrLoginSheet({super.key}) extends HookConsumerWidget {
                   : () {
                       step.value = .login;
                     },
-              child: Text('sync_go_login'.tr()),
+              child: Text('sync.go_login'.tr()),
             ),
           ],
         ),
@@ -364,9 +364,9 @@ class const RegisterOrLoginSheet({super.key}) extends HookConsumerWidget {
         FTextFormField(
           key: const ValueKey('verification_code_field'),
           control: .managed(controller: verificationCodeCtrl),
-          label: Text('verification_code'.tr()),
-          description: Text('sync_verification_code_subtitle'.tr()),
-          hint: 'sync_verification_code_placeholder'.tr(),
+          label: Text('account.verification_code'.tr()),
+          description: Text('sync.verification_code_subtitle'.tr()),
+          hint: 'sync.verification_code_placeholder'.tr(),
           autofillHints: const [AutofillHints.oneTimeCode],
           autovalidateMode: .onUserInteraction,
           readOnly: isLoading.value,
@@ -382,14 +382,14 @@ class const RegisterOrLoginSheet({super.key}) extends HookConsumerWidget {
                   : null,
               child: isLoading.value
                   ? const FCircularProgress()
-                  : Text('sync_verify_code'.tr()),
+                  : Text('sync.verify_code'.tr()),
             ),
             FButton(
               variant: .outline,
               onPress: !isLoading.value ? onResendVerification : null,
               child: isLoading.value
                   ? const FCircularProgress()
-                  : Text('sync_resend_verify_code'.tr()),
+                  : Text('sync.resend_verify_code'.tr()),
             ),
           ],
         ),

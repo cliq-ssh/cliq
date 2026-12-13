@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 class const I18nSettingsPage({super.key}) extends AbstractSettingsPage {
   @override
-  String get title => 'language'.tr();
+  String get title => 'settings.language.title'.tr();
 
   @override
   Widget buildBody(BuildContext context, WidgetRef ref) {
@@ -39,9 +39,9 @@ class const I18nSettingsPage({super.key}) extends AbstractSettingsPage {
         FTileGroup(
           children: [
             .tile(
-              title: Text('language_help_translate'.tr()),
+              title: Text('settings.language.help_translate.title'.tr()),
               subtitle: Text(
-                'language_help_translate_subtitle'.tr(),
+                'settings.language.help_translate.subtitle'.tr(),
                 overflow: .visible,
               ),
               prefix: const Icon(LucideIcons.languages),

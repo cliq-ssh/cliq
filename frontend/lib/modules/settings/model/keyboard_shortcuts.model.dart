@@ -94,11 +94,11 @@ enum KeyboardShortcutTypeGroup(final List<KeyboardShortcutType> children) {
 
   String getDisplayName() {
     return switch (this) {
-      .tabs => 'shortcut_group.tabs'.tr(),
-      .file => 'shortcut_group.file'.tr(),
-      .edit => 'shortcut_group.edit'.tr(),
-      .terminal => 'shortcut_group.terminal'.tr(),
-      .view => 'shortcut_group.view'.tr(),
+      .tabs => 'shortcuts.groups.tabs'.tr(),
+      .file => 'shortcuts.groups.file'.tr(),
+      .edit => 'shortcuts.groups.edit'.tr(),
+      .terminal => 'shortcuts.groups.terminal'.tr(),
+      .view => 'shortcuts.groups.view'.tr(),
     };
   }
 }
@@ -141,8 +141,8 @@ enum KeyboardShortcutType {
 
   String getDisplayName() {
     return switch (this) {
-      .home => 'shortcut.home'.tr(),
-      .settings => 'shortcut.settings'.tr(),
+      .home => 'shortcuts.actions.home'.tr(),
+      .settings => 'shortcuts.actions.settings'.tr(),
 
       .selectTab1 ||
       .selectTab2 ||
@@ -151,26 +151,26 @@ enum KeyboardShortcutType {
       .selectTab5 ||
       .selectTab6 ||
       .selectTab7 ||
-      .selectTab8 => 'shortcut.select_tab'.tr(
+      .selectTab8 => 'shortcuts.actions.select_tab'.tr(
         args: [name.substring(name.length - 1)],
       ),
-      .selectTabLast => 'shortcut.select_tab_last'.tr(),
+      .selectTabLast => 'shortcuts.actions.select_tab_last'.tr(),
 
-      .newTab => 'shortcut.new_tab'.tr(),
-      .closeTab => 'shortcut.close_tab'.tr(),
-      .newWindow => 'shortcut.new_window'.tr(),
-      .closeWindow => 'shortcut.close_window'.tr(),
-      .undo => 'shortcut.undo'.tr(),
-      .redo => 'shortcut.redo'.tr(),
-      .cut => 'shortcut.cut'.tr(),
-      .copy => 'shortcut.copy'.tr(),
-      .paste => 'shortcut.paste'.tr(),
-      .selectAll => 'shortcut.select_all'.tr(),
-      .terminalCopy => 'shortcut.terminal_copy'.tr(),
-      .terminalPaste => 'shortcut.terminal_paste'.tr(),
-      .zoomIn => 'shortcut.zoom_in'.tr(),
-      .zoomOut => 'shortcut.zoom_out'.tr(),
-      .zoomReset => 'shortcut.zoom_reset'.tr(),
+      .newTab => 'shortcuts.actions.new_tab'.tr(),
+      .closeTab => 'shortcuts.actions.close_tab'.tr(),
+      .newWindow => 'shortcuts.actions.new_window'.tr(),
+      .closeWindow => 'shortcuts.actions.close_window'.tr(),
+      .undo => 'shortcuts.actions.undo'.tr(),
+      .redo => 'shortcuts.actions.redo'.tr(),
+      .cut => 'shortcuts.actions.cut'.tr(),
+      .copy => 'shortcuts.actions.copy'.tr(),
+      .paste => 'shortcuts.actions.paste'.tr(),
+      .selectAll => 'shortcuts.actions.select_all'.tr(),
+      .terminalCopy => 'shortcuts.actions.terminal_copy'.tr(),
+      .terminalPaste => 'shortcuts.actions.terminal_paste'.tr(),
+      .zoomIn => 'shortcuts.actions.zoom_in'.tr(),
+      .zoomOut => 'shortcuts.actions.zoom_out'.tr(),
+      .zoomReset => 'shortcuts.actions.zoom_reset'.tr(),
     };
   }
 }

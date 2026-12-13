@@ -23,7 +23,7 @@ class const NewTabPage({super.key, required final String tabId})
         spacing: 8,
         children: [
           Text(
-            'filters_no_match'.tr(),
+            'common.filters.no_match'.tr(),
             textAlign: TextAlign.center,
             style: context.theme.typography.body.md.copyWith(
               color: context.theme.colors.mutedForeground,
@@ -35,7 +35,7 @@ class const NewTabPage({super.key, required final String tabId})
               FButton(
                 variant: .outline,
                 onPress: filterController.clear,
-                child: Text('filters_reset'.tr()),
+                child: Text('common.filters.reset'.tr()),
               ),
             ],
           ),
@@ -56,7 +56,7 @@ class const NewTabPage({super.key, required final String tabId})
                     padding: const .only(top: 20),
                     child: FTextField(
                       control: .managed(controller: filterController),
-                      hint: 'filter'.tr(),
+                      hint: 'common.filter'.tr(),
                       autofocus: true,
                       prefixBuilder: (_, _, _) => IconTheme(
                         data: context.theme.textFieldStyles.md.iconStyle.base,

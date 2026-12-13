@@ -302,7 +302,7 @@ class SyncProviderNotifier extends Notifier<SyncState> {
     );
     if (parser == null) {
       throw const LocalizedException(
-        'settings_import_error.unrecognized_format',
+        'settings.import_error.unrecognized_format',
       );
     }
 
@@ -314,7 +314,7 @@ class SyncProviderNotifier extends Notifier<SyncState> {
     }
 
     if (settings == null) {
-      throw const LocalizedException('settings_import_error.parsing_failed');
+      throw const LocalizedException('settings.import_error.parsing_failed');
     }
     return settings;
   }

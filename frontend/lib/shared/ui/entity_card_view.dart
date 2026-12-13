@@ -144,7 +144,7 @@ class EntityCardView<E extends Filterable> extends HookConsumerWidget {
                   mainAxisAlignment: .center,
                   children: [
                     Text(
-                      'filters_no_match'.tr(),
+                      'common.filters.no_match'.tr(),
                       textAlign: TextAlign.center,
                       style: typography.body.md.copyWith(
                         color: context.theme.colors.mutedForeground,
@@ -159,7 +159,7 @@ class EntityCardView<E extends Filterable> extends HookConsumerWidget {
                             filterTextController.clear();
                             filteredVaultIds.value = const {};
                           },
-                          child: Text('filters_reset'.tr()),
+                          child: Text('common.filters.reset'.tr()),
                         ),
                       ],
                     ),
@@ -191,7 +191,7 @@ class EntityCardView<E extends Filterable> extends HookConsumerWidget {
 
     buildFilterSubmenu() {
       return FSubmenuItem(
-        title: Text('filter'.tr()),
+        title: Text('common.filter'.tr()),
         prefix: const Icon(LucideIcons.listFilter),
         submenu: [
           .group(
@@ -221,13 +221,13 @@ class EntityCardView<E extends Filterable> extends HookConsumerWidget {
 
     buildLayoutSubmenu() {
       return FSubmenuItem(
-        title: Text('layout'.tr()),
+        title: Text('common.layout.title'.tr()),
         prefix: const Icon(LucideIcons.layoutGrid),
         submenu: [
           .group(
             children: [
               .item(
-                title: Text('layout_grid'.tr()),
+                title: Text('common.layout.grid'.tr()),
                 prefix: ListIcon(selected: viewType.value == .grid),
                 onPress: () {
                   popoverController.hide();
@@ -235,7 +235,7 @@ class EntityCardView<E extends Filterable> extends HookConsumerWidget {
                 },
               ),
               .item(
-                title: Text('layout_list'.tr()),
+                title: Text('common.layout.list'.tr()),
                 prefix: ListIcon(selected: viewType.value == .list),
                 onPress: () {
                   popoverController.hide();
@@ -313,13 +313,13 @@ class EntityCardView<E extends Filterable> extends HookConsumerWidget {
                   padding: const .only(bottom: 16),
                   child: CliqTooltip(
                     text: TextWithShortcutInfo(
-                      'filter_items'.tr(),
+                      'common.filter_items'.tr(),
                       shortcut: KeyboardShortcut(.keyF, modifiers: {.control}),
                     ),
                     child: FTextField(
                       control: .managed(controller: filterTextController),
                       focusNode: filterFocusNode,
-                      hint: 'filter'.tr(),
+                      hint: 'common.filter'.tr(),
                       prefixBuilder: (_, _, _) => IconTheme(
                         data: context.theme.textFieldStyles.md.iconStyle.base,
                         child: const Padding(

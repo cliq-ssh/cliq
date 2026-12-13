@@ -43,7 +43,7 @@ class const ConnectionCard({
       if (connection.effectiveUsername == null) {
         // TODO: https://github.com/cliq-ssh/cliq/issues/446
         await Commons.showToast(
-          'hosts_cannot_connect_username_missing'.tr(),
+          'connections.cannot_connect_username_missing'.tr(),
           prefix: const Icon(LucideIcons.triangleAlert),
           variant: .destructive,
         );
@@ -102,12 +102,12 @@ class const ConnectionCard({
             children: [
               .item(
                 prefix: const Icon(LucideIcons.unplug),
-                title: Text('hosts_connect_ssh'.tr()),
+                title: Text('connections.connect_ssh'.tr()),
                 onPress: connect,
               ),
               .item(
                 prefix: const Icon(LucideIcons.folderOpen),
-                title: Text('hosts_connect_sftp'.tr()),
+                title: Text('connections.connect_sftp'.tr()),
                 onPress: () => connect(sftp: true),
               ),
             ],
@@ -116,14 +116,14 @@ class const ConnectionCard({
             children: [
               .item(
                 prefix: const Icon(LucideIcons.pencil),
-                title: Text('edit'.tr()),
+                title: Text('common.edit'.tr()),
                 enabled: !hasVaultError,
                 onPress: hasVaultError ? null : edit,
               ),
               .item(
                 variant: .destructive,
                 prefix: const Icon(LucideIcons.trash),
-                title: Text('delete'.tr()),
+                title: Text('common.delete'.tr()),
                 enabled: !hasVaultError,
                 onPress: hasVaultError ? null : delete,
               ),
@@ -137,25 +137,25 @@ class const ConnectionCard({
     return CustomContextMenu(
       actions: [
         .new(
-          label: 'hosts_connect_ssh'.tr(),
+          label: 'connections.connect_ssh'.tr(),
           icon: LucideIcons.unplug,
           onPress: connect,
           shortcut: KeyboardShortcut(.enter),
         ),
         .new(
-          label: 'hosts_connect_sftp'.tr(),
+          label: 'connections.connect_sftp'.tr(),
           icon: LucideIcons.folderOpen,
           onPress: () => connect(sftp: true),
           shortcut: KeyboardShortcut(.enter, modifiers: {.shift}),
         ),
         .new(
-          label: 'edit'.tr(),
+          label: 'common.edit'.tr(),
           icon: LucideIcons.pencil,
           onPress: hasVaultError ? null : edit,
           shortcut: KeyboardShortcut(.keyE),
         ),
         .new(
-          label: 'delete'.tr(),
+          label: 'common.delete'.tr(),
           icon: LucideIcons.trash,
           variant: .destructive,
           onPress: hasVaultError ? null : delete,

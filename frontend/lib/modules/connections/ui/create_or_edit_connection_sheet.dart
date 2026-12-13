@@ -282,7 +282,7 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
                             onChange: (value) => onChange?.call(value.text),
                           ),
                           inputFormatters: InputFormatters.hex(),
-                          hint: 'hosts_color_placeholder'.tr(),
+                          hint: 'connections.color_placeholder'.tr(),
                         ),
                       ),
                     ],
@@ -297,7 +297,7 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
                 children: [
                   if (selectedIcon.value.brandColor != null)
                     CliqTooltip(
-                      text: Text('hosts_brand_color'.tr()),
+                      text: Text('connections.brand_color'.tr()),
                       child: buildColorSwatch(
                         color: selectedIcon.value.brandColor!,
                         isSelected: isSelected.call(
@@ -317,7 +317,7 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
                           onTap: (c) => controller.text = c.toHex(),
                         ),
                       CliqTooltip(
-                        text: Text('hosts_random_color'.tr()),
+                        text: Text('connections.random_color'.tr()),
                         child: FButton.icon(
                           onPress: () => onChange?.call(
                             ColorExtension.generateRandom().toHex(),
@@ -327,7 +327,9 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
                       ),
                       if (bgColor != null)
                         CliqTooltip(
-                          text: Text('hosts_inverted_background_color'.tr()),
+                          text: Text(
+                            'connections.inverted_background_color'.tr(),
+                          ),
                           child: FButton.icon(
                             onPress: () =>
                                 onChange?.call(bgColor.invert().toHex()),
@@ -346,7 +348,7 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
 
     FAccordionItem buildIconItem() {
       return FAccordionItem(
-        title: Text('hosts_icon_and_color'.tr()),
+        title: Text('connections.icon_and_color'.tr()),
         child: Padding(
           padding: const .symmetric(vertical: 20),
           child: Column(
@@ -354,7 +356,7 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
             crossAxisAlignment: .start,
             children: [
               FLabel(
-                label: Text('hosts_icon_background_color'.tr()),
+                label: Text('connections.icon_background_color'.tr()),
                 layout: .vertical,
                 child: buildColorPicker(
                   color: selectedIconBackgroundColor.value,
@@ -372,7 +374,7 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
                 ),
               ),
               FLabel(
-                label: Text('hosts_icon_color'.tr()),
+                label: Text('connections.icon_color'.tr()),
                 layout: .vertical,
                 child: buildColorPicker(
                   color: selectedIconColor.value,
@@ -397,7 +399,7 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
               ),
               const SizedBox(height: 12),
               FLabel(
-                label: Text('hosts_icon'.tr()),
+                label: Text('connections.icon'.tr()),
                 layout: .vertical,
                 child: Padding(
                   padding: const .symmetric(vertical: 16),
@@ -433,7 +435,7 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
 
     FAccordionItem buildThemeItem() {
       return FAccordionItem(
-        title: Text('hosts_terminal_theme_overrides'.tr()),
+        title: Text('connections.terminal_theme_overrides'.tr()),
         child: Padding(
           padding: const .symmetric(vertical: 20),
           child: Column(
@@ -472,7 +474,7 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
                     selectedTerminalThemeId.value = selected;
                   },
                 ),
-                label: Text('color_scheme'.tr()),
+                label: Text('common.color_scheme'.tr()),
                 children: [
                   for (final theme in [
                     defaultTerminalColorTheme,
@@ -538,7 +540,7 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
                 .map((i) => i.label)
                 .toList(),
           if (preview.keyIds.isNotEmpty)
-            .key: ['keys_label'.plural(preview.keyIds.length)],
+            .key: ['keys.label'.plural(preview.keyIds.length)],
         };
 
         if (!context.mounted) return;
@@ -570,23 +572,27 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
           children: [
             FTextFormField(
               control: .managed(controller: labelCtrl),
-              label: Text('hosts_label'.tr()),
+              label: Text('connections.label'.tr()),
               hint: labelCtrl.text.isEmpty ? addressCtrl.text : null,
             ),
 
             FAutocomplete.text(
               control: .managed(controller: groupCtrl),
-              label: Text('hosts_group'.tr()),
+              label: Text('connections.group'.tr()),
               clearable: (value) => value.text.isNotEmpty,
               contentEmptyBuilder: (_, _) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: groupCtrl.text.isEmpty
-                    ? Text('hosts_no_groups'.tr())
-                    : Text('hosts_create_group'.tr(args: [groupCtrl.text])),
+                    ? Text('connections.no_groups'.tr())
+                    : Text(
+                        'connections.create_group'.tr(args: [groupCtrl.text]),
+                      ),
               ),
               contentErrorBuilder: (_, _, _, _) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Text('hosts_create_group'.tr(args: [groupCtrl.text])),
+                child: Text(
+                  'connections.create_group'.tr(args: [groupCtrl.text]),
+                ),
               ),
               items: groups.on(onData: (v) => v, onLoading: () => []),
             ),
@@ -598,8 +604,8 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
                   flex: 4,
                   child: buildTextField(
                     controller: addressCtrl,
-                    label: 'hosts_address'.tr(),
-                    hint: 'hosts_address_placeholder'.tr(),
+                    label: 'connections.address'.tr(),
+                    hint: 'connections.address_placeholder'.tr(),
                     validator: (s) => Validators.address(context, s),
                   ),
                 ),
@@ -607,8 +613,8 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
                   flex: 2,
                   child: buildTextField(
                     controller: portCtrl,
-                    label: 'hosts_port'.tr(),
-                    hint: 'hosts_port_placeholder'.tr(),
+                    label: 'connections.port'.tr(),
+                    hint: 'connections.port_placeholder'.tr(),
                     validator: (s) => Validators.port(context, s),
                   ),
                 ),
@@ -652,8 +658,8 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
                     focusNode: usernameFocusNode,
                     label: Text(
                       selectedIdentityId.value == null
-                          ? 'hosts_username'.tr()
-                          : 'hosts_identity'.tr(),
+                          ? 'connections.username'.tr()
+                          : 'connections.identity'.tr(),
                     ),
                     minLines: 1,
                     validator: (s) {

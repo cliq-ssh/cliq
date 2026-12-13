@@ -26,7 +26,7 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 
 class const SyncSettingsPage({super.key}) extends AbstractSettingsPage {
   @override
-  String get title => 'sync'.tr();
+  String get title => 'sync.title'.tr();
 
   @override
   Widget buildBody(BuildContext context, WidgetRef ref) {
@@ -90,7 +90,7 @@ class const SyncSettingsPage({super.key}) extends AbstractSettingsPage {
       return FTile(
         variant: .destructive,
         prefix: const Icon(LucideIcons.logOut),
-        title: Text('logout'.tr()),
+        title: Text('account.logout'.tr()),
         enabled: !isLoading.value,
         onPress: isLoading.value
             ? null
@@ -101,8 +101,8 @@ class const SyncSettingsPage({super.key}) extends AbstractSettingsPage {
                 if (!context.mounted) return;
 
                 await Commons.showConfirmationDialog(
-                  confirmButtonText: 'logout'.tr(),
-                  title: 'sync_logout_title'.tr(),
+                  confirmButtonText: 'account.logout'.tr(),
+                  title: 'sync.logout_title'.tr(),
                   content: entities.isEmpty
                       ? null
                       : EntityList(entities: entities),
@@ -110,7 +110,7 @@ class const SyncSettingsPage({super.key}) extends AbstractSettingsPage {
                     await ref.read(syncProvider.notifier).logout();
                   },
                   children: (context, _, _) =>
-                      TextUtils.renderText(context, 'sync_logout_body'.tr()),
+                      TextUtils.renderText(context, 'sync.logout_body'.tr()),
                 );
               },
       );
@@ -122,8 +122,8 @@ class const SyncSettingsPage({super.key}) extends AbstractSettingsPage {
           FTile(
             prefix: const Icon(LucideIcons.cloudAlert),
             variant: .destructive,
-            title: Text('sync_error'.tr()),
-            subtitle: Text('sync_error_subtitle'.tr(), overflow: .visible),
+            title: Text('sync.error.title'.tr()),
+            subtitle: Text('sync.error.subtitle'.tr(), overflow: .visible),
           ),
           FTile(
             prefix: RotationTransition(
@@ -131,7 +131,7 @@ class const SyncSettingsPage({super.key}) extends AbstractSettingsPage {
               child: const Icon(LucideIcons.refreshCw),
             ),
             suffix: const Icon(LucideIcons.chevronRight),
-            title: Text('retry'.tr()),
+            title: Text('common.retry'.tr()),
             enabled: !isLoading.value,
             onPress: isLoading.value
                 ? null
@@ -153,8 +153,8 @@ class const SyncSettingsPage({super.key}) extends AbstractSettingsPage {
         FTile(
           prefix: const Icon(LucideIcons.cloudUpload),
           suffix: const Icon(LucideIcons.chevronRight),
-          title: Text('sync_setup_sync'.tr()),
-          subtitle: Text('sync_setup_sync_subtitle'.tr(), overflow: .visible),
+          title: Text('sync.setup_sync.title'.tr()),
+          subtitle: Text('sync.setup_sync.subtitle'.tr(), overflow: .visible),
           onPress: () => Commons.showResponsiveSheet(
             (_) => const RegisterOrLoginSheet(),
             dismissable: false,
@@ -190,12 +190,12 @@ class const SyncSettingsPage({super.key}) extends AbstractSettingsPage {
                     buildIconCount(.colorSchemes, entitiesCount.value!.$5),
                   ],
                 ),
-          title: Text('sync_now'.tr()),
+          title: Text('sync.now'.tr()),
           subtitle: Text(
-            'sync_last_updated'.tr(
+            'sync.last_updated'.tr(
               args: [
                 lastUpdated.value == null || lastUpdated.value == 0
-                    ? 'n_a'.tr()
+                    ? 'common.not_available'.tr()
                     : DateTime.fromMillisecondsSinceEpoch(
                         lastUpdated.value!.toInt(),
                         isUtc: true,
@@ -252,12 +252,12 @@ class const SyncSettingsPage({super.key}) extends AbstractSettingsPage {
               : buildLoggedOutItems(syncState.error),
         ),
         FTileGroup(
-          label: Text('sync_manual_import_export'.tr()),
+          label: Text('sync.manual_import_export'.tr()),
           children: [
             .tile(
               prefix: const Icon(LucideIcons.download),
               suffix: const Icon(LucideIcons.folderOpen),
-              title: Text('sync_import_file'.tr()),
+              title: Text('sync.import_file'.tr()),
               onPress: () async {
                 AppSettings? settings;
 
@@ -300,7 +300,7 @@ class const SyncSettingsPage({super.key}) extends AbstractSettingsPage {
             .tile(
               prefix: const Icon(LucideIcons.upload),
               suffix: const Icon(LucideIcons.chevronRight),
-              title: Text('sync_export_file'.tr()),
+              title: Text('sync.export_file'.tr()),
               onPress: () => Commons.showResponsiveSheet(
                 (_) => const ImportOrExportSettingsSheet.export(),
               ),

@@ -15,7 +15,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 class const KeysSettingsPage({super.key}) extends AbstractSettingsPage {
   @override
-  String get title => 'keys'.tr();
+  String get title => 'keys.title'.tr();
 
   @override
   Widget buildBodyWrapper(BuildContext context, WidgetRef ref, Widget body) =>
@@ -35,9 +35,9 @@ class const KeysSettingsPage({super.key}) extends AbstractSettingsPage {
           entities: keys,
           entityCardBuilder: (key) => KeyCard(keyEntity: key),
           viewTypeKey: .keysCardViewType,
-          noEntitiesTitle: 'keys_empty'.tr(),
-          noEntitiesSubtitle: 'keys_empty_subtitle'.tr(),
-          addEntityTitle: 'keys_add'.tr(),
+          noEntitiesTitle: 'keys.empty.title'.tr(),
+          noEntitiesSubtitle: 'keys.empty.subtitle'.tr(),
+          addEntityTitle: 'keys.add.title'.tr(),
           filterableVaultId: (k) => k.vaultId,
           onAddEntity: () => Commons.showResponsiveSheet(
             (_) => const KeyCreationChoiceSheet(),
