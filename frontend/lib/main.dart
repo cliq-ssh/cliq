@@ -48,6 +48,13 @@ void main() async {
 
     FlutterError.onError = (details) {
       FlutterError.presentError(details);
+      // TODO: macos throws lifecycle errors on focus; remove once fixed
+      if (Platform.isMacOS &&
+          details.exceptionAsString().contains(
+            'Invalid state transition from AppLifecycleState.hidden to AppLifecycleState.resumed',
+          )) {
+        return;
+      }
       _handleError(details.exception, details.stack ?? StackTrace.empty);
     };
 

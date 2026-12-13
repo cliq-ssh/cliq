@@ -31,17 +31,19 @@ class const GenericSessionPage({
 
     buildConnecting() {
       return [
-        const FCircularProgress(),
-        const SizedBox(height: 16),
         Text.rich(
           TextSpan(
             children: TextUtils.renderText(
               context,
-              'hosts_connecting_to'.tr(args: [session.connection.address]),
+              'hosts_connecting_to'.tr(
+                args: [session.connection.addressAndPort],
+              ),
             ),
           ),
           style: typography.body.xl,
         ),
+        const SizedBox(height: 16),
+        const FProgress(),
       ];
     }
 
