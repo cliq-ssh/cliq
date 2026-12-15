@@ -18,7 +18,6 @@ import 'package:drift/drift.dart' hide Column;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart' hide Router;
 
@@ -86,7 +85,7 @@ class CreateOrEditIdentitySheet extends HookConsumerWidget {
             );
 
       if (!context.mounted) return;
-      context.pop((identityId, labelCtrl.text));
+      Navigator.of(context).pop((identityId, labelCtrl.text));
     }
 
     return CreateOrEditEntityView(
@@ -117,13 +116,13 @@ class CreateOrEditIdentitySheet extends HookConsumerWidget {
                 .map((c) => c.label)
                 .toList(),
           if (preview.keyIds.isNotEmpty)
-            .key: ['keys_label'.plural(preview.keyIds.length)],
+            .key: ['keys.label'.plural(preview.keyIds.length)],
         };
 
         if (!context.mounted) return;
 
         await showFDialog(
-          context: Router.rootNavigatorKey.currentContext ?? context,
+          context: Router.focused?.rootNavigatorKey.currentContext ?? context,
           builder: (_, style, animation) => VaultTransferDialog(
             style: style,
             animation: animation,
@@ -149,15 +148,15 @@ class CreateOrEditIdentitySheet extends HookConsumerWidget {
           children: [
             FTextFormField(
               control: .managed(controller: labelCtrl),
-              label: Text('identities_label'.tr()),
-              hint: 'identities_label_placeholder'.tr(),
+              label: Text('identities.label'.tr()),
+              hint: 'identities.label_placeholder'.tr(),
               validator: (s) => Validators.nonEmpty(context, s),
             ),
 
             FTextFormField(
               control: .managed(controller: usernameCtrl),
-              label: Text('identities_username'.tr()),
-              hint: 'identities_username_placeholder'.tr(),
+              label: Text('identities.username'.tr()),
+              hint: 'identities.username_placeholder'.tr(),
               validator: (s) => Validators.nonEmpty(context, s),
             ),
 

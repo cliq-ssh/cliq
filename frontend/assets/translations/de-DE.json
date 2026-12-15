@@ -1,369 +1,420 @@
 {
-  "api_error_codes": {
-    "101": "Interner Serverfehler",
-    "103": "Keine Internetverbindung",
-    "104": "Server ist nicht erreichbar",
-    "199": "Unbekannter Fehler",
-    "2000": "Validation fehlgeschlagen",
-    "2007": "Ungültiger Bestätigungscode",
-    "2008": "Bestätigungscode abgelaufen",
-    "2104": "Ungültige Zugangsdaten"
+  "about": {
+    "licenses": {
+      "subtitle": {
+        "one": "1 Lizenz",
+        "other": "{} Lizenzen"
+      },
+      "title": "Lizenzen"
+    }
   },
-  "app": "App",
-  "appearance": "Erscheinungsbild",
-  "appearance_apply_terminal_theme_color_to_navigation": "Terminal-Thema auf Navigation anwenden",
-  "appearance_apply_terminal_theme_color_to_navigation_subtitle": "Weise der Navigationsleiste einen Hauch des Terminal-Themas zu.",
-  "appearance_color_theme": "Farbschema",
-  "appearance_color_theme_color": {
-    "blue": "Blau",
-    "green": "Grün",
-    "orange": "Orange",
-    "red": "Rot",
-    "rose": "Rose",
-    "slate": "Schiefer",
-    "violet": "Violett",
-    "yellow": "Gelb",
-    "zinc": "Zink"
-  },
-  "appearance_color_theme_subtitle": "Wähle das Farbschema für die App aus.",
-  "appearance_color_themes": {
-    "blue": "Blau",
-    "green": "Grün",
-    "orange": "Orange",
-    "red": "Rot",
-    "rose": "Rosé",
-    "slate": "Schiefer",
-    "violet": "Violett",
-    "yellow": "Gelb",
-    "zinc": "Zink"
-  },
-  "appearance_navigation_position": "Navigationsposition",
-  "appearance_navigation_position_left": "Links",
-  "appearance_navigation_position_subtitle": "Wähle die position der Desktop-Navigationsleiste aus.",
-  "appearance_navigation_position_top": "Oben",
-  "appearance_theme_mode": "Design-Modus",
-  "appearance_theme_mode_subtitle": "Wähle den Design-Modus für die App aus.",
-  "cancel": "Abbrechen",
-  "click_to_copy": "Klicke zum kopieren",
-  "close": "Schließen",
-  "close_all": "Alle schließen",
-  "confirm_password": "Password bestätigen",
-  "connections": "Verbindungen",
-  "copy": "Kopieren",
-  "copy_to_clipboard_success": "Erfolgreich in die Zwischenablage kopiert",
-  "credentials_form_add_auth": "Authentifizierungsmethode hinzufügen",
-  "credentials_form_auth": {
+  "account": {
+    "confirm_password": "Password bestätigen",
+    "email": "E-Mail",
+    "email_placeholder": "john.doe@cliq.sh",
+    "login": "Anmelden",
+    "logout": "Abmelden",
     "password": "Passwort",
-    "private_key": "Privater Schlüssel"
+    "register": "Registrieren"
   },
-  "credentials_form_create_key": "Schlüssel erstellen",
-  "credentials_form_create_key_named": "Erstelle Schlüssel \"{}\"",
-  "credentials_form_error_invalid_key": "Bitte wähle einen validen Schlüssel aus",
-  "dashboard": "Dashboard",
-  "delete": "Löschen",
-  "deselect_all": "Alle abwählen",
-  "developer": "Entwickler",
-  "dialog_cancel": "Abbrechen",
-  "dialog_confirm": "Bestätigen",
-  "dialog_delete_body": "Bist du sicher, dass du <b>{}</b> löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.",
-  "dialog_delete_body_instant_delete": "<tip>TIPP: Halte <shiftIcon/> um diesen Dialog zu überspringen</tip>",
-  "dialog_delete_body_may_need_relaunch": "<tip>Hinweis: Die App muss nach dieser Aktion gegebenfalls neugestartet werden.</tip>",
-  "dialog_delete_confirm": "Löschen",
-  "dialog_delete_title": "Bist du sicher?",
-  "dialog_directory_not_empty_body": "Der Ordner <b>{}</b> ist nicht leer und enthält möglicherweise Dateien oder Subordner. Dies löscht alle Inhalte des Ordners.\nMöchtest du fortfahren?\n\n<tip>TIPP: Du kannst diese Warnung in <b>Settings > SSH & SFTP > Directory Not Empty Warning</b> deaktivieren.</tip>",
-  "dialog_directory_not_empty_confirm": "Trotzdem löschen",
-  "dialog_directory_not_empty_title": "Ordner nicht leer",
-  "dialog_large_file_body": "Die Datei <b>{name}</b> ist größer als <b>{maxSize} ({size})</b> und braucht vielleicht eine längere Zeit zum herunterladen. Du kannst diese Datei editieren, sobald sie heruntergeladen ist.\nMöchtest du fortfahren?\n\n<tip>TIPP: Du kannst diese Warnung in <b>Einstellungen > SSH & SFTP > \"Große Downloads\" Warnung</b> deaktivieren.</tip>",
-  "dialog_large_file_confirm": "Herunterladen & Editieren",
-  "dialog_large_file_title": "Große Datei",
-  "dialog_overwrite_body": "Bist du sicher, dass du <b>{}</b> überschreiben möchtest? Diese Aktion kann nicht rückgängig gemacht werden.",
-  "dialog_overwrite_confirm": "Überschreiben",
-  "dialog_overwrite_title": "Datei existiert bereits",
-  "dialog_vault_transfer": "In anderen Tresor verschieben",
-  "dialog_vault_transfer_dependencies_body": "<b>{}</b> hat Relationen, welche auch in den ausgewählten Tresor verschoben werden. Diese Aktion kann nicht rückgäng gemacht werden.",
-  "duplicate": "Duplizieren",
-  "edit": "Editieren",
-  "email": "E-Mail",
-  "email_placeholder": "john.doe@cliq.sh",
-  "entity_edit_vault": "In anderen Tresor verschieben",
-  "error_copy_error_details": "Fehlerdetails kopieren",
-  "error_report_issue_on_github": "Problem auf GitHub melden",
-  "error_stacktrace": "Stapel(speicher)zurückverfolgung",
-  "file_group": {
-    "settings_export": "Einstellungsexport",
-    "ssh_key": "SSH-Schlüssel",
-    "terminal_theme": "Terminal-Thema"
-  },
-  "file_groups": {
-    "settings_export": "Einstellungsexport",
-    "ssh_key": "SSH-Schlüssel",
-    "terminal_theme": "Terminalthema"
-  },
-  "filter": "Filter",
-  "filter_items": "Objekte filtern",
-  "filters_no_match": "Keine Elemente entsprechen dem Filter",
-  "filters_reset": "Filter zurücksetzen",
-  "hosts_accept_fingerprint_title": "Fingerabruck für <b>{}</b> akzeptieren?",
-  "hosts_add": "Host hinzufügen",
-  "hosts_address": "Adresse",
-  "hosts_address_placeholder": "127.0.0.1",
-  "hosts_brand_color": "Markenfarbe",
-  "hosts_cannot_connect_username_missing": "Verbindung fehlgeschlagen: Nutzername fehlt",
-  "hosts_color_placeholder": "#RRGGBB",
-  "hosts_connect_sftp": "Mit SFTP verbinden",
-  "hosts_connect_ssh": "Mit SSH verbinden",
-  "hosts_connecting_to": "Verbinde mit <b>{}</b>",
-  "hosts_create_group": "Gruppe \"{}\" erstellen",
-  "hosts_empty": "Keine Hosts",
-  "hosts_empty_subtitle": "Füge deinen ersten Host hinzu, indem du auf die Schaltfläche unten klickst.",
-  "hosts_failed_to_connect_to": "Verbindung zu <b>{}</b> fehlgeschlagen",
-  "hosts_group": "Gruppe",
-  "hosts_icon": "Symbol",
-  "hosts_icon_and_color": "Symbol & Farbe",
-  "hosts_icon_background_color": "Hintergrundfarbe",
-  "hosts_icon_color": "Symbolfarbe",
-  "hosts_identity": "Identität",
-  "hosts_inverted_background_color": "Invertierte Hintergrundfarbe",
-  "hosts_label": "Bezeichnung",
-  "hosts_no_groups": "Keine Gruppen",
-  "hosts_port": "Port",
-  "hosts_port_placeholder": "22",
-  "hosts_random_color": "Zufällige Farbe",
-  "hosts_ungrouped": "Nicht gruppiert",
-  "hosts_update_fingerprint_accept": "Akzeptieren",
-  "hosts_update_fingerprint_cancel": "Abbrechen",
-  "hosts_update_fingerprint_save_accept": "Speichern & Akzeptieren",
-  "hosts_update_fingerprint_subtitle": "Der Host ist bekannt, aber der gespeicherte Fingerabruck stimmt nicht überein.",
-  "hosts_update_fingerprint_title": "Fingerabdruck für <b>{}</b> aktualisieren?",
-  "hosts_username": "Nutzername",
-  "identities": "Identitäten",
-  "identities_add": "Identität hinzufügen",
-  "identities_credential_amount": {
-    "one": "{} Zugangsdaten",
-    "other": "{} Zugangsdaten"
-  },
-  "identities_empty": "Keine Identitäten gefunden",
-  "identities_empty_subtitle": "Füge deine erste Identität hinzu, indem du auf die Schaltfläche unten klickst.",
-  "identities_label": "Bezeichnung",
-  "identities_label_placeholder": "Mein Server",
-  "identities_username": "Nutzername",
-  "identities_username_placeholder": "root",
-  "keys": "Schlüssel",
-  "keys_add": "Schlüssel hinzufügen",
-  "keys_add_subtitle": "Wähle, ob du einen SSH-Schlüssel importieren-, oder einen neuen generieren möchtest.",
-  "keys_empty": "Keine Schlüssel gefunden",
-  "keys_empty_subtitle": "Füge deinen ersten Schlüssel hinzu, indem du auf die Schaltfläche unten klickst.",
-  "keys_generate": "Schlüssel generieren",
-  "keys_generate_ecdsa_size": "Größe der elliptischen Kurve (Bit)",
-  "keys_generate_label": "Bezeichnung",
-  "keys_generate_label_placeholder": "Mein Schlüssel",
-  "keys_generate_new": "Neuen Schlüssel generieren",
-  "keys_generate_passphrase": "Passphrase (optional)",
-  "keys_generate_rsa_size": "Schlüsselgrößte (Bit)",
-  "keys_generate_type": "Schlüsseltyp",
-  "keys_import": "Importieren",
-  "keys_import_error_format": "Nicht unterstütztes Schlüsselformat",
-  "keys_import_existing": "Vorhandenen Schlüssel importieren",
-  "keys_import_label": "Bezeichnung",
-  "keys_import_label_placeholder": "Mein Schlüssel",
-  "keys_import_passphrase": "PEM-Passphrase",
-  "keys_import_private_key": "Privater Schlüssel",
-  "keys_import_private_key_placeholder": "-----BEGIN OPENSSH PRIVATE KEY--...",
-  "keys_import_public_key": "Öffentlicher Schlüssel (optional)",
-  "keys_import_public_key_placeholder": "ssh-rsa AAAAB3NzaC1yc2EAAAADAQA...",
-  "keys_import_success": "Schlüssel erfolgreich importiert",
-  "keys_label": {
-    "one": "{} Schlüssel",
-    "other": "{} Schlüssel"
-  },
-  "known_hosts": "Bekannte Hosts",
-  "known_hosts_empty": "Keine bekannten Hosts gefunden",
-  "known_hosts_empty_subtitle": "Es wurden noch keine bekannten Hosts hinzugefügt. Verbinden Sie sich mit einem Host, um ihn Ihrer Liste bekannter Hosts hinzuzufügen.",
-  "language": "Sprache",
-  "language_help_translate": "Hilf mit beim Übersetzen!",
-  "language_help_translate_subtitle": "Wenn du bei der Übersetzung von cliq mitwirken möchtest, besuche bitte unsere Weblate-Instanz.",
-  "licenses": "Lizenzen",
-  "licenses_subtitle": {
-    "one": "1 Lizenz",
-    "other": "{} Lizenzen"
-  },
-  "login": "Anmelden",
-  "logout": "Abmelden",
-  "my_vault": "Mein Tresor",
-  "n_a": "N/A",
-  "password": "Passwort",
-  "queue": "Warteschlange",
-  "queue_empty": "Warteschlange ist leer",
-  "register": "Registrieren",
-  "rename": "Umbenennen",
-  "retry": "Erneut versuchen",
-  "save": "Speichern",
-  "select_all": "Alle auswählen",
-  "session_group_title": {
-    "one": "{} Sitzung",
-    "other": "{} Sitzungen"
-  },
-  "session_new": "Neue Sitzung",
-  "sessions": "Sitzungen",
-  "settings": "Einstellungen",
-  "sftp": "SFTP",
-  "sftp_directory_open": "Öffnen",
-  "sftp_failed_to_open": "Fehler beim öffnen: {}",
-  "sftp_failed_to_rename": "Fehler beim umbenennen: {}",
-  "sftp_file_already_exists": "Eine Datei mit dem Namen existiert bereits",
-  "sftp_file_delete": "Löschen",
-  "sftp_file_download": "Herunterladen",
-  "sftp_file_open": "Öffnen",
-  "sftp_file_rename": "Umbenennen",
-  "sftp_file_unknown": "Unbekannte Datei",
-  "sftp_hidden_files": "Versteckte Dateien",
-  "sftp_kind": {
-    "directory": "Ordner",
-    "file": "Datei",
-    "symlink": "Symbolischer Link"
-  },
-  "sftp_navigate_back": "Zurück",
-  "sftp_navigate_forward": "Weiter",
-  "sftp_new_folder": "Neuer Ordner",
-  "sftp_refresh": "Aktualisieren",
-  "sftp_row": {
-    "accessed": "Zuletzt aufgerufen",
-    "kind": "Art",
-    "modified": "Zuletzt geändert",
-    "name": "Name",
-    "permissions": "Berechtigungen",
-    "size": "Größe"
-  },
-  "shortcut": {
+  "common": {
+    "app": "App",
+    "cancel": "Abbrechen",
+    "click_to_copy": "Klicke zum kopieren",
+    "close": "Schließen",
+    "close_all": "Alle schließen",
+    "color_scheme": "Farbschema",
     "copy": "Kopieren",
-    "paste": "Einfügen"
+    "copy_to_clipboard_success": "Erfolgreich in die Zwischenablage kopiert",
+    "dashboard": "Dashboard",
+    "delete": "Löschen",
+    "deselect_all": "Alle abwählen",
+    "developer": "Entwickler",
+    "duplicate": "Duplizieren",
+    "edit": "Editieren",
+    "filter": "Filter",
+    "filter_items": "Objekte filtern",
+    "filters": {
+      "no_match": "Keine Elemente entsprechen dem Filter",
+      "reset": "Filter zurücksetzen"
+    },
+    "layout": {
+      "grid": "Rasteransicht",
+      "list": "Listenansicht"
+    },
+    "not_available": "N/A",
+    "rename": "Umbenennen",
+    "retry": "Erneut versuchen",
+    "save": "Speichern",
+    "select_all": "Alle auswählen",
+    "ssh": "SSH"
   },
-  "shortcuts": "Tastenkombinationen",
-  "shortcuts_conflicts": {
-    "one": "Konflikte mit Tastenkombination: {shortcuts}",
-    "other": "Konflikte mit {count} Tastenkombinationen: {shortcuts}"
+  "connections": {
+    "accept_fingerprint_title": "Fingerabruck für <b>{}</b> akzeptieren?",
+    "add": "Host hinzufügen",
+    "address": "Adresse",
+    "address_placeholder": "127.0.0.1",
+    "brand_color": "Markenfarbe",
+    "cannot_connect_username_missing": "Verbindung fehlgeschlagen: Nutzername fehlt",
+    "color_placeholder": "#RRGGBB",
+    "connect_sftp": "Mit SFTP verbinden",
+    "connect_ssh": "Mit SSH verbinden",
+    "connecting_to": "Verbinde mit <b>{}</b>",
+    "create_group": "Gruppe \"{}\" erstellen",
+    "empty": {
+      "subtitle": "Füge deinen ersten Host hinzu, indem du auf die Schaltfläche unten klickst.",
+      "title": "Keine Hosts"
+    },
+    "failed_to_connect_to": "Verbindung zu <b>{}</b> fehlgeschlagen",
+    "group": "Gruppe",
+    "icon": "Symbol",
+    "icon_and_color": "Symbol & Farbe",
+    "icon_background_color": "Hintergrundfarbe",
+    "icon_color": "Symbolfarbe",
+    "identity": "Identität",
+    "inverted_background_color": "Invertierte Hintergrundfarbe",
+    "label": "Bezeichnung",
+    "no_groups": "Keine Gruppen",
+    "port": "Port",
+    "port_placeholder": "22",
+    "random_color": "Zufällige Farbe",
+    "title": "Verbindungen",
+    "ungrouped": "Nicht gruppiert",
+    "update_fingerprint_accept": "Akzeptieren",
+    "update_fingerprint_cancel": "Abbrechen",
+    "update_fingerprint_save_accept": "Speichern & Akzeptieren",
+    "update_fingerprint_subtitle": "Der Host ist bekannt, aber der gespeicherte Fingerabruck stimmt nicht überein.",
+    "update_fingerprint_title": "Fingerabdruck für <b>{}</b> aktualisieren?",
+    "username": "Nutzername"
   },
-  "shortcuts_not_set": "Nicht gesetzt",
-  "shortcuts_presets": "Voreinstellungen",
-  "shortcuts_presets_apply": {
-    "macos": "macOS-Tastenkombinationen anwenden",
-    "pc": "PC-Tastenkombinationen anwenden"
+  "dialogs": {
+    "cancel": "Abbrechen",
+    "confirm": "Bestätigen",
+    "delete_body": "Bist du sicher, dass du <b>{}</b> löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.",
+    "delete_body_instant_delete": "<tip>TIPP: Halte <shiftIcon/> um diesen Dialog zu überspringen</tip>",
+    "delete_body_may_need_relaunch": "<tip>Hinweis: Die App muss nach dieser Aktion gegebenfalls neugestartet werden.</tip>",
+    "delete_confirm": "Löschen",
+    "delete_title": "Bist du sicher?",
+    "directory_not_empty_body": "Der Ordner <b>{}</b> ist nicht leer und enthält möglicherweise Dateien oder Subordner. Dies löscht alle Inhalte des Ordners.\nMöchtest du fortfahren?\n\n<tip>TIPP: Du kannst diese Warnung in <b>Settings > SSH & SFTP > Directory Not Empty Warning</b> deaktivieren.</tip>",
+    "directory_not_empty_confirm": "Trotzdem löschen",
+    "directory_not_empty_title": "Ordner nicht leer",
+    "large_file_body": "Die Datei <b>{name}</b> ist größer als <b>{maxSize} ({size})</b> und braucht vielleicht eine längere Zeit zum herunterladen. Du kannst diese Datei editieren, sobald sie heruntergeladen ist.\nMöchtest du fortfahren?\n\n<tip>TIPP: Du kannst diese Warnung in <b>Einstellungen > SSH & SFTP > \"Große Downloads\" Warnung</b> deaktivieren.</tip>",
+    "large_file_confirm": "Herunterladen & Editieren",
+    "large_file_title": "Große Datei",
+    "overwrite_body": "Bist du sicher, dass du <b>{}</b> überschreiben möchtest? Diese Aktion kann nicht rückgängig gemacht werden.",
+    "overwrite_confirm": "Überschreiben",
+    "overwrite_title": "Datei existiert bereits",
+    "vault_transfer": "In anderen Tresor verschieben",
+    "vault_transfer_dependencies_body": "<b>{}</b> hat Relationen, welche auch in den ausgewählten Tresor verschoben werden. Diese Aktion kann nicht rückgäng gemacht werden."
   },
-  "shortcuts_right_click_to_unset": "Rechtsklick zum Aufheben",
-  "show_all_vaults": "Alle Tresore anzeigen",
-  "ssh": "SSH",
-  "ssh_sftp": "SSH & SFTP",
-  "ssh_sftp_bell_sound": "Glockenklang",
-  "ssh_sftp_bell_sound_subtitle": "Ob die Terminal Bell-Steuerzeichen beim Auslösen einen Ton von sich geben soll.",
-  "ssh_sftp_clear_temporary_files": "Temporäre Dateien löschen",
-  "ssh_sftp_clear_temporary_files_subtitle": "Temporäre Dateien löschen, die für die lokale Bearbeitung von Remote-Dateien verwendet wurden",
-  "ssh_sftp_directory_not_empty_warning": "\"Verzeichnis nicht leer\" Warnung",
-  "ssh_sftp_directory_not_empty_warning_subtitle": "Warne, beim Versuch ein nicht leeres Verzeichnis über SFTP zu löschen",
-  "ssh_sftp_large_download_warning": "\"Großer Download\" Warnung",
-  "ssh_sftp_large_download_warning_subtitle": "Beim Herunterladen großer Dateien ({}) über SFTP warnen",
-  "ssh_sftp_scrollback": "Zurückscrollen",
-  "ssh_sftp_scrollback_subtitle": "Legen Sie die Anzahl der Zeilen fest, die im Scrollback-Puffer gespeichert werden sollen. Ein höherer Wert ermöglicht es Ihnen, in der Terminal-Historie weiter zurückzublättern, verbraucht jedoch möglicherweise mehr Arbeitsspeicher.",
-  "ssh_sftp_show_hidden_files": "Versteckte Dateien anzeigen",
-  "ssh_sftp_show_hidden_files_subtitle": "Versteckte Dateien und Verzeichnisse in SFTP-Dateilisten anzeigen.",
-  "ssh_sftp_terminal_cursor_blink_interval": "Cursor Blinkintervall (ms)",
-  "ssh_sftp_terminal_cursor_blink_interval_subtitle": "Setze den Cursor-Blinkintervall in Millisekunden.",
-  "ssh_sftp_terminal_cursor_blink_timeout": "Cursor-Blink-Timeout (s)",
-  "ssh_sftp_terminal_cursor_blink_timeout_subtitle": "Lege die Zeit der Inaktivität fest, nach der der Cursor aufhört zu blinken. Stelle den Wert auf 0, um das Zeitlimit zu deaktivieren.",
-  "ssh_sftp_terminal_cursor_style": "Cursorstil",
-  "ssh_sftp_terminal_cursor_style_subtitle": "Setze den Cursorstil im Terminal.",
-  "ssh_sftp_terminal_cursor_styles": {
-    "bar": "Balken",
-    "block": "Block",
-    "underline": "Unterstrichen"
+  "errors": {
+    "api_codes": {
+      "101": "Interner Serverfehler",
+      "103": "Keine Internetverbindung",
+      "104": "Server ist nicht erreichbar",
+      "199": "Unbekannter Fehler",
+      "2000": "Validation fehlgeschlagen",
+      "2007": "Ungültiger Bestätigungscode",
+      "2008": "Bestätigungscode abgelaufen",
+      "2104": "Ungültige Zugangsdaten"
+    },
+    "copy_error_details": "Fehlerdetails kopieren",
+    "report_issue_on_github": "Problem auf GitHub melden",
+    "stacktrace": "Stapel(speicher)zurückverfolgung"
   },
-  "sync": "Synchronisation",
-  "sync_export": "Exportieren...",
-  "sync_export_file": "Als Datei exportieren",
-  "sync_export_password": "Passwort (empfohlen)",
-  "sync_export_password_description": "Verschlüssele deine exportierten Einstellungen mit einem Passwort. Leer lassen für keine Verschlüsselung.",
-  "sync_export_password_warning": "Dieser Export enthält sensitive Daten, wie Passwörter und/oder Private Schlüssel. Es ist dringlich empfohlen ein Verschlüsselungspasswort zu setzen.",
-  "sync_go_login": "Ich habe bereits ein Konto",
-  "sync_go_register": "Ein Konto erstellen",
-  "sync_host_url": "Sync-Server URL",
-  "sync_host_url_placeholder": "https://example.com",
-  "sync_host_url_subtitle": "Gebe die URL deines Sync-Server ein. Weitere Informationen zur Einrichtung eines solchen Servers findest du im Wiki.",
-  "sync_import": "Import",
-  "sync_import_error_incorrect_password": "Die Datei konnte nicht geöffnet werden, da das Passwort ungültig ist",
-  "sync_import_error_one_entity": "Bitte wähle mindestens eine Entität zum Importieren aus.",
-  "sync_import_file": "Aus Datei importieren",
-  "sync_last_date": "Letzte Synchronisierung: {}",
-  "sync_last_updated": "Zuletzt aktualisiert: {}",
-  "sync_login_disabled": "Das Anmelden ist auf diesem Server deaktiviert",
-  "sync_login_success": "Anmeldung erfolgreich! Du bist nun angemeldet.",
-  "sync_not_connected": "Nicht verbunden",
-  "terminal_themes": "Terminal-Thema",
-  "terminal_themes_import": "Import",
-  "terminal_themes_import_error": "Thema konnte nicht importiert werden",
-  "terminal_themes_import_success": "Design erfolgreich importiert",
-  "terminal_themes_theme_add": "Thema hinzufügen",
-  "terminal_themes_theme_add_color": {
-    "background": "Hintergrund",
-    "black": "Schwarz",
-    "blue": "Blau",
-    "bright_black": "Helles Schwarz",
-    "bright_blue": "Hellblau",
-    "bright_cyan": "Helles Cyanblau",
-    "bright_green": "Hellgrün",
-    "bright_purple": "Helles Violett",
-    "bright_red": "Helles Rot",
-    "bright_white": "Helles Weiß",
-    "bright_yellow": "Helles gelb",
-    "cyan": "Cyan",
-    "foreground": "Vordergrund",
-    "green": "Grün",
-    "purple": "Violett",
-    "red": "Rot",
-    "selection_background": "Auswahlhintergrund",
-    "selection_foreground": "Auswahl Vordergrund",
-    "white": "Weiß",
-    "yellow": "Gelb"
+  "files": {
+    "groups": {
+      "settings_export": "Einstellungsexport",
+      "ssh_key": "SSH-Schlüssel",
+      "terminal_theme": "Terminalthema"
+    }
   },
-  "terminal_themes_theme_add_color_placeholder": "#RRGGBB",
-  "terminal_themes_theme_add_label": "Etikett",
-  "terminal_themes_theme_add_label_placeholder": "Mein Design",
-  "terminal_themes_theme_colors": {
-    "background": "Hintergrund",
-    "black": "Schwarz",
-    "blue": "Blau",
-    "bright_black": "Helles Schwarz",
-    "bright_blue": "Helles Blau",
-    "bright_cyan": "Helles Türkis",
-    "bright_green": "Helles Grün",
-    "bright_purple": "Helles Violett",
-    "bright_red": "Helles Rot",
-    "bright_white": "Helles Weiß",
-    "bright_yellow": "Helles Gelb",
-    "cursor": "Cursor",
-    "cursor_text": "Cursortext",
-    "cyan": "Türkis",
-    "foreground": "Vordergrund",
-    "green": "Grün",
-    "purple": "Violett",
-    "red": "Rot",
-    "selection_background": "Auswahlhintergund",
-    "selection_foreground": "Auswahlvordergrund",
-    "white": "Weiß",
-    "yellow": "Gelb"
+  "forms": {
+    "credentials": {
+      "add_auth": "Authentifizierungsmethode hinzufügen",
+      "auth": {
+        "password": "Passwort",
+        "private_key": "Privater Schlüssel"
+      },
+      "create_key": "Schlüssel erstellen",
+      "create_key_named": "Erstelle Schlüssel \"{}\"",
+      "error_invalid_key": "Bitte wähle einen validen Schlüssel aus"
+    }
   },
-  "theme_mode_dark": "Dunkel",
-  "theme_mode_light": "Hell",
-  "theme_mode_system": "System",
-  "validator_error_empty": "Der Wert darf nicht leer sein",
-  "validator_error_invalid_address": "Der Wert ist keine gültige Adresse",
-  "validator_error_invalid_hex_color": "Der Wert ist keine gültige Hexadezimalfarbe",
-  "validator_error_invalid_integer": "Der Wert ist keine gültige Ganzzahl",
-  "validator_error_invalid_pem_private_key": "Der Wert ist kein gültiger PEM-privater Schlüssel",
-  "validator_error_invalid_port": "Der Wert ist keine gültige Portnummer",
-  "validator_error_null": "Der Wert darf nicht null sein",
-  "vault_local": "Lokaler Tresor",
-  "vault_user": "{}'s Tresor",
-  "views": {
-    "grid": "Rasteransicht",
-    "list": "Listenansicht"
+  "identities": {
+    "add": "Identität hinzufügen",
+    "credential_amount": {
+      "one": "{} Zugangsdaten",
+      "other": "{} Zugangsdaten"
+    },
+    "empty": {
+      "subtitle": "Füge deine erste Identität hinzu, indem du auf die Schaltfläche unten klickst.",
+      "title": "Keine Identitäten gefunden"
+    },
+    "label": "Bezeichnung",
+    "label_placeholder": "Mein Server",
+    "title": "Identitäten",
+    "username": "Nutzername",
+    "username_placeholder": "root"
+  },
+  "keys": {
+    "add": {
+      "subtitle": "Wähle, ob du einen SSH-Schlüssel importieren-, oder einen neuen generieren möchtest.",
+      "title": "Schlüssel hinzufügen"
+    },
+    "empty": {
+      "subtitle": "Füge deinen ersten Schlüssel hinzu, indem du auf die Schaltfläche unten klickst.",
+      "title": "Keine Schlüssel gefunden"
+    },
+    "generate": "Schlüssel generieren",
+    "generate_ecdsa_size": "Größe der elliptischen Kurve (Bit)",
+    "generate_label": "Bezeichnung",
+    "generate_label_placeholder": "Mein Schlüssel",
+    "generate_new": "Neuen Schlüssel generieren",
+    "generate_passphrase": "Passphrase (optional)",
+    "generate_rsa_size": "Schlüsselgrößte (Bit)",
+    "generate_type": "Schlüsseltyp",
+    "import": "Importieren",
+    "import_error_format": "Nicht unterstütztes Schlüsselformat",
+    "import_existing": "Vorhandenen Schlüssel importieren",
+    "import_label": "Bezeichnung",
+    "import_label_placeholder": "Mein Schlüssel",
+    "import_passphrase": "PEM-Passphrase",
+    "import_private_key": "Privater Schlüssel",
+    "import_private_key_placeholder": "-----BEGIN OPENSSH PRIVATE KEY--...",
+    "import_public_key": "Öffentlicher Schlüssel (optional)",
+    "import_public_key_placeholder": "ssh-rsa AAAAB3NzaC1yc2EAAAADAQA...",
+    "import_success": "Schlüssel erfolgreich importiert",
+    "label": {
+      "one": "{} Schlüssel",
+      "other": "{} Schlüssel"
+    },
+    "title": "Schlüssel"
+  },
+  "known_hosts": {
+    "empty": {
+      "subtitle": "Es wurden noch keine bekannten Hosts hinzugefügt. Verbinden Sie sich mit einem Host, um ihn Ihrer Liste bekannter Hosts hinzuzufügen.",
+      "title": "Keine bekannten Hosts gefunden"
+    },
+    "title": "Bekannte Hosts"
+  },
+  "sessions": {
+    "group_title": {
+      "one": "{} Sitzung",
+      "other": "{} Sitzungen"
+    },
+    "new": "Neue Sitzung",
+    "title": "Sitzungen"
+  },
+  "settings": {
+    "appearance": {
+      "apply_terminal_theme_color_to_navigation": {
+        "subtitle": "Weise der Navigationsleiste einen Hauch des Terminal-Themas zu.",
+        "title": "Terminal-Thema auf Navigation anwenden"
+      },
+      "presets": {
+        "primary_colors": {
+          "blue": "Blau",
+          "green": "Grün",
+          "orange": "Orange",
+          "red": "Rot",
+          "rose": "Rose",
+          "violet": "Violett",
+          "yellow": "Gelb"
+        }
+      },
+      "theme_mode": {
+        "dark": "Dunkel",
+        "light": "Hell",
+        "subtitle": "Wähle den Design-Modus für die App aus.",
+        "system": "System",
+        "title": "Design-Modus"
+      },
+      "title": "Erscheinungsbild"
+    },
+    "language": {
+      "help_translate": {
+        "subtitle": "Wenn du bei der Übersetzung von cliq mitwirken möchtest, besuche bitte unsere Weblate-Instanz.",
+        "title": "Hilf mit beim Übersetzen!"
+      },
+      "title": "Sprache"
+    },
+    "ssh_sftp": {
+      "clear_temporary_files": {
+        "subtitle": "Temporäre Dateien löschen, die für die lokale Bearbeitung von Remote-Dateien verwendet wurden",
+        "title": "Temporäre Dateien löschen"
+      },
+      "directory_not_empty_warning": {
+        "subtitle": "Warne, beim Versuch ein nicht leeres Verzeichnis über SFTP zu löschen",
+        "title": "\"Verzeichnis nicht leer\" Warnung"
+      },
+      "large_download_warning": {
+        "subtitle": "Beim Herunterladen großer Dateien ({}) über SFTP warnen",
+        "title": "\"Großer Download\" Warnung"
+      },
+      "show_hidden_files": {
+        "subtitle": "Versteckte Dateien und Verzeichnisse in SFTP-Dateilisten anzeigen.",
+        "title": "Versteckte Dateien anzeigen"
+      },
+      "title": "SSH & SFTP"
+    },
+    "terminal": {
+      "bell_sound": {
+        "subtitle": "Ob die Terminal Bell-Steuerzeichen beim Auslösen einen Ton von sich geben soll.",
+        "title": "Glockenklang"
+      },
+      "cursor_blink_interval": {
+        "subtitle": "Setze den Cursor-Blinkintervall in Millisekunden.",
+        "title": "Cursor Blinkintervall (ms)"
+      },
+      "cursor_blink_timeout": {
+        "subtitle": "Lege die Zeit der Inaktivität fest, nach der der Cursor aufhört zu blinken. Stelle den Wert auf 0, um das Zeitlimit zu deaktivieren.",
+        "title": "Cursor-Blink-Timeout (s)"
+      },
+      "cursor_shape": {
+        "subtitle": "Setze den Cursorstil im Terminal.",
+        "title": "Cursorstil"
+      },
+      "cursor_shapes": {
+        "bar": "Balken",
+        "block": "Block",
+        "underline": "Unterstrichen"
+      },
+      "scrollback": {
+        "subtitle": "Legen Sie die Anzahl der Zeilen fest, die im Scrollback-Puffer gespeichert werden sollen. Ein höherer Wert ermöglicht es Ihnen, in der Terminal-Historie weiter zurückzublättern, verbraucht jedoch möglicherweise mehr Arbeitsspeicher.",
+        "title": "Zurückscrollen"
+      },
+      "theme": {
+        "add": "Thema hinzufügen",
+        "add_color_placeholder": "#RRGGBB",
+        "add_label": "Etikett",
+        "add_label_placeholder": "Mein Design",
+        "colors": {
+          "background": "Hintergrund",
+          "black": "Schwarz",
+          "blue": "Blau",
+          "bright_black": "Helles Schwarz",
+          "bright_blue": "Hellblau",
+          "bright_cyan": "Helles Cyanblau",
+          "bright_green": "Hellgrün",
+          "bright_purple": "Helles Violett",
+          "bright_red": "Helles Rot",
+          "bright_white": "Helles Weiß",
+          "bright_yellow": "Helles gelb",
+          "cursor": "Cursor",
+          "cursor_text": "Cursortext",
+          "cyan": "Cyan",
+          "foreground": "Vordergrund",
+          "green": "Grün",
+          "purple": "Violett",
+          "red": "Rot",
+          "selection_background": "Auswahlhintergrund",
+          "selection_foreground": "Auswahl Vordergrund",
+          "white": "Weiß",
+          "yellow": "Gelb"
+        },
+        "import": "Import",
+        "import_error": {
+          "generic": "Thema konnte nicht importiert werden"
+        },
+        "import_success": "Design erfolgreich importiert"
+      }
+    },
+    "title": "Einstellungen"
+  },
+  "sftp": {
+    "directory_open": "Öffnen",
+    "failed_to_open": "Fehler beim öffnen: {}",
+    "failed_to_rename": "Fehler beim umbenennen: {}",
+    "file_already_exists": "Eine Datei mit dem Namen existiert bereits",
+    "file_delete": "Löschen",
+    "file_download": "Herunterladen",
+    "file_open": "Öffnen",
+    "file_rename": "Umbenennen",
+    "file_unknown": "Unbekannte Datei",
+    "hidden_files": "Versteckte Dateien",
+    "kind": {
+      "directory": "Ordner",
+      "file": "Datei",
+      "symlink": "Symbolischer Link"
+    },
+    "navigate_back": "Zurück",
+    "navigate_forward": "Weiter",
+    "new_folder": "Neuer Ordner",
+    "refresh": "Aktualisieren",
+    "row": {
+      "accessed": "Zuletzt aufgerufen",
+      "kind": "Art",
+      "modified": "Zuletzt geändert",
+      "name": "Name",
+      "permissions": "Berechtigungen",
+      "size": "Größe"
+    },
+    "title": "SFTP"
+  },
+  "shortcuts": {
+    "actions": {
+      "copy": "Kopieren",
+      "paste": "Einfügen"
+    },
+    "conflicts": {
+      "one": "Konflikte mit Tastenkombination: {shortcuts}",
+      "other": "Konflikte mit {count} Tastenkombinationen: {shortcuts}"
+    },
+    "not_set": "Nicht gesetzt",
+    "presets": "Voreinstellungen",
+    "presets_apply": {
+      "macos": "macOS-Tastenkombinationen anwenden",
+      "pc": "PC-Tastenkombinationen anwenden"
+    },
+    "right_click_to_unset": "Rechtsklick zum Aufheben",
+    "title": "Tastenkombinationen"
+  },
+  "sync": {
+    "export": "Exportieren...",
+    "export_file": "Als Datei exportieren",
+    "export_password": "Passwort (empfohlen)",
+    "export_password_description": "Verschlüssele deine exportierten Einstellungen mit einem Passwort. Leer lassen für keine Verschlüsselung.",
+    "export_password_warning": "Dieser Export enthält sensitive Daten, wie Passwörter und/oder Private Schlüssel. Es ist dringlich empfohlen ein Verschlüsselungspasswort zu setzen.",
+    "go_login": "Ich habe bereits ein Konto",
+    "go_register": "Ein Konto erstellen",
+    "host_url": {
+      "subtitle": "Gebe die URL deines Sync-Server ein. Weitere Informationen zur Einrichtung eines solchen Servers findest du im Wiki.",
+      "title": "Sync-Server URL"
+    },
+    "host_url_placeholder": "https://example.com",
+    "import": "Import",
+    "import_error_incorrect_password": "Die Datei konnte nicht geöffnet werden, da das Passwort ungültig ist",
+    "import_error_one_entity": "Bitte wähle mindestens eine Entität zum Importieren aus.",
+    "import_file": "Aus Datei importieren",
+    "last_updated": "Zuletzt aktualisiert: {}",
+    "login_disabled": "Das Anmelden ist auf diesem Server deaktiviert",
+    "login_success": "Anmeldung erfolgreich! Du bist nun angemeldet.",
+    "not_connected": "Nicht verbunden",
+    "queue": {
+      "empty": "Warteschlange ist leer",
+      "title": "Warteschlange"
+    },
+    "title": "Synchronisation"
+  },
+  "validation": {
+    "errors": {
+      "empty": "Der Wert darf nicht leer sein",
+      "invalid_address": "Der Wert ist keine gültige Adresse",
+      "invalid_hex_color": "Der Wert ist keine gültige Hexadezimalfarbe",
+      "invalid_integer": "Der Wert ist keine gültige Ganzzahl",
+      "invalid_pem_private_key": "Der Wert ist kein gültiger PEM-privater Schlüssel",
+      "invalid_port": "Der Wert ist keine gültige Portnummer",
+      "null": "Der Wert darf nicht null sein"
+    }
+  },
+  "vaults": {
+    "local": "Lokaler Tresor",
+    "mine": "Mein Tresor",
+    "show_all": "Alle Tresore anzeigen",
+    "transfer": {
+      "title": "In anderen Tresor verschieben"
+    },
+    "user": "{}'s Tresor"
   }
 }

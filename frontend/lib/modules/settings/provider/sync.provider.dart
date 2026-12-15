@@ -10,8 +10,8 @@ import 'package:cliq/modules/settings/model/settings_importer/app_settings.model
 import 'package:cliq/modules/settings/model/settings_importer/cliq_settings_importer.dart';
 import 'package:cliq/modules/settings/model/settings_importer/settings_importer.dart';
 import 'package:cliq/modules/settings/model/sync.state.dart';
+import 'package:cliq/modules/settings/provider/custom_terminal_theme_service.provider.dart';
 import 'package:cliq/modules/settings/provider/known_host_service.provider.dart';
-import 'package:cliq/modules/settings/provider/terminal_theme_service.provider.dart';
 import 'package:cliq/modules/vaults/provider/vault.provider.dart';
 import 'package:cliq/modules/vaults/provider/vault_service.provider.dart';
 import 'package:cliq/shared/data/database.dart';
@@ -302,7 +302,7 @@ class SyncProviderNotifier extends Notifier<SyncState> {
     );
     if (parser == null) {
       throw const LocalizedException(
-        'settings_import_error.unrecognized_format',
+        'settings.import_error.unrecognized_format',
       );
     }
 
@@ -314,7 +314,7 @@ class SyncProviderNotifier extends Notifier<SyncState> {
     }
 
     if (settings == null) {
-      throw const LocalizedException('settings_import_error.parsing_failed');
+      throw const LocalizedException('settings.import_error.parsing_failed');
     }
     return settings;
   }

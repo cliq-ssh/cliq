@@ -369,7 +369,7 @@ enum PresetBaseColors implements PresetColors<BaseColors> {
 
   @override
   String getDisplayName(BuildContext context) =>
-      'appearance_preset_base_colors.$name'.tr(context: context);
+      'settings.appearance.presets.base_colors.$name'.tr(context: context);
 
   @override
   BaseColors getByThemeMode(ThemeMode mode) {
@@ -466,7 +466,7 @@ enum PresetPrimaryColor implements PresetColors<PrimaryColors> {
 
   @override
   String getDisplayName(BuildContext context) =>
-      'appearance_preset_primary_colors.$name'.tr(context: context);
+      'settings.appearance.presets.primary_colors.$name'.tr(context: context);
 
   @override
   PrimaryColors getByThemeMode(ThemeMode mode) {
