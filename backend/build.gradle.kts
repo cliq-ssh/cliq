@@ -104,7 +104,7 @@ dependencies {
 
     // E-Mail
     implementation("org.springframework.boot:spring-boot-starter-mail")
-    implementation("io.pebbletemplates:pebble-spring-boot-starter:4.2.0")
+    implementation("io.pebbletemplates:pebble-spring-boot-starter:4.2.1")
 
     // Validation
     implementation("org.springframework.boot:spring-boot-starter-validation")
