@@ -1,0 +1,38 @@
+# Deployment
+
+:::info
+We only support **docker compose** deployments.
+To see all restrictions, see [Restrictions](./restrictions.md).
+:::
+
+## Docker Compose
+
+import DockerComposeInstallSteps from '/docs/partials/_docker-compose-install-steps.mdx'
+
+<DockerComposeInstallSteps />
+
+## Docker imagees and tags
+
+
+
+## Reverse proxy
+
+For Caddy installed on the host, add a site like this to its Caddyfile,
+replacing the example hostname with your domain:
+
+```caddyfile
+api.cliq.sh {
+    reverse_proxy 127.0.0.1:8080
+}
+```
+
+Caddy provisions HTTPS for the hostname and proxies requests to the
+localhost-only backend port. Ensure DNS for the hostname points to the proxy
+and that the proxy can receive external HTTP and HTTPS traffic. If Caddy runs
+in a container instead, connect it to the backend's Docker network and proxy
+to `backend:8080` rather than its own `127.0.0.1`.
+
+The backend is configured to honor forwarded request headers from a proxy.
+Keep the backend port private and only trust forwarded headers supplied by
+your own proxy. Nginx and Traefik can also be used, but their configurations
+are not covered here.
