@@ -38,7 +38,7 @@ sign-in in that frontend.
 ## PostgreSQL
 
 PostgreSQL is required. In the docker compose deployment,
-[`POSTGRES_HOST`](./install/deployment.md) must be `db`, the compose
+[`POSTGRES_HOST`](/docs/backend/install/deployment.mdx) must be `db`, the compose
 service name.
 
 | Variable            | Default               | Purpose and guidance                                                                  |
