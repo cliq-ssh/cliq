@@ -23,7 +23,7 @@ in that case ensure to rename `example.env` to `.env`.
 - Populate `POSTGRES_PASSWORD` with a random string of at least 32 characters.
 
 If you want to use email features, populate the mail settings as well.
-See [Email-Configuration](../backend/configuration.md#email) for details.
+See [Email-Configuration](/docs/backend/configuration.md) for details.
 
 ### Step 3 - Start the backend
 
@@ -32,3 +32,13 @@ Run the following command to start the backend:
 ```bash title="Start the backend"
 docker compose up -d
 ```
+
+### Step 4 - Production-ready
+
+:::info
+More information about the production-ready setup can be found in the [deployment](/docs/backend/install/deployment.mdx) docs.
+:::
+
+:::info
+You should put the backend behind a [reverse proxy](/docs/backend/install/reverse-proxy.md)!
+:::
