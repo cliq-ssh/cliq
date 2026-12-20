@@ -1,7 +1,3 @@
----
-sidebar_position: 1
----
-
 # Deployment
 
 Docker Compose is the only officially supported deployment method. Official
@@ -24,36 +20,36 @@ Create a deployment directory and save this as `compose.yaml`:
 
 ```yaml title="compose.yaml"
 services:
-  backend:
-    image: ghcr.io/cliq-ssh/backend:${BACKEND_IMAGE_TAG:-edge}
-    restart: unless-stopped
-    env_file: .env
-    environment:
-      POSTGRES_HOST: db
-      POSTGRES_PORT: "5432"
-    ports:
-      - "127.0.0.1:8080:8080"
-    depends_on:
-      db:
-        condition: service_healthy
+    backend:
+        image: ghcr.io/cliq-ssh/backend:${BACKEND_IMAGE_TAG:-edge}
+        restart: unless-stopped
+        env_file: .env
+        environment:
+            POSTGRES_HOST: db
+            POSTGRES_PORT: "5432"
+        ports:
+            - "127.0.0.1:8080:8080"
+        depends_on:
+            db:
+                condition: service_healthy
 
-  db:
-    image: postgres:19.0-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
-    volumes:
-      - postgres-data:/var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
-      interval: 10s
-      timeout: 3s
-      retries: 5
+    db:
+        image: postgres:19.0-alpine
+        restart: unless-stopped
+        environment:
+            POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+            POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+        volumes:
+            - postgres-data:/var/lib/postgresql
+        healthcheck:
+            test: [ "CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\"" ]
+            interval: 10s
+            timeout: 3s
+            retries: 5
 
 volumes:
-  postgres-data:
+    postgres-data:
 ```
 
 Set `BACKEND_IMAGE_TAG` to a published backend image tag in `.env`. The

@@ -1,7 +1,3 @@
----
-sidebar_position: 3
----
-
 # Restrictions
 
 - Docker Compose is the only officially supported deployment method.
