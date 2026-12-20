@@ -50,8 +50,14 @@ Run the following command to start the backend:
 docker compose up -d
 ```
 
-> **__TODO__**: Link to deployment guide once it is created.
+### Step 4 - Production deployment
+
+For a production/optimized deployment read the [deployment guide](./install/deployment.md) for more details on how to deploy the backend securely and efficiently on a production server.
+
+An overview for all configuration options can be found in the [configuration reference](./configuration.md).
 
 ## App installation and connection
 
-> **__TODO__**: Add instructions for installing the cliq app and connecting it to the backend.
+:::info
+**TODO:** Add instructions for installing the cliq app and connecting it to the backend.
+:::
