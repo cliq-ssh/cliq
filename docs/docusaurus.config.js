@@ -117,7 +117,7 @@ const config = {
             items: [
               {
                 label: 'Backend Deployment',
-                to: '/docs/backend/deployment',
+                to: '/docs/backend/install/deployment',
               },
             ],
           },
