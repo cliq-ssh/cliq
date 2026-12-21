@@ -141,6 +141,10 @@ const config = {
                 label: 'GitHub',
                 href: 'https://github.com/cliq-ssh/cliq',
               },
+              {
+                label: 'Edge Release',
+                href: 'https://github.com/cliq-ssh/cliq/releases/tag/edge'
+              }
             ],
           },
         ],
