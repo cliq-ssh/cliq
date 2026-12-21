@@ -30,7 +30,7 @@ defaults:
     working-directory: ./frontend  # Change the working directory to /frontend
 
 env:
-  FASTFORGE_VERSION: 0.7.4
+  FASTFORGE_VERSION: 0.7.5
 
 # Limits the permissions for the actions
 permissions:
