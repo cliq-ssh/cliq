@@ -11,11 +11,6 @@ on:
     paths:
       - 'docs/**'
 
-# Sets a default working directory
-defaults:
-  run:
-    working-directory: ./docs  # Change the working directory to /docs
-
 jobs:
   checks:
     runs-on: ubuntu-latest
@@ -25,20 +20,5 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Copy compose override
-        run: cp compose.override.dist.yaml compose.override.yaml
-
-      - name: Install Docusaurus
-        run: bash dev/install
-
-      - name: Lint
-        run: bash dev/just lint
-
-      - name: Build Docusaurus
-        env:
-          NODE_ENV: production
-        uses: nick-fields/retry@v4
-        with:
-          timeout_minutes: 2
-          max_attempts: 3
-          command: cd docs && bash dev/just build
+      - name: Lint and build documentation
+        uses: ./.github/actions/docs-build
