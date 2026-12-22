@@ -24,6 +24,17 @@ yarn build
 
 This command generates static content into the `build` directory and can be served using any static contents hosting service.
 
+## Spell and Grammar Checks
+
+Install [Vale](https://vale.sh/docs/vale-cli/installation/) and run the following commands from this directory:
+
+```bash
+vale sync
+vale --glob='**/*.{md,mdx}' docs blog README.md static/deploy/docker/README.md
+```
+
+These checks also run in the `Docs: Checks` GitHub Actions workflow.
+
 ## Deployment
 
 Using SSH:

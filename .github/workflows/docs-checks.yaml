@@ -25,6 +25,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      - name: Spell and grammar checks
+        uses: vale-cli/vale-action@v3
+        with:
+          files: '["docs/docs", "docs/src/pages", "docs/blog", "docs/README.md", "docs/static/deploy/docker/README.md"]'
+          config: docs/.vale.ini
+          glob: '**/*.{md,mdx}'
+          fail_level: any
+          filter_mode: nofilter
+
       - name: Copy compose override
         run: cp compose.override.dist.yaml compose.override.yaml
 
