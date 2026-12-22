@@ -4,6 +4,10 @@
 # Production
 /build
 
+# Docker
+compose.override.yaml
+compose.build.yaml
+
 # Generated files
 .docusaurus
 .cache-loader
