@@ -14,8 +14,8 @@ subdomain.
 :::
 
 :::warning
-The default compose file publishes `8080:8080` on every interface. If immich is hosted on a public server. that is
-reachable from the internet, it remains reachable over plain HTTP at `http://<server-ip>:8080`, bypassing proxy and its
+The default compose file publishes `8080:8080` on every interface. If the cliq backend is hosted on a public server reachable
+from the internet, its backend remains accessible over plain HTTP at `http://<server-ip>:8080`, bypassing the proxy and
 TLS.
 
 If you're using a reverse proxy in such a setup, publish it only on loopback, `127.0.0.1:8080:8080` and point the proxy

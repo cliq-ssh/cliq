@@ -26,7 +26,8 @@
   "devDependencies": {
     "@docusaurus/faster": "3.10.2",
     "@docusaurus/module-type-aliases": "3.10.2",
-    "@docusaurus/types": "3.10.2"
+    "@docusaurus/types": "3.10.2",
+    "@vale-cli/vale": "^3.32.0"
   },
   "browserslist": {
     "production": [

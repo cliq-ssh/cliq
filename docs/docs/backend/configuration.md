@@ -22,8 +22,8 @@ running locally, and from the container environment when deployed.
 
 :::warning
 The backend supports OIDC, but the current Cliq frontend does **not** support
-OIDC login. Enabling OIDC in the backend alone therefore does not enable OIDC
-sign-in in that frontend.
+OIDC login. Enabling it in the backend alone therefore does not enable
+frontend sign-in.
 :::
 
 | Variable                              | Default                | Purpose and guidance                                                                                 |
@@ -37,7 +37,7 @@ sign-in in that frontend.
 
 ## PostgreSQL
 
-PostgreSQL is required. In the docker compose deployment,
+PostgreSQL is required. In the Docker Compose deployment,
 [`POSTGRES_HOST`](/docs/backend/install/deployment.mdx) must be `db`, the compose
 service name.
 
