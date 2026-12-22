@@ -17,7 +17,7 @@ defaults:
     working-directory: ./docs  # Change the working directory to /docs
 
 jobs:
-  build:
+  checks:
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -25,20 +25,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Spell and grammar checks
-        uses: vale-cli/vale-action@v3
-        with:
-          files: '["docs/docs", "docs/src/pages", "docs/blog", "docs/README.md", "docs/static/deploy/docker/README.md"]'
-          config: docs/.vale.ini
-          glob: '**/*.{md,mdx}'
-          fail_level: any
-          filter_mode: nofilter
-
       - name: Copy compose override
         run: cp compose.override.dist.yaml compose.override.yaml
 
       - name: Install Docusaurus
         run: bash dev/install
+
+      - name: Lint
+        run: bash dev/just lint
 
       - name: Build Docusaurus
         env:
@@ -47,4 +41,4 @@ jobs:
         with:
           timeout_minutes: 2
           max_attempts: 3
-          command: cd docs && bash dev/npm run build
+          command: cd docs && bash dev/just build
