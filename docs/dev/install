@@ -30,6 +30,9 @@ docker compose run --rm node npm install
 echo "Starting server..."
 docker compose up -d
 
+echo "Running vale sync..."
+dev/vale sync
+
 echo "Server listening on http://localhost:3000"
 
 echo "Finished install"
