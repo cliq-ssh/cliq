@@ -391,6 +391,12 @@ jobs:
           \) -delete
           find artifacts -type f -size 0 -delete
 
+      - name: Add Docker Compose deployment files
+        run: |
+          set -euo pipefail
+          cp docs/static/deploy/docker/compose.yaml artifacts/
+          cp docs/static/deploy/docker/example.env artifacts/
+
       - name: Remove existing release assets
         if: ${{ inputs.release-channel == 'edge' }}
         env:

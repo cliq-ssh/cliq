@@ -1,0 +1,51 @@
+# Deployment
+
+:::info
+We only support **docker compose** deployments.
+To see all restrictions, see [Restrictions](./restrictions.md).
+:::
+
+## Docker Compose
+
+
+
+import DockerComposeInstallSteps from '/docs/partials/_docker-compose-install-steps.mdx'
+
+<DockerComposeInstallSteps/>
+
+## Docker images and tags
+
+Backend images are built for `linux/amd64` and `linux/arm64`, in Debian-based
+and Alpine-based variants. See the
+[GitHub Container Registry packages](https://github.com/orgs/cliq-ssh/packages?repo_name=cliq).
+
+### Production images
+
+The planned production image is `ghcr.io/cliq-ssh/backend`. For an example release
+version of `1.0.0`, the Debian-based image will use these version tags:
+
+| Tag      | Tracks                     |
+|----------|----------------------------|
+| `v1.0.0` | This exact release         |
+| `v1.0`   | The latest `1.0.x` release |
+| `v1`     | The latest `1.x` release   |
+
+The Alpine-based image will use the same tags with an `-alpine` suffix, for
+example `ghcr.io/cliq-ssh/backend:v1.0.0-alpine`. Without the suffix, the image
+is Debian-based.
+
+### Edge images
+
+:::danger
+These images are not recommended for production use and should only be used for
+testing and development.
+:::
+
+Edge builds use the separate `ghcr.io/cliq-ssh/backend-dev` package. The
+`edge` tags move with the latest published development build; `sha-...` tags
+identify a specific commit.
+
+| Variant                | Tags                                                                                                 |
+|------------------------|------------------------------------------------------------------------------------------------------|
+| Debian-based (default) | `ghcr.io/cliq-ssh/backend-dev:edge`, `ghcr.io/cliq-ssh/backend-dev:sha-<short-commit>`               |
+| Alpine-based           | `ghcr.io/cliq-ssh/backend-dev:edge-alpine`, `ghcr.io/cliq-ssh/backend-dev:sha-<short-commit>-alpine` |
