@@ -78,6 +78,8 @@ class NavigationShellState extends ConsumerState<NavigationShell>
     final session = useSshSession(ref, selectedTab?.sessionId);
 
     final scrollController = useScrollController();
+    // the start and end x position of each tab in the tab list
+    final tabPositions = useMemoized(() => <String, (double, double)>{});
     final popoverController = useFPopoverController();
     final rotationAnimation = useAnimationController(
       duration: const .new(seconds: 2),
@@ -116,6 +118,30 @@ class NavigationShellState extends ConsumerState<NavigationShell>
       });
       return null;
     }, [windowTabs.length]);
+
+    // scroll the selected tab into view
+    useEffect(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final position = tabPositions[selectedTabId];
+        if (position == null || !scrollController.hasClients) return;
+
+        final (start, end) = position;
+        final pos = scrollController.position;
+        final target = start < pos.pixels
+            ? start
+            : end > pos.pixels + pos.viewportDimension
+            ? end - pos.viewportDimension
+            : null;
+        if (target == null) return;
+
+        scrollController.animateTo(
+          target.clamp(0.0, pos.maxScrollExtent),
+          duration: const .new(milliseconds: 200),
+          curve: Curves.easeInOut,
+        );
+      });
+      return null;
+    }, [selectedTabId]);
 
     buildMenuTab() {
       List<FItemGroupMixin> buildMenu() {
@@ -254,6 +280,17 @@ class NavigationShellState extends ConsumerState<NavigationShell>
                   : fullTabWidth;
               final step = (tabWidth + _tabGap) * 3;
 
+              double extentOf({required bool pinned}) =>
+                  pinned ? _maxTabWidth : tabWidth + _tabGap;
+
+              tabPositions.clear();
+              var x = 0.0;
+              for (final tab in windowTabs) {
+                final end = x + extentOf(pinned: tab.pinned);
+                tabPositions[tab.id] = (x, end);
+                x = end;
+              }
+
               final contentWidth = windowTabs.length * (tabWidth + _tabGap);
               final listWidth = overflows
                   ? constraints.maxWidth - 2 * _arrowWidth
@@ -283,14 +320,8 @@ class NavigationShellState extends ConsumerState<NavigationShell>
                     child: ReorderableListView.builder(
                       scrollController: scrollController,
                       scrollDirection: .horizontal,
-                      itemExtentBuilder: (index, _) {
-                        final tab = windowTabs[index];
-                        if (tab.pinned) {
-                          // pinned tabs are always full-size
-                          return _maxTabWidth;
-                        }
-                        return tabWidth + _tabGap;
-                      },
+                      itemExtentBuilder: (index, _) =>
+                          extentOf(pinned: windowTabs[index].pinned),
                       buildDefaultDragHandles: false,
                       proxyDecorator: (child, _, _) => child,
                       itemCount: windowTabs.length,
