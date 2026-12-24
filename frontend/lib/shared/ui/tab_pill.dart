@@ -5,6 +5,7 @@ import 'package:cliq/shared/model/tab.model.dart';
 import 'package:cliq/shared/provider/tab.provider.dart' show tabProvider;
 import 'package:cliq/shared/ui/hover_builder.dart';
 import 'package:cliq/shared/ui/navigation/navigation_shell.dart';
+import 'package:cliq/shared/ui/zoom_in_animation.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -113,13 +114,8 @@ class const TabPill({
         return Positioned(
           right: -6,
           top: -4,
-          child: TweenAnimationBuilder<double>(
+          child: ZoomInAnimation(
             key: ValueKey((isConnecting, isError, session.unread)),
-            tween: Tween(begin: 0, end: 1),
-            duration: const Duration(milliseconds: 250),
-            curve: Curves.easeOutBack,
-            builder: (_, scale, child) =>
-                Transform.scale(scale: scale, child: child),
             child: Container(
               decoration: BoxDecoration(
                 shape: .circle,
