@@ -7,6 +7,7 @@
 <p>
   <a href="https://github.com/cliq-ssh/cliq"><img src="https://img.shields.io/github/stars/cliq-ssh/cliq.svg?style=flat&logo=github&colorB=deeppink&label=stars" alt="Star on Github"></a>
   <a href="https://opensource.org/licenses/AGPL"><img src="https://img.shields.io/badge/license-AGPL-purple.svg" alt="License: AGPL"></a>
+  <a href="https://i18n.cliq.sh/engage/cliq/"><img src="https://i18n.cliq.sh/widget/cliq/svg-badge.svg" alt="Weblate Project"></a>
 </p>
 
 > [!IMPORTANT]

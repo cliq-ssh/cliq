@@ -1,0 +1,12 @@
+default:
+    @just --list
+
+install:
+    npm install
+
+build:
+    npm run build
+
+lint:
+    npx vale sync
+    npx vale docs src/pages blog README.md static/deploy/docker/README.md

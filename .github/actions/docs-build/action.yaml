@@ -1,0 +1,28 @@
+name: Build documentation
+description: Install, check, and build the Docusaurus site
+runs:
+  using: composite
+  steps:
+    - name: Copy compose override
+      run: cp compose.override.dist.yaml compose.override.yaml
+      working-directory: docs
+      shell: bash
+
+    - name: Install Docusaurus
+      run: bash dev/install
+      working-directory: docs
+      shell: bash
+
+    - name: Lint
+      run: bash dev/just lint
+      working-directory: docs
+      shell: bash
+
+    - name: Build Docusaurus
+      env:
+        NODE_ENV: production
+      uses: nick-fields/retry@v4
+      with:
+        timeout_minutes: 2
+        max_attempts: 3
+        command: cd docs && bash dev/just build

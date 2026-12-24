@@ -69,6 +69,16 @@ const config = {
     ],
   ],
 
+  themes: [
+    [
+      '@easyops-cn/docusaurus-search-local',
+      {
+        language: ['en'],
+        hashed: true,
+      },
+    ],
+  ],
+
   themeConfig:
   /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
@@ -106,8 +116,8 @@ const config = {
             title: 'Docs',
             items: [
               {
-                label: 'Getting Started',
-                to: '/docs/welcome',
+                label: 'Backend Deployment',
+                to: '/docs/backend/install/deployment',
               },
             ],
           },
@@ -131,6 +141,10 @@ const config = {
                 label: 'GitHub',
                 href: 'https://github.com/cliq-ssh/cliq',
               },
+              {
+                label: 'Edge Release',
+                href: 'https://github.com/cliq-ssh/cliq/releases/tag/edge'
+              }
             ],
           },
         ],
@@ -139,6 +153,7 @@ const config = {
       prism: {
         theme: prismThemes.github,
         darkTheme: prismThemes.dracula,
+        additionalLanguages: ['bash', 'yaml', 'nginx', 'apacheconf'],
       },
     }),
 };

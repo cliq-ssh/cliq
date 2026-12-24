@@ -16,11 +16,22 @@ cd_into_work_dir() {
 echo "Shutting down any running containers..."
 docker compose down -v
 
+echo "Pulling latest images..."
+docker compose pull
+
+if [[ -f compose.build.yaml ]]; then
+    echo "Building images..."
+    docker compose -f compose.yaml -f compose.build.yaml build
+fi
+
 echo "Installing dependencies..."
 docker compose run --rm node npm install
 
 echo "Starting server..."
 docker compose up -d
+
+echo "Running vale sync..."
+dev/vale sync
 
 echo "Server listening on http://localhost:3000"
 

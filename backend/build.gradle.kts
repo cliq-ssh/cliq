@@ -11,7 +11,7 @@ plugins {
     kotlin("kapt") version kotlinVersion
 
     // Spring / Spring Boot
-    id("org.springframework.boot") version "4.2.0"
+    id("org.springframework.boot") version "4.2.1"
     id("io.spring.dependency-management") version "1.1.7"
 
     // Linter and Formatter
@@ -83,7 +83,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     runtimeOnly("org.postgresql:postgresql")
     // Flyway
-    val flywayVersion = "13.13.0"
+    val flywayVersion = "13.15.0"
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.flywaydb:flyway-core:$flywayVersion")
     implementation("org.flywaydb:flyway-database-postgresql:$flywayVersion")
@@ -104,13 +104,13 @@ dependencies {
 
     // E-Mail
     implementation("org.springframework.boot:spring-boot-starter-mail")
-    implementation("io.pebbletemplates:pebble-spring-boot-starter:4.2.0")
+    implementation("io.pebbletemplates:pebble-spring-boot-starter:4.2.1")
 
     // Validation
     implementation("org.springframework.boot:spring-boot-starter-validation")
 
     // OpenAPI
-    val springdocVersion = "3.2.1"
+    val springdocVersion = "3.3.0"
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-api:$springdocVersion")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:$springdocVersion")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-scalar:$springdocVersion")
@@ -142,7 +142,7 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
 
     // Greenmail
-    val greenmailVersion = "2.1.17"
+    val greenmailVersion = "2.1.18"
     testImplementation("com.icegreen:greenmail-spring:$greenmailVersion")
     testImplementation("com.icegreen:greenmail:$greenmailVersion")
     testImplementation("com.icegreen:greenmail-junit5:$greenmailVersion")
@@ -159,7 +159,7 @@ dependencies {
     testImplementation("org.assertj:assertj-core:3.27.7")
 
     // Kotlin specifics
-    testImplementation("org.awaitility:awaitility-kotlin:4.4.0")
+    testImplementation("org.awaitility:awaitility-kotlin:4.4.1")
 
     // Linting
 

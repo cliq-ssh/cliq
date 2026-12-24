@@ -27,20 +27,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Copy compose override
-        run: cp compose.override.dist.yaml compose.override.yaml
-
-      - name: Install Docusaurus
-        run: bash dev/install
-
-      - name: Build Docusaurus
-        env:
-          NODE_ENV: production
-        uses: nick-fields/retry@v4
-        with:
-          timeout_minutes: 2
-          max_attempts: 3
-          command: cd docs && bash dev/npm run build
+      - name: Lint and build documentation
+        uses: ./.github/actions/docs-build
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
