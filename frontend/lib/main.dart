@@ -24,7 +24,6 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:logging/logging.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
-import 'package:macos_window_utils/macos_window_utils.dart';
 import 'package:material_ui/material_ui.dart' hide Router;
 import 'package:multiview_desktop/multiview_desktop.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -80,21 +79,12 @@ void main() async {
       return;
     }
 
-    // TODO: find out why this even runs twice and why we need this (on macos)
-    bool windowManipulatorInitialized = false;
-
     runMultiApp(
       home: (_, viewId) {
         WidgetsBinding.instance.endOfFrame.then((_) async {
           final win = MultiViewDesktop.fromId(viewId);
           win.setTitleBarStyle(.hidden);
           win.completeShow();
-
-          if (Platform.isMacOS && !windowManipulatorInitialized) {
-            windowManipulatorInitialized = true;
-            await WindowManipulator.initialize();
-            await _configureMacOSTrafficLights();
-          }
         });
         return windowRoot(viewId);
       },
@@ -125,24 +115,6 @@ void main() async {
       ),
     );
   }, _handleError);
-}
-
-Future<void> _configureMacOSTrafficLights() async {
-  const offset = Offset(16, 18);
-  const buttonGap = 23.0;
-
-  await WindowManipulator.overrideStandardWindowButtonPosition(
-    buttonType: .closeButton,
-    offset: offset,
-  );
-  await WindowManipulator.overrideStandardWindowButtonPosition(
-    buttonType: .miniaturizeButton,
-    offset: offset + const Offset(buttonGap, 0),
-  );
-  await WindowManipulator.overrideStandardWindowButtonPosition(
-    buttonType: .zoomButton,
-    offset: offset + const Offset(buttonGap * 2, 0),
-  );
 }
 
 void _handleError(Object error, StackTrace stackTrace) {
