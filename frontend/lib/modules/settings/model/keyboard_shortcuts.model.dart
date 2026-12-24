@@ -139,6 +139,18 @@ enum KeyboardShortcutType {
   zoomOut,
   zoomReset;
 
+  /// The group this shortcut type belongs to.
+  KeyboardShortcutTypeGroup get group => KeyboardShortcutTypeGroup.values
+      .firstWhere((group) => group.children.contains(this));
+
+  /// Whether this shortcut can be active at the same time as [other].
+  bool canConflictWith(KeyboardShortcutType other) {
+    return switch ((group, other.group)) {
+      (.edit, .terminal) || (.terminal, .edit) => false,
+      _ => true,
+    };
+  }
+
   String getDisplayName() {
     return switch (this) {
       .home => 'shortcuts.actions.home'.tr(),

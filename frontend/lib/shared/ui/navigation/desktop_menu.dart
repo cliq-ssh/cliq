@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cliq/main.dart';
 import 'package:cliq/modules/session/provider/terminal_zoom.provider.dart';
 import 'package:cliq/modules/settings/model/keyboard_shortcuts.model.dart';
+import 'package:cliq/shared/model/tab.model.dart';
 import 'package:cliq/shared/provider/store.provider.dart';
 import 'package:cliq/shared/provider/tab.provider.dart';
 import 'package:cliq/shared/provider/window_scope.provider.dart';
@@ -11,6 +12,7 @@ import 'package:cliq/shared/utils/constants.dart';
 import 'package:cliq/shared/utils/platform_utils.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flterm/flterm.dart' show CopyIntent, PasteIntent, TerminalView;
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:multiview_desktop/multiview_desktop.dart';
@@ -32,6 +34,15 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
 
   KeyboardShortcuts _shortcuts = .platformDefaults;
   FocusNode? _lastEditableFocus;
+
+  /// The focused terminal, or null when a text field was focused more recently.
+  FocusNode? _lastTerminalFocus;
+
+  bool get _isTerminalFocused =>
+      _lastTerminalFocus?.context != null && _getSelectedSshTab() != null;
+
+  /// Whether the current menu was built for a focused terminal.
+  bool _menuShowsTerminal = false;
 
   @override
   void initState() {
@@ -65,8 +76,11 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
   @override
   Widget build(BuildContext context) {
     final shortcuts = useStore(.shortcuts);
+    // rebuild when switching tabs
+    ref.watch(tabProvider);
 
     _shortcuts = KeyboardShortcuts.merge(.platformDefaults, shortcuts.value);
+    _menuShowsTerminal = _isTerminalFocused;
 
     if (_isMac) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -136,6 +150,9 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
     if (_getFocusedWindowId() != _windowId) return false;
 
     for (final item in _flatten(buildMenu())) {
+      // The terminal handles its own shortcuts
+      if (item is _ShortcutMenuItem && item.type.group == .terminal) continue;
+
       final shortcut = item.shortcut;
       if (shortcut is SingleActivator &&
           shortcut.accepts(event, HardwareKeyboard.instance)) {
@@ -199,31 +216,50 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
   void _trackFocus() {
     final node = FocusManager.instance.primaryFocus;
     final ctx = node?.context;
-    if (ctx != null &&
-        ctx.findAncestorStateOfType<EditableTextState>() != null) {
+    if (ctx?.findAncestorWidgetOfExactType<TerminalView>() != null) {
+      _lastTerminalFocus = node;
+    } else if (ctx?.findAncestorStateOfType<EditableTextState>() != null) {
       _lastEditableFocus = node;
+      _lastTerminalFocus = null;
+    }
+
+    final terminalFocused = _isTerminalFocused;
+    if (mounted && terminalFocused != _menuShowsTerminal) {
+      setState(() => _menuShowsTerminal = terminalFocused);
     }
   }
 
-  /// Safely invokes an [Intent] on the currently focused widget
-  void _invoke(Intent intent) {
-    final node = _lastEditableFocus;
-    if (node == null || node.context == null) return;
-    node.requestFocus();
+  /// Safely invokes an [Intent] on the last focused text field, or on [node].
+  void _invoke(Intent intent, {FocusNode? node}) {
+    final target = node ?? _lastEditableFocus;
+    if (target == null || target.context == null) return;
+    target.requestFocus();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final ctx = node.context;
+      final ctx = target.context;
       if (ctx != null) Actions.maybeInvoke(ctx, intent);
     });
   }
 
-  void _zoom(void Function(TerminalZoomNotifier n, String sessionId) action) {
+  /// Gets the selected tab of the focused window if it is a shown SSH session.
+  Tab? _getSelectedSshTab() {
+    // the dashboard hides the selected tab without deselecting it
+    if (!_navigationShell.isSessionBranchActive) return null;
+
     final tabState = ref.read(tabProvider);
     final tabId = tabState.getSelectedTabIdByWindowId(
       _getFocusedWindowId() ?? _windowId,
     );
     final tab = tabState.tabs.where((t) => t.id == tabId).firstOrNull;
 
-    if (tab == null || tab.content != .ssh || tab.sessionId == null) return;
+    if (tab == null || tab.content != .ssh || tab.sessionId == null) {
+      return null;
+    }
+    return tab;
+  }
+
+  void _zoom(void Function(TerminalZoomNotifier n, String sessionId) action) {
+    final tab = _getSelectedSshTab();
+    if (tab == null) return;
     action(ref.read(terminalZoomProvider.notifier), tab.sessionId!);
   }
 
@@ -302,6 +338,28 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
   }
 
   PlatformMenuItem _buildEditMenu() {
+    if (_isTerminalFocused) {
+      return PlatformMenu(
+        label: 'menus.desktop.edit'.tr(),
+        menus: [
+          PlatformMenuItemGroup(
+            members: [
+              _buildShortcutItem(
+                type: .terminalCopy,
+                onSelected: () =>
+                    _invoke(const CopyIntent(), node: _lastTerminalFocus),
+              ),
+              _buildShortcutItem(
+                type: .terminalPaste,
+                onSelected: () =>
+                    _invoke(const PasteIntent(), node: _lastTerminalFocus),
+              ),
+            ],
+          ),
+        ],
+      );
+    }
+
     return PlatformMenu(
       label: 'menus.desktop.edit'.tr(),
       menus: [
@@ -374,7 +432,8 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
     required VoidCallback onSelected,
   }) {
     final shortcut = _shortcuts.shortcuts[type]!;
-    return PlatformMenuItem(
+    return _ShortcutMenuItem(
+      type: type,
       label: type.getDisplayName(),
       shortcut: SingleActivator(
         shortcut.logicalKey,
@@ -387,3 +446,11 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
     );
   }
 }
+
+/// A [PlatformMenuItem] that remembers which shortcut it was built from.
+class const _ShortcutMenuItem({
+  required final KeyboardShortcutType type,
+  required super.label,
+  super.shortcut,
+  super.onSelected,
+}) extends PlatformMenuItem;

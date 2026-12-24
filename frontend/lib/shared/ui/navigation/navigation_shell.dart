@@ -118,26 +118,29 @@ class NavigationShellState extends ConsumerState<NavigationShell>
     }, [windowTabs.length]);
 
     buildMenuTab() {
-      final platformMenu = desktopMenuKey.currentState?.buildMenu() ?? [];
-      final List<FItemGroupMixin> menu = [];
+      List<FItemGroupMixin> buildMenu() {
+        final platformMenu = desktopMenuKey.currentState?.buildMenu() ?? [];
+        final List<FItemGroupMixin> menu = [];
 
-      for (final item in platformMenu) {
-        if (item is! PlatformMenu) continue;
+        for (final item in platformMenu) {
+          if (item is! PlatformMenu) continue;
 
-        final groups = _toGroups(item.menus, popoverController);
-        if (groups.isEmpty) continue;
+          final groups = _toGroups(item.menus, popoverController);
+          if (groups.isEmpty) continue;
 
-        menu.add(
-          FItemGroup(
-            children: [.submenu(title: Text(item.label), submenu: groups)],
-          ),
-        );
+          menu.add(
+            FItemGroup(
+              children: [.submenu(title: Text(item.label), submenu: groups)],
+            ),
+          );
+        }
+        return menu;
       }
 
       return Padding(
         padding: const .only(right: 8),
         child: FPopoverMenu(
-          menu: menu,
+          menuBuilder: (_, _, _) => buildMenu(),
           arrow: .childCenter,
           control: .managed(controller: popoverController),
           builder: (context, controller, _) {
@@ -467,6 +470,9 @@ class NavigationShellState extends ConsumerState<NavigationShell>
       ),
     );
   }
+
+  bool get isSessionBranchActive =>
+      widget.shell.currentIndex == _sessionBranchIndex;
 
   void goToSessionBranch() => _goToBranch(_sessionBranchIndex);
   void goToDashboardBranch() => _goToBranch(_dashboardBranchIndex);

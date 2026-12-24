@@ -61,6 +61,11 @@ class _SshSessionPageState extends ConsumerState<SshSessionPage>
     final bellSound = useStore(.terminalBellSound);
 
     final shortcuts = useStore(.shortcuts);
+    // unset shortcuts fall back to the platform defaults
+    final terminalShortcuts = KeyboardShortcuts.merge(
+      .platformDefaults,
+      shortcuts.value,
+    );
 
     final terminalCursorShape = useStore(.terminalCursorShape);
     final terminalCursorBlinkInterval = useStore(.terminalCursorBlinkInterval);
@@ -229,13 +234,12 @@ class _SshSessionPageState extends ConsumerState<SshSessionPage>
             color: effectiveTerminalTheme.background,
             child: TerminalView(
               shortcuts: {
-                if (shortcuts.value.shortcuts[KeyboardShortcutType.terminalCopy]
-                    case final s?)
-                  s.toActivator(): const CopyIntent(),
-                if (shortcuts.value.shortcuts[KeyboardShortcutType
-                        .terminalPaste]
-                    case final s?)
-                  s.toActivator(): const PasteIntent(),
+                terminalShortcuts.shortcuts[KeyboardShortcutType.terminalCopy]!
+                        .toActivator():
+                    const CopyIntent(),
+                terminalShortcuts.shortcuts[KeyboardShortcutType.terminalPaste]!
+                        .toActivator():
+                    const PasteIntent(),
               },
               autofocus: true,
               controller: controller,
