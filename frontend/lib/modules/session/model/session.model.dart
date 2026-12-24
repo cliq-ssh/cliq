@@ -31,13 +31,20 @@ class const SshSession({
 
   /// Whether to skip host key verification for this session.
   final bool skipHostKeyVerification = false,
+
+  /// Whether this session received output while it was not shown.
+  final bool unread = false,
 }) {
   SessionResources? get resources => switch (status) {
     SessionConnected(:final resources) => resources,
     _ => null,
   };
 
-  SshSession copyWith({SessionStatus? status, bool? skipHostKeyVerification}) {
+  SshSession copyWith({
+    SessionStatus? status,
+    bool? skipHostKeyVerification,
+    bool? unread,
+  }) {
     return SshSession(
       id: id,
       type: type,
@@ -45,6 +52,7 @@ class const SshSession({
       status: status ?? this.status,
       skipHostKeyVerification:
           skipHostKeyVerification ?? this.skipHostKeyVerification,
+      unread: unread ?? this.unread,
     );
   }
 }

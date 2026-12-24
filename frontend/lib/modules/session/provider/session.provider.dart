@@ -22,6 +22,9 @@ final sessionProvider = NotifierProvider(SessionNotifier.new);
 class SessionNotifier extends Notifier<SessionState> {
   static const UuidV7 v7 = UuidV7();
 
+  /// The id of the session shown in each window, by window id.
+  final _shownSessionIds = <int, String>{};
+
   @override
   SessionState build() => const .initial();
 
@@ -49,7 +52,10 @@ class SessionNotifier extends Notifier<SessionState> {
     TerminalController terminal, {
     required VoidCallback onExit,
   }) async {
-    final worker = SshWorkerHandle(terminal);
+    final worker = SshWorkerHandle(
+      terminal,
+      onOutput: () => markUnread(session.id),
+    );
     if (!await _startWorker(worker, session, connection, onExit: onExit)) {
       return null;
     }
@@ -231,6 +237,26 @@ class SessionNotifier extends Notifier<SessionState> {
       keys: keys.map((k) => (k.toPem(), password)).toList(),
       skipHostKeyVerification: session.skipHostKeyVerification,
     );
+  }
+
+  /// Sets the session shown in the window with [windowId], and marks it as read.
+  void setShown(int windowId, String? sessionId) {
+    if (sessionId == null) {
+      _shownSessionIds.remove(windowId);
+      return;
+    }
+
+    _shownSessionIds[windowId] = sessionId;
+    if (findById(sessionId)?.unread ?? false) {
+      _modify(sessionId, (s) => s.copyWith(unread: false));
+    }
+  }
+
+  /// Marks the session with the given [sessionId] as unread, unless it is shown.
+  void markUnread(String sessionId) {
+    if (_shownSessionIds.containsValue(sessionId)) return;
+    if (findById(sessionId)?.unread ?? true) return;
+    _modify(sessionId, (s) => s.copyWith(unread: true));
   }
 
   /// Modifies the session with the given [sessionId] using the provided [modify] function,

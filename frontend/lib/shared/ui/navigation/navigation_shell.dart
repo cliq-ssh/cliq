@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:cliq/modules/session/hook/use_ssh_session.dart';
 import 'package:cliq/modules/session/model/session.model.dart';
+import 'package:cliq/modules/session/provider/session.provider.dart';
 import 'package:cliq/modules/settings/model/keyboard_shortcut.model.dart';
 import 'package:cliq/modules/settings/provider/custom_terminal_theme.provider.dart';
 import 'package:cliq/shared/provider/file_transfer.provider.dart';
@@ -76,6 +77,10 @@ class NavigationShellState extends ConsumerState<NavigationShell>
     final selectedTab = tabs.findById(selectedTabId);
 
     final session = useSshSession(ref, selectedTab?.sessionId);
+    final sessions = ref.read(sessionProvider.notifier);
+    final shownSessionId = isSessionBranchActive
+        ? selectedTab?.sessionId
+        : null;
 
     final scrollController = useScrollController();
     // the start and end x position of each tab in the tab list
@@ -118,6 +123,14 @@ class NavigationShellState extends ConsumerState<NavigationShell>
       });
       return null;
     }, [windowTabs.length]);
+
+    // the shown session never becomes unread, and is read once shown
+    useEffect(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        sessions.setShown(win.id, shownSessionId);
+      });
+      return () => sessions.setShown(win.id, null);
+    }, [shownSessionId]);
 
     // scroll the selected tab into view
     useEffect(() {

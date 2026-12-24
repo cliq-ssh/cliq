@@ -97,6 +97,15 @@ class const TabPill({
             size: 12,
             color: context.theme.colors.error,
           );
+        } else if (session.unread) {
+          item = Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              shape: .circle,
+              color: context.theme.colors.primary,
+            ),
+          );
         }
 
         if (item == null) return null;
@@ -104,13 +113,21 @@ class const TabPill({
         return Positioned(
           right: -6,
           top: -4,
-          child: Container(
-            decoration: BoxDecoration(
-              shape: .circle,
-              color: cardStyleDecoration.color,
+          child: TweenAnimationBuilder<double>(
+            key: ValueKey((isConnecting, isError, session.unread)),
+            tween: Tween(begin: 0, end: 1),
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeOutBack,
+            builder: (_, scale, child) =>
+                Transform.scale(scale: scale, child: child),
+            child: Container(
+              decoration: BoxDecoration(
+                shape: .circle,
+                color: cardStyleDecoration.color,
+              ),
+              padding: const .all(2),
+              child: item,
             ),
-            padding: const .all(2),
-            child: item,
           ),
         );
       }

@@ -107,8 +107,12 @@ class SshWorker(super.init) extends WorkerBase<SshWorkerInit> {
   }
 }
 
-class SshWorkerHandle(final TerminalController controller)
-    extends WorkerHandle {
+class SshWorkerHandle(
+  final TerminalController controller, {
+
+  /// Called whenever the session receives output.
+  final VoidCallback? onOutput,
+}) extends WorkerHandle {
   final _queue = Queue<Uint8List>();
 
   int _head = 0; // read offset into _queue.first
@@ -132,6 +136,7 @@ class SshWorkerHandle(final TerminalController controller)
   @override
   void onEvent(WorkerEvent event) {
     if (event is! OutputEvent) return;
+    onOutput?.call();
     _queue.add(event.data.materialize().asUint8List());
     _scheduleDrain();
   }
