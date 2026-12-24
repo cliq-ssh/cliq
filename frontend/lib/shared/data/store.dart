@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const int defaultSshScrollbackSize = 2000;
-const CursorShape defaultCursorShape = .bar;
+const CursorStyle defaultCursorShape = .bar;
 
 enum StoreKey<T> {
   developerMode<bool>('developer_mode', type: bool, defaultValue: kDebugMode),
@@ -126,9 +126,9 @@ enum StoreKey<T> {
     type: bool,
     defaultValue: true,
   ),
-  terminalCursorShape<CursorShape>(
+  terminalCursorShape<CursorStyle>(
     'terminal_cursor_shape',
-    type: CursorShape,
+    type: CursorStyle,
     defaultValue: defaultCursorShape,
     fromValue: _cursorShapeFromValue,
     toValue: _enumToValue,
@@ -199,8 +199,8 @@ enum StoreKey<T> {
   static EntityCardViewType? _entityCardViewTypeFromValue(String? value) =>
       _enumFromValue(value, EntityCardViewType.values);
 
-  static CursorShape? _cursorShapeFromValue(String? value) =>
-      _enumFromValue(value, CursorShape.values);
+  static CursorStyle? _cursorShapeFromValue(String? value) =>
+      _enumFromValue(value, CursorStyle.values);
 
   static String? _routeOptionsToValue(RouteOptions? value) {
     if (value == null) return null;

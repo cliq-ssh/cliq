@@ -7,6 +7,7 @@ import 'package:cliq/modules/session/page/generic_session.page.dart';
 import 'package:cliq/modules/session/provider/session.provider.dart';
 import 'package:cliq/modules/session/provider/terminal_zoom.provider.dart';
 import 'package:cliq/modules/settings/extension/custom_terminal_theme.extension.dart';
+import 'package:cliq/modules/settings/model/keyboard_shortcuts.model.dart';
 import 'package:cliq/modules/settings/provider/custom_terminal_theme.provider.dart';
 import 'package:cliq/shared/model/tab.model.dart';
 import 'package:cliq/shared/provider/store.provider.dart';
@@ -58,6 +59,8 @@ class _SshSessionPageState extends ConsumerState<SshSessionPage>
     final themes = ref.watch(terminalThemeProvider);
     final scrollbackSize = useStore(.sshScrollbackSize);
     final bellSound = useStore(.terminalBellSound);
+
+    final shortcuts = useStore(.shortcuts);
 
     final terminalCursorShape = useStore(.terminalCursorShape);
     final terminalCursorBlinkInterval = useStore(.terminalCursorBlinkInterval);
@@ -225,6 +228,15 @@ class _SshSessionPageState extends ConsumerState<SshSessionPage>
           child: ColoredBox(
             color: effectiveTerminalTheme.background,
             child: TerminalView(
+              shortcuts: {
+                if (shortcuts.value.shortcuts[KeyboardShortcutType.terminalCopy]
+                    case final s?)
+                  s.toActivator(): const CopyIntent(),
+                if (shortcuts.value.shortcuts[KeyboardShortcutType
+                        .terminalPaste]
+                    case final s?)
+                  s.toActivator(): const PasteIntent(),
+              },
               autofocus: true,
               controller: controller,
               focusNode: focusNode,

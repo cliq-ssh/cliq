@@ -470,7 +470,7 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
 
         FTileGroup(
           children: [
-            .selectMenu<CursorShape>(
+            .selectMenu<CursorStyle>(
               title: Text('settings.terminal.cursor_shape.title'.tr()),
               prefix: const Icon(LucideIcons.textCursorInput),
               subtitle: Text('settings.terminal.cursor_shape.subtitle'.tr()),
@@ -486,7 +486,7 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
                 );
               },
               menu: [
-                for (CursorShape t in CursorShape.values) ...[
+                for (CursorStyle t in CursorStyle.values) ...[
                   .tile(
                     title: Text(
                       'settings.terminal.cursor_shapes.${t.name}'.tr(),

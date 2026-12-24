@@ -3,7 +3,7 @@ import 'package:flterm/flterm.dart';
 
 extension CustomTerminalThemeExtension on CustomTerminalTheme {
   TerminalTheme toTerminalTheme({
-    required CursorShape shape,
+    required CursorStyle shape,
     required Duration blinkInterval,
   }) {
     return .new(

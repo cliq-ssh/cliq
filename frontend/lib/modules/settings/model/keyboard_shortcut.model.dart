@@ -64,6 +64,16 @@ class KeyboardShortcut {
     return true;
   }
 
+  SingleActivator toActivator() {
+    return SingleActivator(
+      logicalKey,
+      shift: modifiers.contains(LogicalKeyboardKey.shift),
+      control: modifiers.contains(LogicalKeyboardKey.control),
+      alt: modifiers.contains(LogicalKeyboardKey.alt),
+      meta: modifiers.contains(LogicalKeyboardKey.meta),
+    );
+  }
+
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
