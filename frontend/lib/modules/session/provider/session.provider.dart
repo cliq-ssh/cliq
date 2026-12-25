@@ -283,7 +283,7 @@ class SessionNotifier extends Notifier<SessionState> {
       port: connection.port,
       username: connection.effectiveUsername!,
       password: password,
-      keys: keys.map((k) => (k.toPem(), password)).toList(),
+      keys: keys.map((k) => (k.toPem(), null)).toList(),
       skipHostKeyVerification: session.skipHostKeyVerification,
     );
   }
