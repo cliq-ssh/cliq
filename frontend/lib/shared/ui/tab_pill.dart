@@ -3,6 +3,7 @@ import 'package:cliq/modules/session/hook/use_ssh_session.dart';
 import 'package:cliq/modules/session/model/session.model.dart';
 import 'package:cliq/shared/model/tab.model.dart';
 import 'package:cliq/shared/provider/tab.provider.dart' show tabProvider;
+import 'package:cliq/shared/provider/window_scope.provider.dart';
 import 'package:cliq/shared/ui/hover_builder.dart';
 import 'package:cliq/shared/ui/navigation/navigation_shell.dart';
 import 'package:cliq/shared/ui/zoom_in_animation.dart';
@@ -14,7 +15,6 @@ import 'package:forui/forui.dart';
 import 'package:forui_hooks/forui_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
-import 'package:multiview_desktop/multiview_desktop.dart';
 
 class const TabPill({
   super.key,
@@ -23,7 +23,7 @@ class const TabPill({
 }) extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final win = MultiViewDesktop.of(context);
+    final windowId = ref.watch(currentWindowIdProvider);
 
     final session = useSshSession(ref, tab.sessionId);
 
@@ -56,7 +56,7 @@ class const TabPill({
       popoverController.hide();
       ref
           .read(tabProvider.notifier)
-          .select(NavigationShell.of(context), win.id, tab.id);
+          .select(NavigationShell.of(context), windowId, tab.id);
     }
 
     pin({bool unpin = false}) {
