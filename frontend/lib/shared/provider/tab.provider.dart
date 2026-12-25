@@ -52,7 +52,7 @@ class TabNotifier extends Notifier<TabState> {
   void goSsh(String tabId, SshSession session) {
     _updateTab(tabId, (tab) {
       tab.sessionId = session.id;
-      return tab.content = session.type == .sftp ? .sftp : .ssh;
+      return tab.content = session.type.isFiles ? .sftp : .ssh;
     });
   }
 

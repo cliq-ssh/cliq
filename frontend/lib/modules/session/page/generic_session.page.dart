@@ -26,7 +26,11 @@ class const GenericSessionPage({
     final typography = context.theme.typography;
 
     final target =
-        session.connection?.addressAndPort ?? 'tabs.local_terminal'.tr();
+        session.connection?.addressAndPort ??
+        (session.type == .localFiles
+                ? 'tabs.local_files'
+                : 'tabs.local_terminal')
+            .tr();
 
     close() {
       ref.read(tabProvider.notifier).close(tabId);

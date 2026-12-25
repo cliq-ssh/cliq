@@ -7,6 +7,8 @@ import 'package:cliq/modules/session/model/session.model.dart';
 import 'package:cliq/modules/session/model/sftp_transfer_params.model.dart';
 import 'package:cliq/modules/session/page/generic_session.page.dart';
 import 'package:cliq/modules/session/provider/session.provider.dart';
+import 'package:cliq/modules/session/worker/file_system_backend.dart';
+import 'package:cliq/modules/session/worker/local_fs_handle.dart';
 import 'package:cliq/shared/data/store.dart';
 import 'package:cliq/shared/hook/use_multi_selection.dart';
 import 'package:cliq/shared/model/tab.model.dart';
@@ -247,7 +249,7 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
     super.build(context);
 
     final session = useSshSession(ref, widget.sessionId);
-    final sftp = session?.resources?.sftp;
+    final sftp = session?.resources?.files;
 
     // used to trigger a reconnect when the user clicks "Retry" after a connection error
     final attempt = useState(0);
@@ -312,17 +314,19 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
         isLoading.value = true;
 
         // reuse the worker if the session is already connected
-        final worker =
+        final FileSystemBackend? worker =
             sftp ??
-            (current.status is SessionConnecting
-                ? await notifier.connectSftp(
+            (current.status is! SessionConnecting
+                ? null
+                : current.type == .localFiles
+                ? notifier.connectLocalFiles(current)
+                : await notifier.connectSftp(
                     current,
                     ref
                             .read(connectionProvider.notifier)
                             .findById(current.connection!.id) ??
                         current.connection!,
-                  )
-                : null);
+                  ));
         if (worker == null || cancelled || !mounted) return;
 
         currentDirectory.value = _splitPath(await worker.absolute('.'));
@@ -498,6 +502,16 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
           file.attr.isDirectory ||
           file.filename.isEmpty ||
           _ignoredSelectableFilenames.contains(file.filename)) {
+        return;
+      }
+
+      // local files are opened in place, there is nothing to download
+      if (session!.type == .localFiles) {
+        await OpenAppFile.open(
+          LocalFsHandle.toOsPath(
+            [...?currentDirectory.value, file.filename].join('/'),
+          ),
+        );
         return;
       }
 
@@ -1353,15 +1367,16 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                                 icon: LucideIcons.pencilLine,
                                 onPress: () => renameItemId.value = id,
                               ),
-                              .new(
-                                label: 'sftp.file_download'.tr(),
-                                icon: LucideIcons.download,
-                                onPress: () async {
-                                  final location = await getDirectoryPath();
-                                  if (location == null) return;
-                                  await download(file, id, location);
-                                },
-                              ),
+                              if (session.type != .localFiles)
+                                .new(
+                                  label: 'sftp.file_download'.tr(),
+                                  icon: LucideIcons.download,
+                                  onPress: () async {
+                                    final location = await getDirectoryPath();
+                                    if (location == null) return;
+                                    await download(file, id, location);
+                                  },
+                                ),
                               .new(
                                 label: 'sftp.file_delete'.tr(),
                                 icon: LucideIcons.trash,

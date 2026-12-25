@@ -30,11 +30,15 @@ class ConnectionIcon extends StatelessWidget {
        iconColor = connection.iconColor,
        iconBackgroundColor = connection.iconBackgroundColor;
 
-  /// A local terminal, styled like the default icon of a new connection.
-  const new local({super.key, this.borderRadius = 6, this.size, this.padding})
-    : icon = LucideIcons.terminal,
-      iconColor = CupertinoColors.white,
-      iconBackgroundColor = CupertinoColors.black;
+  /// A local session, styled like the default icon of a new connection.
+  const new local({
+    super.key,
+    this.icon = LucideIcons.terminal,
+    this.borderRadius = 6,
+    this.size,
+    this.padding,
+  }) : iconColor = CupertinoColors.white,
+       iconBackgroundColor = CupertinoColors.black;
 
   @override
   Widget build(BuildContext context) {

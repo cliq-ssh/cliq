@@ -526,9 +526,12 @@
     "verify_code": "Verify Code"
   },
   "tabs": {
+    "local": "Local",
+    "local_files": "Local Files",
     "local_terminal": "Local Terminal",
     "pin": "Pin Tab",
     "rename": "Rename Tab",
+    "switch_session_type": "Switch between SSH and SFTP",
     "unpin": "Unpin Tab"
   },
   "validation": {

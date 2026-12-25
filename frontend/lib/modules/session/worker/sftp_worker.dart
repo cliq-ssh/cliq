@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:isolate';
 
+import 'package:cliq/modules/session/worker/file_system_backend.dart';
 import 'package:cliq/modules/session/worker/worker_core.dart';
 import 'package:dartssh2/dartssh2.dart';
 
@@ -109,7 +110,7 @@ class SftpWorker(super.init) extends WorkerBase<WorkerInit> {
 }
 
 /// Mirrors the parts of [SftpClient] the UI uses, so the page code barely changes.
-class SftpWorkerHandle extends WorkerHandle {
+class SftpWorkerHandle extends WorkerHandle implements FileSystemBackend {
   final Map<int, Completer<Object?>> _pending = {};
   int _nextId = 0;
 
@@ -146,15 +147,23 @@ class SftpWorkerHandle extends WorkerHandle {
     return completer.future.then((v) => v as T);
   }
 
+  @override
   Future<List<SftpName>> listdir(String path) async =>
       .from(await _request<List<dynamic>>(ListDirOp(path)));
+  @override
   Future<SftpFileAttrs> stat(String path) => _request(StatOp(path));
+  @override
   Future<String> absolute(String path) => _request(AbsoluteOp(path));
+  @override
   Future<void> mkdir(String path) => _request<void>(MkdirOp(path));
+  @override
   Future<void> rename(String from, String to) =>
       _request<void>(RenameOp(from, to));
+  @override
   Future<void> remove(String path) => _request<void>(RemoveOp(path));
+  @override
   Future<void> rmdir(String path) => _request<void>(RmdirOp(path));
+  @override
   Future<void> removeRecursive(String path) =>
       _request<void>(RemoveRecursiveOp(path));
 

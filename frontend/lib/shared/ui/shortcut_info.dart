@@ -28,6 +28,7 @@ class ShortcutInfo extends StatelessWidget {
     .shift: _KeyDisplayInfo(icon: LucideIcons.arrowBigUp),
     .control: _KeyDisplayInfo(icon: LucideIcons.chevronUp),
     .alt: _KeyDisplayInfo(label: 'ALT', widthModifier: 1.6),
+    .tab: _KeyDisplayInfo(label: 'TAB', widthModifier: 1.6),
     .enter: _KeyDisplayInfo(icon: LucideIcons.cornerDownLeft),
     .backspace: _KeyDisplayInfo(icon: LucideIcons.delete),
     .delete: _KeyDisplayInfo(icon: LucideIcons.delete),

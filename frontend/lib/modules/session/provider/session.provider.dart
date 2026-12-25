@@ -6,6 +6,7 @@ import 'package:cliq/modules/credentials/data/credential.service.dart';
 import 'package:cliq/modules/credentials/provider/credential_service.provider.dart';
 import 'package:cliq/modules/session/model/session.model.dart';
 import 'package:cliq/modules/session/model/session.state.dart';
+import 'package:cliq/modules/session/worker/local_fs_handle.dart';
 import 'package:cliq/modules/session/worker/local_pty_handle.dart';
 import 'package:cliq/modules/session/worker/sftp_worker.dart';
 import 'package:cliq/modules/session/worker/ssh_worker.dart';
@@ -48,10 +49,11 @@ class SessionNotifier extends Notifier<SessionState> {
   }
 
   /// Creates a new local terminal session and adds it to the state.
-  SshSession createLocal() {
+  /// If [files] is true, the session browses the files of this machine instead.
+  SshSession createLocal({bool files = false}) {
     final session = SshSession(
       id: v7.generate(),
-      type: .local,
+      type: files ? .localFiles : .localTerminal,
       connection: null,
     );
     state = state.copyWith(sessions: [...state.sessions, session]);
@@ -59,12 +61,12 @@ class SessionNotifier extends Notifier<SessionState> {
   }
 
   /// Starts the configured shell for the local [session], see [StoreKey.localShell].
-  LocalPtyHandle? connectLocal(
+  LocalPtyHandle? connectLocalTerminal(
     SshSession session,
     TerminalController terminal, {
     required VoidCallback onExit,
   }) {
-    // e.g. the macOS App Sandbox can't spawn a shell
+    // macOS App Sandbox can't spawn a shell
     if (!BuildMetadata.has(.localTerminal)) {
       setError(session.id, 'Local terminals are not supported in this build');
       return null;
@@ -93,11 +95,37 @@ class SessionNotifier extends Notifier<SessionState> {
       (s) => s.copyWith(
         status: SessionConnected(
           .now(),
-          .new(ssh: null, sftp: null, local: pty, terminalController: terminal),
+          .new(
+            ssh: null,
+            sftp: null,
+            localPty: pty,
+            terminalController: terminal,
+          ),
         ),
       ),
     );
     return pty;
+  }
+
+  /// Opens the files of this machine for the local [session].
+  LocalFsHandle? connectLocalFiles(SshSession session) {
+    // macOS App Sandbox only sees its own container
+    if (!BuildMetadata.has(.localFiles)) {
+      setError(session.id, 'Local files are not supported in this build');
+      return null;
+    }
+
+    final fs = LocalFsHandle();
+    _modify(
+      session.id,
+      (s) => s.copyWith(
+        status: SessionConnected(
+          .now(),
+          .new(ssh: null, sftp: null, localFs: fs, terminalController: null),
+        ),
+      ),
+    );
+    return fs;
   }
 
   /// Connects a new SSH session for the given [connection] and adds it to the state

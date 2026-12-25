@@ -196,8 +196,8 @@ class _SshSessionPageState extends ConsumerState<SshSessionPage>
         }
 
         final TerminalBackend? backend;
-        if (current.type == .local) {
-          backend = notifier.connectLocal(
+        if (current.type == .localTerminal) {
+          backend = notifier.connectLocalTerminal(
             current,
             controller,
             onExit: closeTab,

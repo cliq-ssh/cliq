@@ -44,7 +44,10 @@ class const TabPill({
         .settings => 'settings.title'.tr(context: context),
         .ssh || .sftp =>
           session!.connection?.label ??
-              'tabs.local_terminal'.tr(context: context),
+              (session.type == .localFiles
+                      ? 'tabs.local_files'
+                      : 'tabs.local_terminal')
+                  .tr(context: context),
       };
     }
 
@@ -141,7 +144,12 @@ class const TabPill({
             if (session!.connection case final connection?)
               ConnectionIcon.fromConnection(connection, size: 14)
             else
-              const ConnectionIcon.local(size: 14),
+              ConnectionIcon.local(
+                icon: session.type == .localFiles
+                    ? LucideIcons.folder
+                    : LucideIcons.terminal,
+                size: 14,
+              ),
             ?buildBadge(),
           ],
         ),

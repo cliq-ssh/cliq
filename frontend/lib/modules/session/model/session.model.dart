@@ -4,7 +4,22 @@ import 'package:cliq/modules/settings/model/custom_terminal_theme.state.dart';
 import 'package:cliq/modules/settings/model/known_host_error.model.dart';
 import 'package:cliq/shared/data/database.dart';
 
-enum SessionType { ssh, sftp, local }
+enum SessionType {
+  ssh,
+  sftp,
+
+  /// A shell on this machine.
+  localTerminal,
+
+  /// The files of this machine, shown in the SFTP view.
+  localFiles;
+
+  /// Whether this session runs on this machine instead of a server.
+  bool get isLocal => this == .localTerminal || this == .localFiles;
+
+  /// Whether this session is shown in the SFTP view.
+  bool get isFiles => this == .sftp || this == .localFiles;
+}
 
 /// A model representing the status of a session.
 sealed class const SessionStatus();
@@ -26,7 +41,7 @@ class const SshSession({
   required final SessionType type,
 
   /// The connection details associated with this session, including host, port, username, and authentication method.
-  /// Null for a [SessionType.local] session, which runs on this machine.
+  /// Null for a [SessionType.isLocal] session, which runs on this machine.
   required final ConnectionFull? connection,
 
   /// The sessions current status. Can either be of type [SessionConnecting], [SessionNeedsHostTrust], [SessionFailed], or [SessionConnected].

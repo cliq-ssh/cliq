@@ -8,6 +8,7 @@ import 'package:cliq/modules/session/model/session.model.dart';
 import 'package:cliq/modules/session/model/sftp_transfer.model.dart';
 import 'package:cliq/modules/session/model/sftp_transfer_params.model.dart';
 import 'package:cliq/modules/session/page/sftp_session.page.dart';
+import 'package:cliq/modules/session/worker/local_fs_handle.dart';
 import 'package:cliq/modules/settings/provider/known_host_service.provider.dart';
 import 'package:cliq/shared/model/file_transfer.state.dart';
 import 'package:cliq/shared/utils/constants.dart';
@@ -23,7 +24,8 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
   @override
   FileTransferState build() => .initial();
 
-  /// Transfers data from remote to local, local to remote or remote to remote via SFTP.
+  /// Transfers data between remote and local, remote and remote or local and local via SFTP.
+  /// A [SessionType.localFiles] session is read and written directly, like [localPath].
   /// This runs in a separate isolate to avoid overloading the main thread
   ///
   /// Returns a stream of [FileProgressData] objects, which can be used to track the progress of the transfer.
@@ -47,8 +49,12 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
 
     final controller = StreamController<FileProgressData>();
 
+    // the paths of local sessions are in their own format, see [LocalFsHandle]
+    String? resolvePath(SshSession? session, String? path) =>
+        session?.type == .localFiles ? LocalFsHandle.toOsPath(path!) : path;
+
     resolveParams(SshSession? session) async {
-      if (session == null) return null;
+      if (session == null || session.type == .localFiles) return null;
       final conn = session.connection!;
       final creds = await ref
           .read(credentialServiceProvider)
@@ -79,9 +85,10 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
         SftpTransferParams(
           sendPort: port.sendPort,
           source: await resolveParams(source),
-          sourcePath: sourcePath ?? localPath!,
+          sourcePath: resolvePath(source, sourcePath) ?? localPath!,
           destination: await resolveParams(destination),
-          destinationPath: destinationPath ?? localPath!,
+          destinationPath:
+              resolvePath(destination, destinationPath) ?? localPath!,
         ),
       );
 

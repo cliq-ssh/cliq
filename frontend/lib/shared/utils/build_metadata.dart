@@ -22,6 +22,9 @@ enum AppFeatures {
   /// A shell on this machine, which needs a desktop platform and no App Sandbox.
   localTerminal,
 
+  /// Browsing the files of this machine, which needs a desktop platform and no App Sandbox.
+  localFiles,
+
   /// More than one window, each with its own tabs.
   multiWindow,
 
@@ -64,6 +67,7 @@ class BuildMetadata {
   /// Whether this build has the given [feature].
   static bool has(AppFeatures feature) => switch (feature) {
     .localTerminal => PlatformUtils.isDesktop && appFlavor != 'sandboxed',
+    .localFiles => PlatformUtils.isDesktop && appFlavor != 'sandboxed',
     .multiWindow => PlatformUtils.isDesktop,
     .keyboardShortcuts => PlatformUtils.isDesktop,
   };

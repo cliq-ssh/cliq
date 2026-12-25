@@ -1,12 +1,19 @@
+import 'package:cliq/modules/connections/model/connection_full.model.dart';
 import 'package:cliq/modules/connections/provider/connection.provider.dart';
 import 'package:cliq/modules/connections/ui/connection_icon.dart';
+import 'package:cliq/modules/session/model/session.model.dart';
 import 'package:cliq/modules/session/provider/session.provider.dart';
+import 'package:cliq/modules/settings/model/keyboard_shortcut.model.dart';
 import 'package:cliq/shared/provider/tab.provider.dart';
+import 'package:cliq/shared/ui/cliq_tooltip.dart';
+import 'package:cliq/shared/ui/session_type_switch.dart';
+import 'package:cliq/shared/ui/shortcut_info.dart';
 import 'package:cliq/shared/utils/build_metadata.dart';
 import 'package:cliq/shared/utils/text_utils.dart';
 import 'package:cliq_grid/cliq_grid.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -18,6 +25,27 @@ class const NewTabPage({super.key, required final String tabId})
   Widget build(BuildContext context, WidgetRef ref) {
     final connections = ref.watch(connectionProvider);
     final filterController = useTextEditingController();
+
+    final sftp = useState(false);
+
+    final canOpenLocal = BuildMetadata.has(
+      sftp.value ? .localFiles : .localTerminal,
+    );
+
+    filter(String text) =>
+        connections.entities.where((c) => TextUtils.matches(c, text)).toList();
+
+    open(SshSession session) =>
+        ref.read(tabProvider.notifier).goSsh(tabId, session);
+
+    openLocal() =>
+        open(ref.read(sessionProvider.notifier).createLocal(files: sftp.value));
+
+    openConnection(ConnectionFull connection) => open(
+      ref.read(sessionProvider.notifier).create(connection, sftp: sftp.value),
+    );
+
+    toggleSessionType() => sftp.value = !sftp.value;
 
     buildNoMatch() {
       return Column(
@@ -55,105 +83,113 @@ class const NewTabPage({super.key, required final String tabId})
                 children: [
                   Padding(
                     padding: const .only(top: 20),
-                    child: Row(
-                      spacing: 8,
-                      children: [
-                        Expanded(
-                          child: FTextField(
-                            control: .managed(controller: filterController),
-                            hint: 'common.filter'.tr(),
-                            autofocus: true,
-                            prefixBuilder: (_, _, _) => IconTheme(
-                              data: context
-                                  .theme
-                                  .textFieldStyles
-                                  .md
-                                  .iconStyle
-                                  .base,
-                              child: const Padding(
-                                padding: .only(left: 8, right: 4),
-                                child: Icon(LucideIcons.search),
+                    child: IntrinsicHeight(
+                      child: Row(
+                        spacing: 8,
+                        crossAxisAlignment: .stretch,
+                        children: [
+                          Expanded(
+                            // switches the session type
+                            child: CallbackShortcuts(
+                              bindings: {
+                                const SingleActivator(LogicalKeyboardKey.tab):
+                                    toggleSessionType,
+                              },
+                              child: FTextField(
+                                control: .managed(controller: filterController),
+                                hint: 'common.filter'.tr(),
+                                autofocus: true,
+                                onSubmit: (text) {
+                                  final filtered = filter(text);
+                                  if (filtered.length == 1) {
+                                    openConnection(filtered.single);
+                                  }
+                                },
+                                prefixBuilder: (_, _, _) => IconTheme(
+                                  data: context
+                                      .theme
+                                      .textFieldStyles
+                                      .md
+                                      .iconStyle
+                                      .base,
+                                  child: const Padding(
+                                    padding: .only(left: 8, right: 4),
+                                    child: Icon(LucideIcons.search),
+                                  ),
+                                ),
+                                clearable: (value) => value.text.isNotEmpty,
                               ),
                             ),
-                            clearable: (value) => value.text.isNotEmpty,
                           ),
-                        ),
-                        if (BuildMetadata.has(.localTerminal))
-                          FButton(
-                            variant: .outline,
-                            mainAxisSize: .min,
-                            prefix: const Icon(LucideIcons.terminal),
-                            onPress: () => ref
-                                .read(tabProvider.notifier)
-                                .goSsh(
-                                  tabId,
-                                  ref
-                                      .read(sessionProvider.notifier)
-                                      .createLocal(),
-                                ),
-                            child: Text('tabs.local_terminal'.tr()),
+                          CliqTooltip(
+                            text: TextWithShortcutInfo(
+                              'tabs.switch_session_type'.tr(),
+                              shortcut: KeyboardShortcut(.tab),
+                            ),
+                            child: SessionTypeSwitch(
+                              sftp: sftp.value,
+                              onChanged: (value) => sftp.value = value,
+                            ),
                           ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                   ValueListenableBuilder(
                     valueListenable: filterController,
                     builder: (context, value, _) {
-                      final filtered = connections.entities
-                          .where((c) => TextUtils.matches(c, value.text))
-                          .toList();
+                      final filtered = filter(value.text);
+                      final typeIcon = Icon(
+                        sftp.value ? LucideIcons.folder : LucideIcons.terminal,
+                      );
 
-                      if (filtered.isEmpty) {
-                        return value.text.isEmpty
-                            ? const SizedBox.shrink()
-                            : buildNoMatch();
-                      }
-
-                      return FTileGroup(
+                      return Column(
+                        spacing: 20,
                         children: [
-                          for (final connection in filtered)
-                            .tile(
-                              prefix: ConnectionIcon.fromConnection(
-                                connection,
-                                size: 20,
-                                padding: 8,
-                                borderRadius: 12,
-                              ),
-                              suffix: Row(
-                                spacing: 8,
-                                mainAxisSize: .min,
-                                mainAxisAlignment: .end,
-                                children: [
-                                  FButton.icon(
-                                    child: const Icon(LucideIcons.terminal),
-                                    onPress: () => ref
-                                        .read(tabProvider.notifier)
-                                        .goSsh(
-                                          tabId,
-                                          ref
-                                              .read(sessionProvider.notifier)
-                                              .create(connection),
-                                        ),
+                          if (canOpenLocal || filtered.isNotEmpty)
+                            FTileGroup(
+                              children: [
+                                // always first, opens this machine
+                                if (canOpenLocal)
+                                  .tile(
+                                    prefix: ConnectionIcon.local(
+                                      icon: sftp.value
+                                          ? LucideIcons.folder
+                                          : LucideIcons.terminal,
+                                      size: 20,
+                                      padding: 8,
+                                      borderRadius: 12,
+                                    ),
+                                    suffix: typeIcon,
+                                    title: Text('tabs.local'.tr()),
+                                    subtitle: Text(
+                                      (sftp.value
+                                              ? 'tabs.local_files'
+                                              : 'tabs.local_terminal')
+                                          .tr(),
+                                    ),
+                                    onPress: openLocal,
                                   ),
-                                  FButton.icon(
-                                    child: const Icon(LucideIcons.folder),
-                                    onPress: () => ref
-                                        .read(tabProvider.notifier)
-                                        .goSsh(
-                                          tabId,
-                                          ref
-                                              .read(sessionProvider.notifier)
-                                              .create(connection, sftp: true),
-                                        ),
+                                for (final connection in filtered)
+                                  .tile(
+                                    prefix: ConnectionIcon.fromConnection(
+                                      connection,
+                                      size: 20,
+                                      padding: 8,
+                                      borderRadius: 12,
+                                    ),
+                                    suffix: typeIcon,
+                                    title: Text(connection.label),
+                                    subtitle: Text(
+                                      connection.effectiveUsername ??
+                                          connection.addressAndPort,
+                                    ),
+                                    onPress: () => openConnection(connection),
                                   ),
-                                ],
-                              ),
-                              title: Text(connection.label),
-                              subtitle: Text(
-                                connection.effectiveUsername ??
-                                    connection.addressAndPort,
-                              ),
+                              ],
                             ),
+                          if (filtered.isEmpty && value.text.isNotEmpty)
+                            buildNoMatch(),
                         ],
                       );
                     },
