@@ -80,8 +80,14 @@ class const ShortcutsSettingsPage({super.key}) extends AbstractSettingsPage {
       currentRecording.value = null;
     }
 
+    // shortcuts missing in the store fall back to the platform defaults
+    final effectiveShortcuts = KeyboardShortcuts.merge(
+      .platformDefaults,
+      shortcuts.value,
+    ).shortcuts;
+
     buildShortcutTile({required KeyboardShortcutType type}) {
-      final shortcut = shortcuts.value.shortcuts[type];
+      final shortcut = effectiveShortcuts[type];
 
       record() {
         recording.value = type;
@@ -110,7 +116,7 @@ class const ShortcutsSettingsPage({super.key}) extends AbstractSettingsPage {
       }
 
       delete() {
-        final copy = {...shortcuts.value.shortcuts}..remove(type);
+        final copy = {...shortcuts.value.shortcuts, type: null};
         StoreKey.shortcuts.write(shortcuts.value.copyWith(shortcuts: copy));
         recording.value = null;
         currentRecording.value = null;
@@ -140,9 +146,10 @@ class const ShortcutsSettingsPage({super.key}) extends AbstractSettingsPage {
         );
       }
 
-      final duplicates = shortcuts.value.shortcuts.entries
+      final duplicates = effectiveShortcuts.entries
           .where(
             (e) =>
+                shortcut != null &&
                 e.key != type &&
                 e.value == shortcut &&
                 type.canConflictWith(e.key),
