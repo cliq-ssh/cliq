@@ -59,6 +59,8 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
       HardwareKeyboard.instance.addHandler(_handleKeyEvent);
     }
 
+    if (!PlatformUtils.isDesktop) return;
+
     MultiViewDesktop.setMenuItems([
       .new(
         title: 'shortcuts.actions.new_window'.tr(),
@@ -154,6 +156,9 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
 
     for (final item in _flatten(buildMenu())) {
       // The terminal handles its own shortcuts
+      if (item is _ShortcutMenuItem && item.type.group == .terminal) continue;
+
+      // Text fields handle these themselves
       if (item is _ShortcutMenuItem &&
           const <KeyboardShortcutType>[
             .undo,
@@ -221,6 +226,7 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
 
   /// Gets the currently focused window id, or null if no window is focused.
   int? _getFocusedWindowId() {
+    if (!PlatformUtils.isDesktop) return null;
     for (final e in MultiViewDesktop.allWindowViewIds) {
       if (MultiViewDesktop.fromId(e).isFocused()) return e;
     }
