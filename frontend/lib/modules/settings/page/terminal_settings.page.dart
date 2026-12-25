@@ -319,16 +319,18 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
         TerminalFontSizeSlider(
           selectedFontSize: defaultTerminalTypography.value.fontSize,
           onEnd: (value) {
-            defaultTerminalTypography.value = defaultTerminalTypography.value
-                .copyWith(fontSize: value);
+            StoreKey.defaultTerminalTypography.write(
+              defaultTerminalTypography.value.copyWith(fontSize: value),
+            );
           },
           isDefault: true,
         ),
         TerminalFontFamilySelect(
           selectedFontFamily: defaultTerminalTypography.value.fontFamily,
           onChange: (selected) {
-            defaultTerminalTypography.value = defaultTerminalTypography.value
-                .copyWith(fontFamily: selected);
+            StoreKey.defaultTerminalTypography.write(
+              defaultTerminalTypography.value.copyWith(fontFamily: selected),
+            );
           },
           isDefault: true,
         ),
@@ -414,7 +416,7 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
                 ...terminalThemes.entities,
               ])
                 TerminalThemeCard(
-                  onTap: () => defaultTerminalThemeId.value = theme.id,
+                  onTap: () => StoreKey.defaultTerminalThemeId.write(theme.id),
                   isSelected: defaultTerminalThemeId.value == theme.id,
                   theme: theme,
                   onEdit: () {
@@ -424,8 +426,9 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
                   },
                   onDelete: () {
                     if (defaultTerminalThemeId.value == theme.id) {
-                      defaultTerminalThemeId.value =
-                          defaultTerminalColorTheme.id;
+                      StoreKey.defaultTerminalThemeId.write(
+                        defaultTerminalColorTheme.id,
+                      );
                     }
                   },
                 ),
