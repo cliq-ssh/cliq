@@ -85,7 +85,7 @@ class EntityCardView<E extends Filterable> extends HookConsumerWidget {
         return false;
       }
 
-      return TextUtils.matches(entity, filterTextController.value.text);
+      return !TextUtils.matches(entity, filterTextController.value.text);
     }
 
     isFilterViewEmpty() =>
