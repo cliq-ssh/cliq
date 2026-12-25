@@ -160,6 +160,16 @@ class const NewTabPage({super.key, required final String tabId})
                         sftp.value ? LucideIcons.folder : LucideIcons.terminal,
                       );
 
+                      buildSuffix({required bool isFirst}) => Row(
+                        mainAxisSize: .min,
+                        spacing: 8,
+                        children: [
+                          if (isFirst && BuildMetadata.has(.keyboardShortcuts))
+                            ShortcutInfo(shortcut: KeyboardShortcut(.enter)),
+                          typeIcon,
+                        ],
+                      );
+
                       return Column(
                         spacing: 20,
                         children: [
@@ -176,7 +186,7 @@ class const NewTabPage({super.key, required final String tabId})
                                       padding: 8,
                                       borderRadius: 12,
                                     ),
-                                    suffix: typeIcon,
+                                    suffix: buildSuffix(isFirst: true),
                                     title: Text('tabs.local'.tr()),
                                     subtitle: Text(localSubtitle.tr()),
                                     onPress: openLocal,
@@ -189,7 +199,11 @@ class const NewTabPage({super.key, required final String tabId})
                                       padding: 8,
                                       borderRadius: 12,
                                     ),
-                                    suffix: typeIcon,
+                                    suffix: buildSuffix(
+                                      isFirst:
+                                          !isLocalShown &&
+                                          connection == filtered.first,
+                                    ),
                                     title: Text(connection.label),
                                     subtitle: Text(
                                       connection.effectiveUsername ??
