@@ -61,6 +61,8 @@ class SyncProviderNotifier extends Notifier<SyncState> {
   }
 
   Future<void> attemptRecovery() async {
+    state = state.copyWith(isRecovering: true);
+
     // create local vault if not exists
     await ref.read(vaultProvider.notifier).findOrCreateVault();
 
@@ -68,6 +70,7 @@ class SyncProviderNotifier extends Notifier<SyncState> {
     if (routeOptions == null ||
         (await StoreKey.syncRefreshToken.readAsync()) == null) {
       // we cannot recover due to missing route options or refresh token
+      state = state.copyWith(isRecovering: false);
       await deleteNonLocalVaults();
       return;
     }
@@ -106,6 +109,8 @@ class SyncProviderNotifier extends Notifier<SyncState> {
         ),
         error: () => e.toString(),
       );
+    } finally {
+      state = state.copyWith(isRecovering: false);
     }
   }
 

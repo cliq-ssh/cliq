@@ -79,6 +79,9 @@ class const _SettingsOverview() extends HookConsumerWidget {
       if (sync.isLikelyLoading) {
         return Text('sync.loading'.tr());
       }
+      if (sync.api == null) {
+        return Text('sync.not_connected'.tr());
+      }
       return Text(
         'sync.last_updated'.tr(
           args: [
