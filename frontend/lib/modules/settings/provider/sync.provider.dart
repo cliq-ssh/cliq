@@ -85,22 +85,9 @@ class SyncProviderNotifier extends Notifier<SyncState> {
                 StoreKey.syncRefreshToken.write(token),
           );
 
-      final durationTillRefresh = expiresAt.difference(DateTime.now());
-      final refreshIn = durationTillRefresh - const Duration(seconds: 10);
-      _log.info(
-        'Successfully refreshed session, refreshing in ${durationTillRefresh.inSeconds} seconds',
-      );
-
-      state.refreshTimer?.cancel();
-      // Schedule a timer to refresh the session 10 seconds before the refresh token expires
-      final refreshTimer = Timer(refreshIn, () async {
-        _log.info('Refresh token expired, attempting to refresh session...');
-        await attemptRecovery();
-      });
-
       state = state.copyWith(
         api: api,
-        refreshTimer: refreshTimer,
+        refreshTimer: _scheduleRefresh(expiresAt),
         error: () => null,
       );
       await pullAllVaults();
@@ -111,25 +98,46 @@ class SyncProviderNotifier extends Notifier<SyncState> {
     }
   }
 
+  /// Schedules a timer to refresh the session 10 seconds before the access token expires
+  Timer _scheduleRefresh(DateTime expiresAt) {
+    final durationTillRefresh = expiresAt.difference(DateTime.now());
+    final refreshIn = durationTillRefresh - const Duration(seconds: 10);
+    _log.info(
+      'Successfully authenticated, refreshing in ${durationTillRefresh.inSeconds} seconds',
+    );
+
+    state.refreshTimer?.cancel();
+    return Timer(refreshIn, () async {
+      _log.info('Access token expires soon, attempting to refresh session...');
+      await attemptRecovery();
+    });
+  }
+
   Future<void> login(
     RouteOptions routeOptions, {
     required String email,
     required Uint8List password,
   }) async {
-    final api = await _getDefaultClientBuilder(routeOptions).login(
-      email: email,
-      password: password,
-      sessionName: 'cliq-client',
-      // TODO: adjust session name
-      onDataEncryptionKeyDecrypted: (dek) =>
-          StoreKey.syncDataEncryptionKey.write(dek),
-      onDevicePrivateKeyGenerated: (dpk) =>
-          StoreKey.syncDevicePrivateKey.write(dpk),
-      onRefreshTokenReceived: (token) => StoreKey.syncRefreshToken.write(token),
-    );
+    final (api, expiresAt) = await _getDefaultClientBuilder(routeOptions)
+        .login(
+          email: email,
+          password: password,
+          sessionName: 'cliq-client',
+          // TODO: adjust session name
+          onDataEncryptionKeyDecrypted: (dek) =>
+              StoreKey.syncDataEncryptionKey.write(dek),
+          onDevicePrivateKeyGenerated: (dpk) =>
+              StoreKey.syncDevicePrivateKey.write(dpk),
+          onRefreshTokenReceived: (token) =>
+              StoreKey.syncRefreshToken.write(token),
+        );
 
     StoreKey.syncHost.write(routeOptions);
-    state = state.copyWith(api: api, error: () => null);
+    state = state.copyWith(
+      api: api,
+      refreshTimer: _scheduleRefresh(expiresAt),
+      error: () => null,
+    );
     await pullAllVaults();
     _startPullTimer();
   }
