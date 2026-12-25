@@ -132,7 +132,7 @@ class _ImportOrExportSettingsViewState
           knownHostsTileController.value.isEmpty &&
           terminalThemesTileController.value.isEmpty &&
           keysTileController.value.isEmpty) {
-        error.value = 'sync_import_error_one_entity';
+        error.value = 'sync.import_error_one_entity';
         return;
       }
 
@@ -214,7 +214,7 @@ class _ImportOrExportSettingsViewState
 
       // this should probably never happen since we force relations automatically
       if (!valid) {
-        error.value = 'settings_import_error.generic';
+        error.value = 'settings.import_error.generic';
         return;
       }
       error.value = null;

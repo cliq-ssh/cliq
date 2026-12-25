@@ -79,7 +79,7 @@ class const IdentityCard({super.key, required final IdentityFull identity})
                       ),
                       if (identity.credentialIds.isNotEmpty)
                         Text(
-                          'identities_credential_amount',
+                          'identities.credential_amount',
                           style: context.theme.typography.body.xs.copyWith(
                             color: context.theme.colors.mutedForeground,
                             fontWeight: .normal,
