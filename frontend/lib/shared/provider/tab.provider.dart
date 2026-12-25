@@ -3,6 +3,7 @@ import 'package:cliq/modules/session/provider/session.provider.dart';
 import 'package:cliq/shared/model/tab.model.dart';
 import 'package:cliq/shared/model/tab.state.dart';
 import 'package:cliq/shared/ui/navigation/navigation_shell.dart';
+import 'package:cliq/shared/utils/platform_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:multiview_desktop/multiview_desktop.dart';
 import 'package:uuid/v7.dart';
@@ -26,9 +27,11 @@ class TabNotifier extends Notifier<TabState> {
     if (content.isSingleTab && state.tabs.any((t) => t.content == content)) {
       // focus the first tab of this content instead
       final firstTab = state.tabs.firstWhere((t) => t.content == content);
-      final win = MultiViewDesktop.fromId(firstTab.windowId);
 
-      if (!win.isFocused()) win.focus();
+      if (PlatformUtils.isDesktop) {
+        final win = MultiViewDesktop.fromId(firstTab.windowId);
+        if (!win.isFocused()) win.focus();
+      }
       select(navigationState, firstTab.windowId, firstTab.id);
       return null;
     }
@@ -73,8 +76,8 @@ class TabNotifier extends Notifier<TabState> {
     int windowId,
     int index,
   ) {
-    if (index < 0 || index >= state.tabs.length) return;
     final tabs = state.getTabsByWindowId(windowId);
+    if (index < 0 || index >= tabs.length) return;
     select(navigationState, windowId, tabs[index].id);
   }
 
@@ -95,11 +98,18 @@ class TabNotifier extends Notifier<TabState> {
   /// Pins the tab with the given id.
   /// Unpins the tab if [unpin] is true.
   ///
-  /// This also re-orders the tab to be in the front (index 0)
+  /// This also re-orders the tab to be in the front (index 0), or behind the
+  /// remaining pinned tabs when unpinning.
   void pin(String tabId, {bool unpin = false}) {
     _updateTab(tabId, (tab) => tab.pinned = !unpin);
-    // re-order tab to be in the front
-    reorder(_getIndexByTabId(tabId), 0);
+
+    final tab = state.findById(tabId)!;
+    final tabs = state.getTabsByWindowId(tab.windowId);
+    reorder(
+      tab.windowId,
+      tabs.indexOf(tab),
+      unpin ? tabs.where((t) => t.pinned).length : 0,
+    );
   }
 
   /// Renames the tab with the given id.
@@ -108,12 +118,23 @@ class TabNotifier extends Notifier<TabState> {
     _updateTab(tabId, (tab) => tab.customLabel = newLabel);
   }
 
-  /// Re-orders the tabs in the given index to the new index.
-  void reorder(int oldIndex, int newIndex) {
-    final newTabs = List.of(state.tabs);
-    final tab = newTabs.removeAt(oldIndex);
-    newTabs.insert(newIndex, tab);
-    state = state.copyWith(tabs: newTabs);
+  /// Moves a tab of the given window from the old index to the new index.
+  void reorder(int windowId, int oldIndex, int newIndex) {
+    final windowTabs = state.getTabsByWindowId(windowId);
+    windowTabs.insert(newIndex, windowTabs.removeAt(oldIndex));
+    state = state.copyWith(
+      tabs: [
+        ...state.tabs.where((t) => t.windowId != windowId),
+        ...windowTabs,
+      ],
+    );
+  }
+
+  /// Closes all tabs of the given window.
+  void closeAll(int windowId) {
+    for (final tab in state.getTabsByWindowId(windowId)) {
+      close(tab.id);
+    }
   }
 
   /// Closes the tab with the given id.
