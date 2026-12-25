@@ -8,6 +8,7 @@ import 'package:cliq/modules/session/provider/session.provider.dart';
 import 'package:cliq/modules/settings/model/keyboard_shortcut.model.dart';
 import 'package:cliq/modules/settings/provider/sync.provider.dart';
 import 'package:cliq/shared/provider/tab.provider.dart';
+import 'package:cliq/shared/provider/window_scope.provider.dart';
 import 'package:cliq/shared/ui/context_menu.dart';
 import 'package:cliq/shared/ui/navigation/navigation_shell.dart';
 import 'package:cliq/shared/ui/title_card.dart';
@@ -19,7 +20,6 @@ import 'package:forui_hooks/forui_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:multiview_desktop/multiview_desktop.dart';
 
 class const ConnectionCard({
   super.key,
@@ -28,7 +28,7 @@ class const ConnectionCard({
 }) extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final win = MultiViewDesktop.of(context);
+    final windowId = ref.watch(currentWindowIdProvider);
 
     final primaryPopoverController = useFPopoverController();
     final secondaryPopoverController = useFPopoverController();
@@ -54,7 +54,7 @@ class const ConnectionCard({
           .read(tabProvider.notifier)
           .openNewAndMaybeGo(
             NavigationShell.of(context),
-            win.id,
+            windowId,
             content: sftp ? .sftp : .ssh,
             session: ref
                 .read(sessionProvider.notifier)
