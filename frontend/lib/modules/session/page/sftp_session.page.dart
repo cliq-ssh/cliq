@@ -221,6 +221,9 @@ const _ignoredFilenames = {'.'};
 /// Files that should not be selectable, editable, or transferable.
 const _ignoredSelectableFilenames = {'.', '..'};
 
+/// Splits an absolute [path] into its parts, the root being `['']`
+List<String> _splitPath(String path) => path == '/' ? [''] : path.split('/');
+
 /// A special file name (and thus id) used to represent a new folder being created in the file list.
 const _createFolderFileName = '@new-folder';
 
@@ -322,7 +325,7 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                 : null);
         if (worker == null || cancelled || !mounted) return;
 
-        currentDirectory.value = (await worker.absolute('.')).split('/');
+        currentDirectory.value = _splitPath(await worker.absolute('.'));
         isLoading.value = false;
       }
 
@@ -472,14 +475,22 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
         return;
       }
       isLoading.value = true;
-      final path =
-          await sftp!.absolute(
-              [...?currentDirectory.value, file.filename].join('/'),
-            )
-            ..trim();
+      try {
+        final path = (await sftp!.absolute(
+          [...?currentDirectory.value, file.filename].join('/'),
+        )).trim();
+        navigateTo(_splitPath(path));
+      } on SftpStatusError catch (e) {
+        if (!context.mounted) return;
 
-      isLoading.value = false;
-      navigateTo(path == '/' ? [''] : path.split('/'));
+        await Commons.showToast(
+          'sftp.failed_to_open'.tr(args: [e.message]),
+          prefix: const Icon(LucideIcons.folderLock),
+          variant: .destructive,
+        );
+      } finally {
+        isLoading.value = false;
+      }
     }
 
     openFile(SftpName file, String id) async {
@@ -574,16 +585,27 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
       isLoading.value = true;
 
       final symlinkPath = [...?currentDirectory.value, file.filename].join('/');
-      final targetAttr = await sftp!.stat(symlinkPath);
+      try {
+        final targetAttr = await sftp!.stat(symlinkPath);
 
-      if (targetAttr.isDirectory) {
-        final absolutePath = await sftp.absolute(symlinkPath);
-        navigateTo(absolutePath.split('/'));
-      } else {
-        await openFile(file, id);
+        if (targetAttr.isDirectory) {
+          final absolutePath = await sftp.absolute(symlinkPath);
+          navigateTo(_splitPath(absolutePath));
+        } else {
+          await openFile(file, id);
+        }
+      } on SftpStatusError catch (e) {
+        // e.g. a broken symlink
+        if (!context.mounted) return;
+
+        await Commons.showToast(
+          'sftp.failed_to_open'.tr(args: [e.message]),
+          prefix: const Icon(LucideIcons.folderLock),
+          variant: .destructive,
+        );
+      } finally {
+        isLoading.value = false;
       }
-
-      isLoading.value = false;
     }
 
     download(SftpName file, String id, String location) async {

@@ -95,15 +95,30 @@ class SyncProviderNotifier extends Notifier<SyncState> {
     } on CliqException catch (e) {
       await Commons.showCliqException(e);
       state = state.copyWith(error: () => e.description);
+    } catch (e, st) {
+      // e.g. the server is unreachable, so try again later
+      _log.warning('Failed to recover session: $e', e, st);
+      state.refreshTimer?.cancel();
+      state = state.copyWith(
+        refreshTimer: Timer(
+          const Duration(seconds: kPullIntervalSeconds),
+          attemptRecovery,
+        ),
+        error: () => e.toString(),
+      );
     }
   }
 
   /// Schedules a timer to refresh the session 10 seconds before the access token expires
   Timer _scheduleRefresh(DateTime expiresAt) {
     final durationTillRefresh = expiresAt.difference(DateTime.now());
-    final refreshIn = durationTillRefresh - const Duration(seconds: 10);
+    Duration refreshIn = durationTillRefresh - const Duration(seconds: 10);
+    // don't refresh in a tight loop for short-lived tokens or a skewed clock
+    if (refreshIn < const Duration(seconds: 5)) {
+      refreshIn = const Duration(seconds: 5);
+    }
     _log.info(
-      'Successfully authenticated, refreshing in ${durationTillRefresh.inSeconds} seconds',
+      'Successfully authenticated, refreshing in ${refreshIn.inSeconds} seconds',
     );
 
     state.refreshTimer?.cancel();
@@ -159,6 +174,7 @@ class SyncProviderNotifier extends Notifier<SyncState> {
     await StoreKey.syncDataEncryptionKey.delete();
     await StoreKey.syncRefreshToken.delete();
     state.refreshTimer?.cancel();
+    state.pullTimer?.cancel();
 
     await deleteNonLocalVaults();
 
@@ -628,7 +644,8 @@ class SyncProviderNotifier extends Notifier<SyncState> {
 
     final vaultService = ref.read(vaultServiceProvider);
 
-    await vaultService.updateLastSyncedById(id, DateTime.now());
+    // use the server's timestamp, our clock may be skewed
+    await vaultService.updateLastSyncedById(id, vault.updatedAt);
 
     return true;
   }

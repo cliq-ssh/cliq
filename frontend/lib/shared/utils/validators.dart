@@ -75,7 +75,7 @@ final class Validators {
     }
     final String input = value;
 
-    final emailRegex = RegExp(r'^[\w-]+(\.[\w-]+)*@([\w-]+\.)+[a-zA-Z]{2,7}$');
+    final emailRegex = RegExp(r'^[\w+-]+(\.[\w+-]+)*@([\w-]+\.)+[a-zA-Z]{2,}$');
 
     if (!emailRegex.hasMatch(input)) {
       return 'validation.errors.invalid_email'.tr(context: context);
@@ -133,7 +133,8 @@ final class Validators {
     final pemRegex = RegExp(
       r'-----BEGIN (RSA|EC|DSA|OPENSSH|ED25519) PRIVATE KEY-----\s+'
       r'([A-Za-z0-9+/=\s]+)'
-      r'-----END (RSA|EC|DSA|OPENSSH|ED25519) PRIVATE KEY-----',
+      // the footer has to name the same key type as the header
+      r'-----END \1 PRIVATE KEY-----',
       multiLine: true,
     );
 
@@ -150,7 +151,7 @@ final class Validators {
     if (integerError != null) {
       return integerError;
     }
-    final int port = int.parse(value! as String);
+    final int port = value is int ? value : int.parse(value! as String);
     if (port < 1 || port > 65535) {
       return 'validation.errors.invalid_port'.tr(context: context);
     }
@@ -167,7 +168,7 @@ final class Validators {
       if (parsed == null) {
         return 'validation.errors.invalid_integer'.tr(context: context);
       }
-    } else if (value! is int) {
+    } else if (value is! int) {
       return 'validation.errors.invalid_integer'.tr(context: context);
     }
     return null;
