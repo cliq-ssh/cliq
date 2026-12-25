@@ -68,6 +68,12 @@ class _SshSessionPageState extends ConsumerState<SshSessionPage>
       shortcuts.value,
     );
 
+    // a multi-character activator never matches, which keeps unset shortcuts
+    // unbound instead of falling back to the defaults of the terminal
+    ShortcutActivator activatorOf(KeyboardShortcutType type) =>
+        terminalShortcuts.shortcuts[type]?.toActivator() ??
+        CharacterActivator(type.name);
+
     final terminalCursorShape = useStore(.terminalCursorShape);
     final terminalCursorBlinkInterval = useStore(.terminalCursorBlinkInterval);
 
@@ -245,12 +251,8 @@ class _SshSessionPageState extends ConsumerState<SshSessionPage>
             color: effectiveTerminalTheme.background,
             child: TerminalView(
               shortcuts: {
-                terminalShortcuts.shortcuts[KeyboardShortcutType.terminalCopy]!
-                        .toActivator():
-                    const CopyIntent(),
-                terminalShortcuts.shortcuts[KeyboardShortcutType.terminalPaste]!
-                        .toActivator():
-                    const PasteIntent(),
+                activatorOf(.terminalCopy): const CopyIntent(),
+                activatorOf(.terminalPaste): const PasteIntent(),
               },
               autofocus: true,
               controller: controller,

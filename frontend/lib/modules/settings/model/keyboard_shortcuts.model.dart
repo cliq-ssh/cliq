@@ -189,10 +189,11 @@ enum KeyboardShortcutType {
 
 /// A class representing a collection of keyboard shortcuts for various actions.
 class KeyboardShortcuts(
-  final Map<KeyboardShortcutType, KeyboardShortcut> shortcuts,
+  /// A null value means that the user explicitly unset the shortcut.
+  final Map<KeyboardShortcutType, KeyboardShortcut?> shortcuts,
 ) {
   factory fromJson(Map<String, dynamic> json) {
-    final shortcuts = <KeyboardShortcutType, KeyboardShortcut>{};
+    final shortcuts = <KeyboardShortcutType, KeyboardShortcut?>{};
     // loop through all entries
     for (final entry in json.entries) {
       // check if key even exists
@@ -203,6 +204,10 @@ class KeyboardShortcuts(
       final type = KeyboardShortcutType.values.firstWhere(
         (t) => t.name == entry.key,
       );
+      if (entry.value == null) {
+        shortcuts[type] = null;
+        continue;
+      }
       final shortcut = KeyboardShortcut.tryFromJson(entry.value);
       if (shortcut != null) {
         shortcuts[type] = shortcut;
@@ -217,7 +222,9 @@ class KeyboardShortcuts(
   ) {
     return KeyboardShortcuts({
       for (final shortcut in KeyboardShortcutType.values)
-        shortcut: overrides.shortcuts[shortcut] ?? base.shortcuts[shortcut]!,
+        shortcut: overrides.shortcuts.containsKey(shortcut)
+            ? overrides.shortcuts[shortcut]
+            : base.shortcuts[shortcut],
     });
   }
 
@@ -229,7 +236,7 @@ class KeyboardShortcuts(
   }
 
   KeyboardShortcuts copyWith({
-    Map<KeyboardShortcutType, KeyboardShortcut>? shortcuts,
+    Map<KeyboardShortcutType, KeyboardShortcut?>? shortcuts,
   }) {
     return KeyboardShortcuts(shortcuts ?? this.shortcuts);
   }
@@ -237,7 +244,7 @@ class KeyboardShortcuts(
   Map<String, dynamic> toJson() {
     return {
       for (final entry in shortcuts.entries)
-        entry.key.name: entry.value.toJson(),
+        entry.key.name: entry.value?.toJson(),
     };
   }
 }

@@ -118,19 +118,17 @@ class SyncProviderNotifier extends Notifier<SyncState> {
     required String email,
     required Uint8List password,
   }) async {
-    final (api, expiresAt) = await _getDefaultClientBuilder(routeOptions)
-        .login(
-          email: email,
-          password: password,
-          sessionName: 'cliq-client',
-          // TODO: adjust session name
-          onDataEncryptionKeyDecrypted: (dek) =>
-              StoreKey.syncDataEncryptionKey.write(dek),
-          onDevicePrivateKeyGenerated: (dpk) =>
-              StoreKey.syncDevicePrivateKey.write(dpk),
-          onRefreshTokenReceived: (token) =>
-              StoreKey.syncRefreshToken.write(token),
-        );
+    final (api, expiresAt) = await _getDefaultClientBuilder(routeOptions).login(
+      email: email,
+      password: password,
+      sessionName: 'cliq-client',
+      // TODO: adjust session name
+      onDataEncryptionKeyDecrypted: (dek) =>
+          StoreKey.syncDataEncryptionKey.write(dek),
+      onDevicePrivateKeyGenerated: (dpk) =>
+          StoreKey.syncDevicePrivateKey.write(dpk),
+      onRefreshTokenReceived: (token) => StoreKey.syncRefreshToken.write(token),
+    );
 
     StoreKey.syncHost.write(routeOptions);
     state = state.copyWith(

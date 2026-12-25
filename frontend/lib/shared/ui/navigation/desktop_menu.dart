@@ -431,17 +431,10 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
     required KeyboardShortcutType type,
     required VoidCallback onSelected,
   }) {
-    final shortcut = _shortcuts.shortcuts[type]!;
     return _ShortcutMenuItem(
       type: type,
       label: type.getDisplayName(),
-      shortcut: SingleActivator(
-        shortcut.logicalKey,
-        shift: shortcut.modifiers.contains(LogicalKeyboardKey.shift),
-        control: shortcut.modifiers.contains(LogicalKeyboardKey.control),
-        alt: shortcut.modifiers.contains(LogicalKeyboardKey.alt),
-        meta: shortcut.modifiers.contains(LogicalKeyboardKey.meta),
-      ),
+      shortcut: _shortcuts.shortcuts[type]?.toActivator(),
       onSelected: onSelected,
     );
   }

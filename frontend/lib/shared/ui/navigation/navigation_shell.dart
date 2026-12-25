@@ -338,8 +338,9 @@ class NavigationShellState extends ConsumerState<NavigationShell>
                       buildDefaultDragHandles: false,
                       proxyDecorator: (child, _, _) => child,
                       itemCount: windowTabs.length,
-                      onReorderItem: (from, to) =>
-                          ref.read(tabProvider.notifier).reorder(from, to),
+                      onReorderItem: (from, to) => ref
+                          .read(tabProvider.notifier)
+                          .reorder(win.id, from, to),
                       itemBuilder: (context, index) {
                         final tab = windowTabs[index];
 

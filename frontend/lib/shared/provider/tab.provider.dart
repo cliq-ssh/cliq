@@ -123,10 +123,7 @@ class TabNotifier extends Notifier<TabState> {
     final windowTabs = state.getTabsByWindowId(windowId);
     windowTabs.insert(newIndex, windowTabs.removeAt(oldIndex));
     state = state.copyWith(
-      tabs: [
-        ...state.tabs.where((t) => t.windowId != windowId),
-        ...windowTabs,
-      ],
+      tabs: [...state.tabs.where((t) => t.windowId != windowId), ...windowTabs],
     );
   }
 

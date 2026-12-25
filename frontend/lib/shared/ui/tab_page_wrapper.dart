@@ -42,9 +42,7 @@ class TabPageWrapperState extends ConsumerState<TabPageWrapper> {
             final shell = NavigationShell.of(context);
             // don't leave the dashboard when a tab was closed from there
             if (!shell.isSessionBranchActive) return;
-            ref
-                .read(tabProvider.notifier)
-                .select(shell, windowId, lastTabId);
+            ref.read(tabProvider.notifier).select(shell, windowId, lastTabId);
           });
         }
         return null;
