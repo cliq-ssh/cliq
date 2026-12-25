@@ -58,8 +58,8 @@ class const GenericSessionPage({
             children: TextUtils.renderText(
               context,
               (error.knownHost != null
-                      ? 'hosts_update_fingerprint_title'
-                      : 'hosts_accept_fingerprint_title')
+                      ? 'connections.update_fingerprint_title'
+                      : 'connections.accept_fingerprint_title')
                   .tr(args: [error.host]),
             ),
           ),
