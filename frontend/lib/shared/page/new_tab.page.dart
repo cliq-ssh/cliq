@@ -35,11 +35,26 @@ class const NewTabPage({super.key, required final String tabId})
     filter(String text) =>
         connections.entities.where((c) => TextUtils.matches(c, text)).toList();
 
-    open(SshSession session) =>
-        ref.read(tabProvider.notifier).goSsh(tabId, session);
+    final localSubtitle = sftp.value
+        ? 'tabs.local_files'
+        : 'tabs.local_terminal';
 
-    openLocal() =>
-        open(ref.read(sessionProvider.notifier).createLocal(files: sftp.value));
+    // matched like a connection, by its title and subtitle
+    showLocal(String text) {
+      return canOpenLocal &&
+          [
+            'tabs.local'.tr(),
+            localSubtitle.tr(),
+          ].any((f) => f.toLowerCase().contains(text.trim().toLowerCase()));
+    }
+
+    open(SshSession session) {
+      ref.read(tabProvider.notifier).goSsh(tabId, session);
+    }
+
+    openLocal() {
+      open(ref.read(sessionProvider.notifier).createLocal(files: sftp.value));
+    }
 
     openConnection(ConnectionFull connection) => open(
       ref.read(sessionProvider.notifier).create(connection, sftp: sftp.value),
@@ -100,9 +115,10 @@ class const NewTabPage({super.key, required final String tabId})
                                 hint: 'common.filter'.tr(),
                                 autofocus: true,
                                 onSubmit: (text) {
+                                  if (showLocal(text)) return openLocal();
                                   final filtered = filter(text);
-                                  if (filtered.length == 1) {
-                                    openConnection(filtered.single);
+                                  if (filtered.isNotEmpty) {
+                                    openConnection(filtered.first);
                                   }
                                 },
                                 prefixBuilder: (_, _, _) => IconTheme(
@@ -139,6 +155,7 @@ class const NewTabPage({super.key, required final String tabId})
                     valueListenable: filterController,
                     builder: (context, value, _) {
                       final filtered = filter(value.text);
+                      final isLocalShown = showLocal(value.text);
                       final typeIcon = Icon(
                         sftp.value ? LucideIcons.folder : LucideIcons.terminal,
                       );
@@ -146,11 +163,10 @@ class const NewTabPage({super.key, required final String tabId})
                       return Column(
                         spacing: 20,
                         children: [
-                          if (canOpenLocal || filtered.isNotEmpty)
+                          if (isLocalShown || filtered.isNotEmpty)
                             FTileGroup(
                               children: [
-                                // always first, opens this machine
-                                if (canOpenLocal)
+                                if (isLocalShown)
                                   .tile(
                                     prefix: ConnectionIcon.local(
                                       icon: sftp.value
@@ -162,12 +178,7 @@ class const NewTabPage({super.key, required final String tabId})
                                     ),
                                     suffix: typeIcon,
                                     title: Text('tabs.local'.tr()),
-                                    subtitle: Text(
-                                      (sftp.value
-                                              ? 'tabs.local_files'
-                                              : 'tabs.local_terminal')
-                                          .tr(),
-                                    ),
+                                    subtitle: Text(localSubtitle.tr()),
                                     onPress: openLocal,
                                   ),
                                 for (final connection in filtered)
@@ -188,7 +199,9 @@ class const NewTabPage({super.key, required final String tabId})
                                   ),
                               ],
                             ),
-                          if (filtered.isEmpty && value.text.isNotEmpty)
+                          if (!isLocalShown &&
+                              filtered.isEmpty &&
+                              value.text.isNotEmpty)
                             buildNoMatch(),
                         ],
                       );
