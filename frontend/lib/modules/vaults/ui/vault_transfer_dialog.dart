@@ -76,8 +76,8 @@ class VaultTransferDialog extends HookConsumerWidget {
                 children: TextUtils.renderText(
                   context,
                   (hasRelations
-                          ? 'dialog_vault_transfer_dependencies_body'
-                          : 'dialog_vault_transfer_body')
+                          ? 'dialogs.vault_transfer_dependencies_body'
+                          : 'dialogs.vault_transfer_body')
                       .tr(args: [entityName]),
                 ),
               ),
