@@ -219,7 +219,7 @@ class const SyncSettingsPage({super.key}) extends AbstractSettingsPage {
                     isLoading.value = false;
                   }
                   await Commons.showToast(
-                    (pulled ? 'sync_vault_pulling' : 'sync_vault_up_to_date')
+                    (pulled ? 'sync.vault_pulling' : 'sync.vault_up_to_date')
                         .tr(),
                   );
                 },
@@ -275,7 +275,7 @@ class const SyncSettingsPage({super.key}) extends AbstractSettingsPage {
                   settings = await read();
                 } catch (e) {
                   if (e is LocalizedException &&
-                      e.key == 'sync_import_error.encrypted') {
+                      e.key == 'settings.import_error.encrypted') {
                     // prompt password input
                     final password = await showFDialog(
                       context:
@@ -284,7 +284,10 @@ class const SyncSettingsPage({super.key}) extends AbstractSettingsPage {
                       builder: (context, style, animation) =>
                           PasswordDialog(style: style, animation: animation),
                     );
+                    if (password == null) return;
                     settings = await read(password: password);
+                  } else {
+                    rethrow;
                   }
                 }
 
