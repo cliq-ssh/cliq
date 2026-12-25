@@ -128,9 +128,10 @@ void _handleError(Object error, StackTrace stackTrace) {
   }
 
   WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (Router.focused == null) return;
+    final context = Router.focused?.rootNavigatorKey.currentContext;
+    if (context == null) return;
     showFToast(
-      context: Router.focused!.rootNavigatorKey.currentContext!,
+      context: context,
       variant: .destructive,
       title: Text(errorMessage),
       suffixBuilder: (context, entry) {
