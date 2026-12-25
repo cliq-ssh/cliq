@@ -15,8 +15,8 @@ import 'package:cliq/modules/settings/ui/version_indicator.dart';
 import 'package:cliq/modules/vaults/provider/vault_service.provider.dart';
 import 'package:cliq/shared/model/page_path.model.dart';
 import 'package:cliq/shared/provider/store.provider.dart';
+import 'package:cliq/shared/utils/build_metadata.dart';
 import 'package:cliq/shared/utils/commons.dart';
-import 'package:cliq/shared/utils/platform_utils.dart';
 import 'package:cliq_grid/cliq_grid.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -170,7 +170,7 @@ class const _SettingsOverview() extends HookConsumerWidget {
                             suffix: LucideIcons.chevronRight,
                             settingsPage: const I18nSettingsPage(),
                           ),
-                          if (PlatformUtils.isDesktop)
+                          if (BuildMetadata.has(.keyboardShortcuts))
                             buildSettingsTile(
                               prefix: LucideIcons.keyboard,
                               suffix: LucideIcons.chevronRight,

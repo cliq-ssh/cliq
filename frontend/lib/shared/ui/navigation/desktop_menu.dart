@@ -8,6 +8,7 @@ import 'package:cliq/shared/provider/store.provider.dart';
 import 'package:cliq/shared/provider/tab.provider.dart';
 import 'package:cliq/shared/provider/window_scope.provider.dart';
 import 'package:cliq/shared/ui/navigation/navigation_shell.dart';
+import 'package:cliq/shared/utils/build_metadata.dart';
 import 'package:cliq/shared/utils/constants.dart';
 import 'package:cliq/shared/utils/platform_utils.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -55,17 +56,18 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
     _navigationShell = NavigationShell.of(context);
     _tabNotifier = ref.read(tabProvider.notifier);
 
-    if (PlatformUtils.isDesktop && !_isMac) {
+    if (BuildMetadata.has(.keyboardShortcuts) && !_isMac) {
       HardwareKeyboard.instance.addHandler(_handleKeyEvent);
     }
 
     if (!PlatformUtils.isDesktop) return;
 
     MultiViewDesktop.setMenuItems([
-      .new(
-        title: 'shortcuts.actions.new_window'.tr(),
-        onPressed: _openNewWindow,
-      ),
+      if (BuildMetadata.has(.multiWindow))
+        .new(
+          title: 'shortcuts.actions.new_window'.tr(),
+          onPressed: _openNewWindow,
+        ),
       .new(title: 'shortcuts.actions.new_tab'.tr(), onPressed: _openNewTab),
     ]);
   }
@@ -347,12 +349,13 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
             _buildShortcutItem(type: .closeTab, onSelected: _closeTab),
           ],
         ),
-        PlatformMenuItemGroup(
-          members: [
-            _buildShortcutItem(type: .newWindow, onSelected: _openNewWindow),
-            _buildShortcutItem(type: .closeWindow, onSelected: _closeWindow),
-          ],
-        ),
+        if (BuildMetadata.has(.multiWindow))
+          PlatformMenuItemGroup(
+            members: [
+              _buildShortcutItem(type: .newWindow, onSelected: _openNewWindow),
+              _buildShortcutItem(type: .closeWindow, onSelected: _closeWindow),
+            ],
+          ),
       ],
     );
   }

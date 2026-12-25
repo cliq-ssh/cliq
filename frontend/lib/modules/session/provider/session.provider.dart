@@ -64,6 +64,12 @@ class SessionNotifier extends Notifier<SessionState> {
     TerminalController terminal, {
     required VoidCallback onExit,
   }) {
+    // e.g. the macOS App Sandbox can't spawn a shell
+    if (!BuildMetadata.has(.localTerminal)) {
+      setError(session.id, 'Local terminals are not supported in this build');
+      return null;
+    }
+
     final shell = StoreKey.localShell.readSync();
     final pty = LocalPtyHandle(
       terminal,

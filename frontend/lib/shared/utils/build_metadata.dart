@@ -21,6 +21,12 @@ enum ReleaseChannel {
 enum AppFeatures {
   /// A shell on this machine, which needs a desktop platform and no App Sandbox.
   localTerminal,
+
+  /// More than one window, each with its own tabs.
+  multiWindow,
+
+  /// Configurable keyboard shortcuts, which need a hardware keyboard.
+  keyboardShortcuts,
 }
 
 class BuildMetadata {
@@ -58,5 +64,7 @@ class BuildMetadata {
   /// Whether this build has the given [feature].
   static bool has(AppFeatures feature) => switch (feature) {
     .localTerminal => PlatformUtils.isDesktop && appFlavor != 'sandboxed',
+    .multiWindow => PlatformUtils.isDesktop,
+    .keyboardShortcuts => PlatformUtils.isDesktop,
   };
 }

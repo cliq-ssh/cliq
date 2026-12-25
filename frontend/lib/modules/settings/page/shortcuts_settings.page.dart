@@ -5,6 +5,7 @@ import 'package:cliq/shared/data/store.dart';
 import 'package:cliq/shared/provider/store.provider.dart';
 import 'package:cliq/shared/ui/cliq_tooltip.dart';
 import 'package:cliq/shared/ui/shortcut_info.dart';
+import 'package:cliq/shared/utils/build_metadata.dart';
 import 'package:cliq_grid/cliq_grid.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' hide Router;
 import 'package:easy_localization/easy_localization.dart';
@@ -193,6 +194,11 @@ class const ShortcutsSettingsPage({super.key}) extends AbstractSettingsPage {
     }
 
     bool matchesFilter(KeyboardShortcutType type) {
+      // there's no window to act on without multiple windows
+      if (!BuildMetadata.has(.multiWindow) &&
+          (type == .newWindow || type == .closeWindow)) {
+        return false;
+      }
       if (filterText.isEmpty) return true;
 
       return type.getDisplayName().toLowerCase().contains(filterText) ||
