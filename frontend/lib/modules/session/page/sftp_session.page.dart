@@ -497,6 +497,16 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
       }
     }
 
+    /// Tells the user that [fileName] could not be opened, unless [result] is done.
+    showOpenError(OpenResult result, String fileName) async {
+      if (result.type == .done || !context.mounted) return;
+      await Commons.showToast(
+        'sftp.failed_to_open'.tr(args: [fileName]),
+        prefix: const Icon(LucideIcons.fileX),
+        variant: .destructive,
+      );
+    }
+
     openFile(SftpName file, String id) async {
       if (!isDesktop ||
           file.attr.isDirectory ||
@@ -507,11 +517,12 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
 
       // local files are opened in place, there is nothing to download
       if (session!.type == .localFiles) {
-        await OpenAppFile.open(
+        final result = await OpenAppFile.open(
           LocalFsHandle.toOsPath(
             [...?currentDirectory.value, file.filename].join('/'),
           ),
         );
+        await showOpenError(result, file.filename);
         return;
       }
 
@@ -568,6 +579,7 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
           if (fallbackResult.type == .done) {
             file = withExtension;
           }
+          await showOpenError(fallbackResult, file.uri.pathSegments.last);
         }
 
         file.parent
