@@ -68,7 +68,8 @@ class LocalPtyHandle(
     if (_disposed) return;
     _disposed = true;
     _output?.cancel();
-    _pty?.kill();
+    // interactive shells ignore the default SIGTERM
+    _pty?.kill(ProcessSignal.sighup);
   }
 
   /// Whether [shell] is an existing file, or found on the PATH.
