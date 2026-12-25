@@ -297,7 +297,7 @@ class CreateOrEditCredentialsFormState
                                           'forms.credentials.create_key'.tr(),
                                         )
                                       : const Text(
-                                          'credentials_form_create_key_named',
+                                          'forms.credentials.create_key_named',
                                         ).tr(args: [data.key]),
                                 ],
                               ),
