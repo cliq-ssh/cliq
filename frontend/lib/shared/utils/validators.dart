@@ -35,7 +35,8 @@ final class Validators {
     }
 
     final hostnameRegex = RegExp(
-      r'^(?=.{1,253}$)(?!-)([A-Za-z0-9-]{1,63}(?<!-)\.)+[A-Za-z]{2,63}$',
+      r'^(?=.{1,253}$)((?!-)[A-Za-z0-9-]{1,63}(?<!-)\.)*'
+      r'(?!-)(?=[0-9-]*[A-Za-z])[A-Za-z0-9-]{1,63}(?<!-)$',
     );
 
     if (hostnameRegex.hasMatch(input)) {

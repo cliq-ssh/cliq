@@ -154,7 +154,18 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
 
     for (final item in _flatten(buildMenu())) {
       // The terminal handles its own shortcuts
-      if (item is _ShortcutMenuItem && item.type.group == .terminal) continue;
+      if (item is _ShortcutMenuItem &&
+          const <KeyboardShortcutType>[
+            .undo,
+            .cut,
+            .copy,
+            .paste,
+            .selectAll,
+          ].contains(item.type) &&
+          _shortcuts.shortcuts[item.type] ==
+              defaultShortcuts.shortcuts[item.type]) {
+        continue;
+      }
 
       final shortcut = item.shortcut;
       if (shortcut is SingleActivator &&
