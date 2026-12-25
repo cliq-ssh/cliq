@@ -13,6 +13,7 @@ import 'package:cliq/modules/settings/provider/custom_terminal_theme.provider.da
 import 'package:cliq/shared/model/tab.model.dart';
 import 'package:cliq/shared/provider/store.provider.dart';
 import 'package:cliq/shared/provider/tab.provider.dart';
+import 'package:cliq/shared/provider/window_scope.provider.dart';
 import 'package:cliq/shared/utils/platform_utils.dart';
 import 'package:flterm/flterm.dart';
 import 'package:flutter/services.dart';
@@ -20,7 +21,6 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart' hide LicensePage, Tab;
-import 'package:multiview_desktop/multiview_desktop.dart';
 
 /// The padding around the terminal view in the session page.
 const kShellSessionPagePadding = EdgeInsets.symmetric(
@@ -48,12 +48,12 @@ class _SshSessionPageState extends ConsumerState<SshSessionPage>
   Widget build(BuildContext context) {
     super.build(context);
 
-    final win = MultiViewDesktop.of(context);
+    final windowId = ref.watch(currentWindowIdProvider);
     final session = useSshSession(ref, widget.sessionId);
 
     final focusedTab = ref
         .watch(tabProvider)
-        .getSelectedTabIdByWindowId(win.id);
+        .getSelectedTabIdByWindowId(windowId);
     final focusNode = useFocusNode();
 
     final defaultTerminalTheme = useStore(.defaultTerminalThemeId);

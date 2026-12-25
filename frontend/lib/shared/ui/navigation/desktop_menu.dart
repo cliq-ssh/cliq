@@ -31,6 +31,7 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
 
   late final int _windowId;
   late final NavigationShellState _navigationShell;
+  late final TabNotifier _tabNotifier;
 
   KeyboardShortcuts _shortcuts = .platformDefaults;
   FocusNode? _lastEditableFocus;
@@ -52,6 +53,7 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
 
     _windowId = ref.read(currentWindowIdProvider);
     _navigationShell = NavigationShell.of(context);
+    _tabNotifier = ref.read(tabProvider.notifier);
 
     if (PlatformUtils.isDesktop && !_isMac) {
       HardwareKeyboard.instance.addHandler(_handleKeyEvent);
@@ -70,6 +72,7 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
   void dispose() {
     FocusManager.instance.removeListener(_trackFocus);
     HardwareKeyboard.instance.removeHandler(_handleKeyEvent);
+    Future(() => _tabNotifier.closeAll(_windowId));
     super.dispose();
   }
 

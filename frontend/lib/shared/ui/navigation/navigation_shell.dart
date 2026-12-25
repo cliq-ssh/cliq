@@ -9,6 +9,7 @@ import 'package:cliq/modules/settings/provider/custom_terminal_theme.provider.da
 import 'package:cliq/shared/provider/file_transfer.provider.dart';
 import 'package:cliq/shared/provider/store.provider.dart';
 import 'package:cliq/shared/provider/tab.provider.dart';
+import 'package:cliq/shared/provider/window_scope.provider.dart';
 import 'package:cliq/shared/ui/cliq_tooltip.dart';
 import 'package:cliq/shared/ui/navigation/desktop_menu.dart';
 import 'package:cliq/shared/ui/shortcut_info.dart';
@@ -51,7 +52,7 @@ class NavigationShellState extends ConsumerState<NavigationShell>
 
   @override
   Widget build(BuildContext context) {
-    final win = MultiViewDesktop.of(context);
+    final windowId = ref.watch(currentWindowIdProvider);
     final desktopMenuKey = useMemoized(() => GlobalKey<DesktopMenuState>());
     final isDesktop = PlatformUtils.isDesktop;
 
@@ -70,10 +71,10 @@ class NavigationShellState extends ConsumerState<NavigationShell>
 
     final fileTransfer = ref.watch(fileTransferProvider);
     final tabs = ref.watch(tabProvider);
-    final windowTabs = tabs.getTabsByWindowId(win.id);
+    final windowTabs = tabs.getTabsByWindowId(windowId);
     final previousTabs = usePrevious(windowTabs.length);
 
-    final selectedTabId = tabs.getSelectedTabIdByWindowId(win.id);
+    final selectedTabId = tabs.getSelectedTabIdByWindowId(windowId);
     final selectedTab = tabs.findById(selectedTabId);
 
     final session = useSshSession(ref, selectedTab?.sessionId);
@@ -127,9 +128,9 @@ class NavigationShellState extends ConsumerState<NavigationShell>
     // the shown session never becomes unread, and is read once shown
     useEffect(() {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        sessions.setShown(win.id, shownSessionId);
+        sessions.setShown(windowId, shownSessionId);
       });
-      return () => sessions.setShown(win.id, null);
+      return () => sessions.setShown(windowId, null);
     }, [shownSessionId]);
 
     // scroll the selected tab into view
@@ -203,12 +204,13 @@ class NavigationShellState extends ConsumerState<NavigationShell>
           variant: .ghost,
           child: const Icon(LucideIcons.plus),
           onPress: () =>
-              ref.read(tabProvider.notifier).openNewAndMaybeGo(this, win.id),
+              ref.read(tabProvider.notifier).openNewAndMaybeGo(this, windowId),
         ),
       );
     }
 
     toggleMaximize() {
+      final win = MultiViewDesktop.of(context);
       if (win.isMaximized()) {
         win.unmaximize();
       } else {
@@ -217,6 +219,8 @@ class NavigationShellState extends ConsumerState<NavigationShell>
     }
 
     buildCustomNavigationButtons() {
+      final win = MultiViewDesktop.of(context);
+
       buildButton({
         required VoidCallback onPress,
         required IconData icon,
@@ -340,7 +344,7 @@ class NavigationShellState extends ConsumerState<NavigationShell>
                       itemCount: windowTabs.length,
                       onReorderItem: (from, to) => ref
                           .read(tabProvider.notifier)
-                          .reorder(win.id, from, to),
+                          .reorder(windowId, from, to),
                       itemBuilder: (context, index) {
                         final tab = windowTabs[index];
 
