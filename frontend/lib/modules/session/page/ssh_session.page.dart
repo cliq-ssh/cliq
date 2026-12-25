@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:cliq/modules/connections/provider/connection.provider.dart';
 import 'package:cliq/modules/session/hook/use_ssh_session.dart';
@@ -57,6 +58,8 @@ class _SshSessionPageState extends ConsumerState<SshSessionPage>
     final focusNode = useFocusNode();
 
     final defaultTerminalTheme = useStore(.defaultTerminalThemeId);
+    final defaultTypography = useStore(.defaultTerminalTypography);
+
     final themes = ref.watch(terminalThemeProvider);
     final scrollbackSize = useStore(.sshScrollbackSize);
     final bellSound = useStore(.terminalBellSound);
@@ -238,6 +241,10 @@ class _SshSessionPageState extends ConsumerState<SshSessionPage>
       blinkInterval: Duration(milliseconds: terminalCursorBlinkInterval.value),
     );
 
+    final typography =
+        session.connection?.terminalTypographyOverride ??
+        defaultTypography.value;
+
     return GenericSessionPage(
       session: session,
       tabId: widget.tab.id,
@@ -257,9 +264,10 @@ class _SshSessionPageState extends ConsumerState<SshSessionPage>
               autofocus: true,
               controller: controller,
               focusNode: focusNode,
-              theme: zoom == 0
-                  ? baseTheme
-                  : baseTheme.copyWith(fontSize: baseTheme.fontSize + zoom),
+              theme: baseTheme.copyWith(
+                fontFamily: typography.fontFamily,
+                fontSize: max(1.0, typography.fontSize + zoom),
+              ),
             ),
           ),
         );
