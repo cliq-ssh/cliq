@@ -478,12 +478,12 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
 
             if (PlatformUtils.isDesktop)
               .tile(
-                enabled: !BuildMetadata.isSandboxed,
+                enabled: BuildMetadata.has(.localTerminal),
                 title: Text('settings.terminal.local_shell.title'.tr()),
                 subtitle: Text(
-                  BuildMetadata.isSandboxed
-                      ? 'settings.terminal.local_shell.sandboxed'.tr()
-                      : 'settings.terminal.local_shell.subtitle'.tr(),
+                  BuildMetadata.has(.localTerminal)
+                      ? 'settings.terminal.local_shell.subtitle'.tr()
+                      : 'settings.terminal.local_shell.sandboxed'.tr(),
                   overflow: .visible,
                 ),
                 prefix: const Icon(LucideIcons.squareTerminal),
@@ -491,7 +491,7 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
                   width: 200,
                   child: FTextField(
                     control: .managed(controller: localShellController),
-                    enabled: !BuildMetadata.isSandboxed,
+                    enabled: BuildMetadata.has(.localTerminal),
                     hint: LocalPtyHandle.defaultShell,
                     onSubmit: onLocalShellSubmit,
                   ),

@@ -19,6 +19,10 @@ class const DeveloperSettingsPage({super.key}) extends AbstractSettingsPage {
   @override
   Widget buildBody(BuildContext context, WidgetRef ref) {
     final sync = ref.read(syncProvider);
+    final features = AppFeatures.values
+        .where(BuildMetadata.has)
+        .map((feature) => feature.name)
+        .join(', ');
 
     return Column(
       mainAxisAlignment: .center,
@@ -70,6 +74,13 @@ class const DeveloperSettingsPage({super.key}) extends AbstractSettingsPage {
                 context,
                 BuildMetadata.releaseChannelValue,
               ),
+            ),
+            FTile(
+              prefix: const Icon(LucideIcons.listChecks),
+              title: const Text('Features'),
+              subtitle: Text(features.isEmpty ? '--' : features),
+              suffix: const Icon(LucideIcons.copy),
+              onPress: () => Commons.copyToClipboard(context, features),
             ),
           ],
         ),

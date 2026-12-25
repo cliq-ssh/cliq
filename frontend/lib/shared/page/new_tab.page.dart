@@ -3,7 +3,6 @@ import 'package:cliq/modules/connections/ui/connection_icon.dart';
 import 'package:cliq/modules/session/provider/session.provider.dart';
 import 'package:cliq/shared/provider/tab.provider.dart';
 import 'package:cliq/shared/utils/build_metadata.dart';
-import 'package:cliq/shared/utils/platform_utils.dart';
 import 'package:cliq/shared/utils/text_utils.dart';
 import 'package:cliq_grid/cliq_grid.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -79,9 +78,7 @@ class const NewTabPage({super.key, required final String tabId})
                             clearable: (value) => value.text.isNotEmpty,
                           ),
                         ),
-                        // mobile and the macOS sandbox can't spawn a shell
-                        if (PlatformUtils.isDesktop &&
-                            !BuildMetadata.isSandboxed)
+                        if (BuildMetadata.has(.localTerminal))
                           FButton(
                             variant: .outline,
                             mainAxisSize: .min,

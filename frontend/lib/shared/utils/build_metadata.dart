@@ -1,3 +1,4 @@
+import 'package:cliq/shared/utils/platform_utils.dart';
 import 'package:flutter/services.dart';
 
 enum ReleaseChannel {
@@ -14,6 +15,12 @@ enum ReleaseChannel {
       _ => .dev,
     };
   }
+}
+
+/// Features that only some builds have, see [BuildMetadata.has].
+enum AppFeatures {
+  /// A shell on this machine, which needs a desktop platform and no App Sandbox.
+  localTerminal,
 }
 
 class BuildMetadata {
@@ -48,6 +55,8 @@ class BuildMetadata {
   static const releaseChannelValue = _releaseChannelValue;
   static final releaseChannel = ReleaseChannel.parse(_releaseChannelValue);
 
-  /// Whether this is the `sandboxed` macOS flavor, which can't spawn local shells
-  static const isSandboxed = appFlavor == 'sandboxed';
+  /// Whether this build has the given [feature].
+  static bool has(AppFeatures feature) => switch (feature) {
+    .localTerminal => PlatformUtils.isDesktop && appFlavor != 'sandboxed',
+  };
 }
