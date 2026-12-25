@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:cliq/modules/connections/provider/connection.provider.dart';
 import 'package:cliq/modules/connections/ui/connection_icon.dart';
+import 'package:cliq/modules/session/worker/local_pty_handle.dart';
 import 'package:cliq/modules/settings/extension/custom_terminal_theme.extension.dart';
 import 'package:cliq/modules/settings/page/abstract_settings_page.dart';
 import 'package:cliq/modules/settings/provider/custom_terminal_theme.provider.dart';
@@ -17,8 +18,10 @@ import 'package:cliq/shared/ui/cliq_tooltip.dart';
 import 'package:cliq/shared/ui/custom_toggle_tile.dart';
 import 'package:cliq/shared/ui/terminal_font_family_select.dart';
 import 'package:cliq/shared/ui/terminal_font_size_slider.dart';
+import 'package:cliq/shared/utils/build_metadata.dart';
 import 'package:cliq/shared/utils/commons.dart';
 import 'package:cliq/shared/utils/constants.dart';
+import 'package:cliq/shared/utils/platform_utils.dart';
 import 'package:cliq/shared/utils/text_utils.dart';
 import 'package:cliq_grid/cliq_grid.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -78,6 +81,7 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
     final terminalCursorBlinkInterval = useStore(.terminalCursorBlinkInterval);
     final terminalBellSound = useStore(.terminalBellSound);
     final terminalScrollbackSize = useStore(.sshScrollbackSize);
+    final localShell = useStore(.localShell);
 
     final sftpShowHiddenFiles = useStore(.sftpShowHiddenFiles);
     final sftpLargeDownloadsWarning = useStore(.sftpLargeDownloadWarning);
@@ -87,6 +91,9 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
 
     final cursorBlinkIntervalController = useTextEditingController(
       text: terminalCursorBlinkInterval.value.toString(),
+    );
+    final localShellController = useTextEditingController(
+      text: localShell.value ?? '',
     );
     final scrollbackSizeController = useTextEditingController(
       text: terminalScrollbackSize.value.toString(),
@@ -283,6 +290,17 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
       scrollbackSizeController.text = amount.toString();
     }
 
+    onLocalShellSubmit(String value) {
+      final shell = value.trim();
+      // an empty value falls back to the system default shell
+      if (shell.isEmpty) {
+        StoreKey.localShell.delete();
+      } else {
+        StoreKey.localShell.write(shell);
+      }
+      localShellController.text = shell;
+    }
+
     return Column(
       spacing: 20,
       children: [
@@ -457,6 +475,28 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
                 ),
               ),
             ),
+
+            if (PlatformUtils.isDesktop)
+              .tile(
+                enabled: !BuildMetadata.isSandboxed,
+                title: Text('settings.terminal.local_shell.title'.tr()),
+                subtitle: Text(
+                  BuildMetadata.isSandboxed
+                      ? 'settings.terminal.local_shell.sandboxed'.tr()
+                      : 'settings.terminal.local_shell.subtitle'.tr(),
+                  overflow: .visible,
+                ),
+                prefix: const Icon(LucideIcons.squareTerminal),
+                suffix: SizedBox(
+                  width: 200,
+                  child: FTextField(
+                    control: .managed(controller: localShellController),
+                    enabled: !BuildMetadata.isSandboxed,
+                    hint: LocalPtyHandle.defaultShell,
+                    onSubmit: onLocalShellSubmit,
+                  ),
+                ),
+              ),
 
             CustomToggleTile(
               title: 'settings.terminal.bell_sound.title',

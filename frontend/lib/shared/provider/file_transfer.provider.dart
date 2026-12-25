@@ -49,7 +49,7 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
 
     resolveParams(SshSession? session) async {
       if (session == null) return null;
-      final conn = session.connection;
+      final conn = session.connection!;
       final creds = await ref
           .read(credentialServiceProvider)
           .findByIds(conn.identity?.credentialIds ?? conn.credentialIds);

@@ -28,6 +28,10 @@ dependencies:
       url: https://github.com/cliq-ssh/libghostty
       path: packages/flterm
       ref: main
+  flutter_pty_new:
+    git:
+      url: https://github.com/cliq-ssh/flutter_pty_new
+      ref: main
   multiview_desktop:
     git:
       url: https://github.com/focale-editor/multi-view-desktop.git

@@ -6,12 +6,14 @@ import 'package:cliq/modules/credentials/data/credential.service.dart';
 import 'package:cliq/modules/credentials/provider/credential_service.provider.dart';
 import 'package:cliq/modules/session/model/session.model.dart';
 import 'package:cliq/modules/session/model/session.state.dart';
+import 'package:cliq/modules/session/worker/local_pty_handle.dart';
 import 'package:cliq/modules/session/worker/sftp_worker.dart';
 import 'package:cliq/modules/session/worker/ssh_worker.dart';
 import 'package:cliq/modules/session/worker/worker_core.dart';
 import 'package:cliq/modules/settings/model/known_host_error.model.dart';
 import 'package:cliq/modules/settings/provider/known_host_service.provider.dart';
 import 'package:cliq/shared/data/database.dart';
+import 'package:cliq/shared/data/store.dart';
 import 'package:cliq/shared/utils/build_metadata.dart';
 import 'package:flterm/flterm.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -43,6 +45,53 @@ class SessionNotifier extends Notifier<SessionState> {
     );
     state = state.copyWith(sessions: [...state.sessions, session]);
     return session;
+  }
+
+  /// Creates a new local terminal session and adds it to the state.
+  SshSession createLocal() {
+    final session = SshSession(
+      id: v7.generate(),
+      type: .local,
+      connection: null,
+    );
+    state = state.copyWith(sessions: [...state.sessions, session]);
+    return session;
+  }
+
+  /// Starts the configured shell for the local [session], see [StoreKey.localShell].
+  LocalPtyHandle? connectLocal(
+    SshSession session,
+    TerminalController terminal, {
+    required VoidCallback onExit,
+  }) {
+    final shell = StoreKey.localShell.readSync();
+    final pty = LocalPtyHandle(
+      terminal,
+      onOutput: () => markUnread(session.id),
+    );
+    try {
+      pty.start(
+        shell == null || shell.trim().isEmpty
+            ? LocalPtyHandle.defaultShell
+            : shell.trim(),
+        onExit: onExit,
+      );
+    } catch (e) {
+      pty.dispose();
+      setError(session.id, e.toString());
+      return null;
+    }
+
+    _modify(
+      session.id,
+      (s) => s.copyWith(
+        status: SessionConnected(
+          .now(),
+          .new(ssh: null, sftp: null, local: pty, terminalController: terminal),
+        ),
+      ),
+    );
+    return pty;
   }
 
   /// Connects a new SSH session for the given [connection] and adds it to the state

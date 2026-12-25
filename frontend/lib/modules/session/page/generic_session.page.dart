@@ -25,6 +25,9 @@ class const GenericSessionPage({
   Widget build(BuildContext context, WidgetRef ref) {
     final typography = context.theme.typography;
 
+    final target =
+        session.connection?.addressAndPort ?? 'tabs.local_terminal'.tr();
+
     close() {
       ref.read(tabProvider.notifier).close(tabId);
     }
@@ -35,9 +38,7 @@ class const GenericSessionPage({
           TextSpan(
             children: TextUtils.renderText(
               context,
-              'connections.connecting_to'.tr(
-                args: [session.connection.addressAndPort],
-              ),
+              'connections.connecting_to'.tr(args: [target]),
             ),
           ),
           style: typography.body.xl,
@@ -110,7 +111,7 @@ class const GenericSessionPage({
                 await ref
                     .read(sessionProvider.notifier)
                     .acceptFingerprint(
-                      session.connection.vaultId,
+                      session.connection!.vaultId,
                       session.id,
                       error,
                     );
@@ -131,9 +132,7 @@ class const GenericSessionPage({
           TextSpan(
             children: TextUtils.renderText(
               context,
-              'connections.failed_to_connect_to'.tr(
-                args: [session.connection.addressAndPort],
-              ),
+              'connections.failed_to_connect_to'.tr(args: [target]),
             ),
           ),
           style: typography.body.xl,

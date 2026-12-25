@@ -182,9 +182,18 @@ jobs:
           if-no-files-found: error
 
   # macOS Build (No need to separate out ARM64 flutter builds dual arch by default)
+  # The sandboxed flavor keeps the App Sandbox enabled, but has no local terminal
   build-macos:
-    name: Build macOS
+    name: Build macOS${{ matrix.flavor && format(' ({0})', matrix.flavor) || '' }}
     runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - flavor: ''
+            suffix: ''
+          - flavor: sandboxed
+            suffix: -sandboxed
     steps:
       - uses: actions/checkout@v7
         with:
@@ -210,16 +219,17 @@ jobs:
           target: dmg
           working-directory: frontend
           output: dist/
+          build-flavor: ${{ matrix.flavor }}
           dart-define: ${{ steps.write-build-metadata.outputs.dart-defines }}
 
       - name: Rename DMG
-        run: mv dist/**/*.dmg dist/cliq-macos.dmg
+        run: mv dist/**/*.dmg dist/cliq-macos${{ matrix.suffix }}.dmg
 
       - name: Upload macOS artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: macos-installer
-          path: frontend/dist/cliq-macos.dmg
+          name: macos${{ matrix.suffix }}-installer
+          path: frontend/dist/cliq-macos${{ matrix.suffix }}.dmg
           archive: false
           if-no-files-found: error
 

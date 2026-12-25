@@ -6,6 +6,7 @@ import 'package:cliq/modules/session/model/session.model.dart';
 import 'package:cliq/modules/session/page/generic_session.page.dart';
 import 'package:cliq/modules/session/provider/session.provider.dart';
 import 'package:cliq/modules/session/provider/terminal_zoom.provider.dart';
+import 'package:cliq/modules/session/worker/terminal_backend.dart';
 import 'package:cliq/modules/settings/extension/custom_terminal_theme.extension.dart';
 import 'package:cliq/modules/settings/model/keyboard_shortcuts.model.dart';
 import 'package:cliq/modules/settings/provider/custom_terminal_theme.provider.dart';
@@ -120,7 +121,7 @@ class _SshSessionPageState extends ConsumerState<SshSessionPage>
             .read(sessionProvider.notifier)
             .findById(widget.sessionId)
             ?.resources
-            ?.ssh
+            ?.terminal
             ?.resize(cols, rows);
 
         if (isInitialResize.value) {
@@ -179,28 +180,38 @@ class _SshSessionPageState extends ConsumerState<SshSessionPage>
         // already connected
         if (current == null || current.status is! SessionConnecting) return;
 
-        final connection =
-            ref
-                .read(connectionProvider.notifier)
-                .findById(current.connection.id) ??
-            current.connection;
-
         final controller = buildTerminalController();
-        final worker = await notifier.connectSsh(
-          current,
-          connection,
-          controller,
-          onExit: () {
-            if (!mounted) return;
-            ref.read(tabProvider.notifier).close(widget.tab.id);
-          },
-        );
+        closeTab() {
+          if (!mounted) return;
+          ref.read(tabProvider.notifier).close(widget.tab.id);
+        }
 
-        if (worker == null) {
+        final TerminalBackend? backend;
+        if (current.type == .local) {
+          backend = notifier.connectLocal(
+            current,
+            controller,
+            onExit: closeTab,
+          );
+        } else {
+          final connection =
+              ref
+                  .read(connectionProvider.notifier)
+                  .findById(current.connection!.id) ??
+              current.connection!;
+          backend = await notifier.connectSsh(
+            current,
+            connection,
+            controller,
+            onExit: closeTab,
+          );
+        }
+
+        if (backend == null) {
           controller.dispose();
           return;
         }
-        controller.onOutput = worker.write;
+        controller.onOutput = backend.write;
       }
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -211,7 +222,7 @@ class _SshSessionPageState extends ConsumerState<SshSessionPage>
 
     if (session == null) return const SizedBox.shrink();
 
-    final effectiveTerminalTheme = session.connection.getEffectiveTerminalTheme(
+    final effectiveTerminalTheme = session.getEffectiveTerminalTheme(
       themes,
       defaultTerminalTheme.value,
     );

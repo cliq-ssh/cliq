@@ -455,7 +455,7 @@ class NavigationShellState extends ConsumerState<NavigationShell>
           widget.shell.currentIndex == _sessionBranchIndex &&
           session != null &&
           session.status is SessionConnected) {
-        backgroundColor = session.connection
+        backgroundColor = session
             .getEffectiveTerminalTheme(themes, defaultTerminalThemeId.value)
             .background;
 

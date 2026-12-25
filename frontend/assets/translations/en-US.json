@@ -349,6 +349,11 @@
       "default_font_size": "Default Font Size",
       "font_family": "Font Family",
       "font_size": "Font Size",
+      "local_shell": {
+        "sandboxed": "Local terminals are not available in the sandboxed version of cliq.",
+        "subtitle": "The shell a local terminal starts. Leave empty to use the system default.",
+        "title": "Local shell"
+      },
       "scrollback": {
         "subtitle": "Set the number of lines to keep in the scrollback buffer. A higher number allows you to scroll back further in your terminal history, but may use more memory.",
         "title": "Scrollback"
@@ -521,6 +526,7 @@
     "verify_code": "Verify Code"
   },
   "tabs": {
+    "local_terminal": "Local Terminal",
     "pin": "Pin Tab",
     "rename": "Rename Tab",
     "unpin": "Unpin Tab"

@@ -42,7 +42,9 @@ class const TabPill({
       return switch (tab.content) {
         .newTab => 'shortcuts.actions.new_tab'.tr(context: context),
         .settings => 'settings.title'.tr(context: context),
-        .ssh || .sftp => session!.connection.label,
+        .ssh || .sftp =>
+          session!.connection?.label ??
+              'tabs.local_terminal'.tr(context: context),
       };
     }
 
@@ -136,7 +138,10 @@ class const TabPill({
         .ssh || .sftp => Stack(
           clipBehavior: .none,
           children: [
-            ConnectionIcon.fromConnection(session!.connection, size: 14),
+            if (session!.connection case final connection?)
+              ConnectionIcon.fromConnection(connection, size: 14)
+            else
+              const ConnectionIcon.local(size: 14),
             ?buildBadge(),
           ],
         ),

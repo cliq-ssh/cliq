@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+
 enum ReleaseChannel {
   dev,
   edge,
@@ -45,4 +47,7 @@ class BuildMetadata {
 
   static const releaseChannelValue = _releaseChannelValue;
   static final releaseChannel = ReleaseChannel.parse(_releaseChannelValue);
+
+  /// Whether this is the `sandboxed` macOS flavor, which can't spawn local shells
+  static const isSandboxed = appFlavor == 'sandboxed';
 }

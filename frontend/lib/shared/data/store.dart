@@ -106,6 +106,7 @@ enum StoreKey<T> {
     toValue: _shortcutsToValue,
   ),
   sshScrollbackSize<int>('ssh_scrollback_size', type: int, defaultValue: 2000),
+  localShell<String?>('local_shell', type: String),
   sftpShowHiddenFiles<bool>(
     'sftp_show_hidden_files',
     type: bool,

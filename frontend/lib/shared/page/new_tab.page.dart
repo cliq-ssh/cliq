@@ -2,6 +2,8 @@ import 'package:cliq/modules/connections/provider/connection.provider.dart';
 import 'package:cliq/modules/connections/ui/connection_icon.dart';
 import 'package:cliq/modules/session/provider/session.provider.dart';
 import 'package:cliq/shared/provider/tab.provider.dart';
+import 'package:cliq/shared/utils/build_metadata.dart';
+import 'package:cliq/shared/utils/platform_utils.dart';
 import 'package:cliq/shared/utils/text_utils.dart';
 import 'package:cliq_grid/cliq_grid.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -54,18 +56,47 @@ class const NewTabPage({super.key, required final String tabId})
                 children: [
                   Padding(
                     padding: const .only(top: 20),
-                    child: FTextField(
-                      control: .managed(controller: filterController),
-                      hint: 'common.filter'.tr(),
-                      autofocus: true,
-                      prefixBuilder: (_, _, _) => IconTheme(
-                        data: context.theme.textFieldStyles.md.iconStyle.base,
-                        child: const Padding(
-                          padding: .only(left: 8, right: 4),
-                          child: Icon(LucideIcons.search),
+                    child: Row(
+                      spacing: 8,
+                      children: [
+                        Expanded(
+                          child: FTextField(
+                            control: .managed(controller: filterController),
+                            hint: 'common.filter'.tr(),
+                            autofocus: true,
+                            prefixBuilder: (_, _, _) => IconTheme(
+                              data: context
+                                  .theme
+                                  .textFieldStyles
+                                  .md
+                                  .iconStyle
+                                  .base,
+                              child: const Padding(
+                                padding: .only(left: 8, right: 4),
+                                child: Icon(LucideIcons.search),
+                              ),
+                            ),
+                            clearable: (value) => value.text.isNotEmpty,
+                          ),
                         ),
-                      ),
-                      clearable: (value) => value.text.isNotEmpty,
+                        // mobile and the macOS sandbox can't spawn a shell
+                        if (PlatformUtils.isDesktop &&
+                            !BuildMetadata.isSandboxed)
+                          FButton(
+                            variant: .outline,
+                            mainAxisSize: .min,
+                            prefix: const Icon(LucideIcons.terminal),
+                            onPress: () => ref
+                                .read(tabProvider.notifier)
+                                .goSsh(
+                                  tabId,
+                                  ref
+                                      .read(sessionProvider.notifier)
+                                      .createLocal(),
+                                ),
+                            child: Text('tabs.local_terminal'.tr()),
+                          ),
+                      ],
                     ),
                   ),
                   ValueListenableBuilder(

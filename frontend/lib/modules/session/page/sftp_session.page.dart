@@ -316,8 +316,8 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                     current,
                     ref
                             .read(connectionProvider.notifier)
-                            .findById(current.connection.id) ??
-                        current.connection,
+                            .findById(current.connection!.id) ??
+                        current.connection!,
                   )
                 : null);
         if (worker == null || cancelled || !mounted) return;

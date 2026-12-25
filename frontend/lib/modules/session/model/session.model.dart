@@ -1,8 +1,10 @@
 import 'package:cliq/modules/connections/model/connection_full.model.dart';
 import 'package:cliq/modules/session/model/session_resources.model.dart';
+import 'package:cliq/modules/settings/model/custom_terminal_theme.state.dart';
 import 'package:cliq/modules/settings/model/known_host_error.model.dart';
+import 'package:cliq/shared/data/database.dart';
 
-enum SessionType { ssh, sftp }
+enum SessionType { ssh, sftp, local }
 
 /// A model representing the status of a session.
 sealed class const SessionStatus();
@@ -24,7 +26,8 @@ class const SshSession({
   required final SessionType type,
 
   /// The connection details associated with this session, including host, port, username, and authentication method.
-  required final ConnectionFull connection,
+  /// Null for a [SessionType.local] session, which runs on this machine.
+  required final ConnectionFull? connection,
 
   /// The sessions current status. Can either be of type [SessionConnecting], [SessionNeedsHostTrust], [SessionFailed], or [SessionConnected].
   final SessionStatus status = const SessionConnecting(),
@@ -35,6 +38,18 @@ class const SshSession({
   /// Whether this session received output while it was not shown.
   final bool unread = false,
 }) {
+  /// The terminal theme of the [connection], or the default theme for local sessions.
+  CustomTerminalTheme getEffectiveTerminalTheme(
+    CustomTerminalThemeState themes,
+    DbId defaultTerminalThemeId,
+  ) {
+    return connection?.getEffectiveTerminalTheme(
+          themes,
+          defaultTerminalThemeId,
+        ) ??
+        themes.findById(defaultTerminalThemeId, isDefaultTheme: true)!;
+  }
+
   SessionResources? get resources => switch (status) {
     SessionConnected(:final resources) => resources,
     _ => null,

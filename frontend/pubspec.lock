@@ -477,6 +477,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.4.8"
+  flutter_pty_new:
+    dependency: "direct main"
+    description:
+      path: "."
+      ref: main
+      resolved-ref: b9a4e54593f6fc5abfbcd21649dd2978a6426974
+      url: "https://github.com/cliq-ssh/flutter_pty_new"
+    source: git
+    version: "1.0.0"
   flutter_riverpod:
     dependency: transitive
     description:
