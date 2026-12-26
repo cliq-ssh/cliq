@@ -1,4 +1,4 @@
-#include "tab_drag.h"
+#include "include/cliq_drag/cliq_drag_plugin.h"
 
 #include <gtk/gtk.h>
 
@@ -6,8 +6,8 @@
 
 namespace {
 
-constexpr char kChannel[] = "sh.cliq.cliq/tab_drag";
-const GtkTargetEntry kTarget = {const_cast<gchar*>("application/x-cliq-tab"),
+constexpr char kChannel[] = "sh.cliq.cliq_drag";
+const GtkTargetEntry kTarget = {const_cast<gchar*>("application/x-cliq-drag"),
                                 GTK_TARGET_SAME_APP, 0};
 
 FlMethodChannel* g_channel = nullptr;
@@ -151,10 +151,13 @@ void on_method_call(FlMethodChannel*, FlMethodCall* call, gpointer) {
 
 }  // namespace
 
-void tab_drag_register(FlView* view) {
+void cliq_drag_plugin_register_with_registrar(FlPluginRegistrar* registrar) {
+  // one engine serves all windows
+  if (g_channel) return;
+
   g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
   g_channel = fl_method_channel_new(
-      fl_engine_get_binary_messenger(fl_view_get_engine(view)), kChannel,
+      fl_plugin_registrar_get_messenger(registrar), kChannel,
       FL_METHOD_CODEC(codec));
   fl_method_channel_set_method_call_handler(g_channel, on_method_call, nullptr,
                                             nullptr);

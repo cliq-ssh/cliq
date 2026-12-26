@@ -10,6 +10,7 @@ environment:
 
 workspace:
   - packages/cliq_api
+  - packages/cliq_drag
   - packages/cliq_grid
   - packages/cliq_split_view
 
@@ -18,6 +19,8 @@ dependencies:
     sdk: flutter
   cliq_api:
     path: packages/cliq_api
+  cliq_drag:
+    path: packages/cliq_drag
   cliq_grid:
     path: packages/cliq_grid
   cliq_split_view:

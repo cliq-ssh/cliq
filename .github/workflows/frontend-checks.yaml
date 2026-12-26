@@ -31,6 +31,7 @@ jobs:
       matrix:
         package:
           - ./
+          - packages/cliq_drag
           - packages/cliq_grid
           - packages/cliq_split_view
     steps:

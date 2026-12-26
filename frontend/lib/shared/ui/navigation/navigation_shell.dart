@@ -16,6 +16,7 @@ import 'package:cliq/shared/ui/tab_drag.dart';
 import 'package:cliq/shared/ui/tab_pill.dart';
 import 'package:cliq/shared/utils/build_metadata.dart';
 import 'package:cliq/shared/utils/platform_utils.dart';
+import 'package:cliq_drag/cliq_drag.dart';
 import 'package:cliq_split_view/cliq_split_view.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -382,7 +383,7 @@ class NavigationShellState extends ConsumerState<NavigationShell>
 
     buildHeaderChild(Color? backgroundColor) {
       // tabs of other windows and panes can be dropped here
-      return TabDropRegion(
+      return DropRegion(
         onMove: (data, position) {
           final target = dropTargetAt(position.dx);
           if (data is Tab && data.windowId == windowId) {

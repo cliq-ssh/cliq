@@ -4,6 +4,7 @@ import 'package:cliq/modules/session/provider/session.provider.dart';
 import 'package:cliq/modules/session/ui/session_pane_header.dart';
 import 'package:cliq/shared/model/tab.model.dart';
 import 'package:cliq/shared/ui/tab_drag.dart';
+import 'package:cliq_drag/cliq_drag.dart';
 import 'package:cliq_split_view/cliq_split_view.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -55,7 +56,7 @@ class const SplitSessionPage({super.key, required final Tab tab})
           zone != .center || controller.contains(item),
     );
 
-    return TabDropRegion(
+    return DropRegion(
       onMove: (data, position) =>
           splitKey.currentState?.dragOver(data, position) ?? false,
       onLeave: () => splitKey.currentState?.dragLeave(),

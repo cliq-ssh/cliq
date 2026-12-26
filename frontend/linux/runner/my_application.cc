@@ -8,7 +8,6 @@
 #include <multiview_desktop/multiview_desktop_runner.h>
 
 #include "flutter/generated_plugin_registrant.h"
-#include "tab_drag.h"
 
 struct _MyApplication {
   GtkApplication parent_instance;
@@ -69,7 +68,6 @@ static void my_application_activate(GApplication* application) {
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
 
   multiview_desktop_linux_runner_register_primary(window, view);
-  tab_drag_register(view);
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
