@@ -42,6 +42,8 @@ class const TabPill({
       return switch (tab.content) {
         .newTab => 'shortcuts.actions.new_tab'.tr(context: context),
         .settings => 'settings.title'.tr(context: context),
+        .ssh ||
+        .sftp when tab.isSplit => 'tabs.split_view'.tr(context: context),
         .ssh || .sftp =>
           session!.connection?.label ??
               (session.type == .localFiles
@@ -136,6 +138,10 @@ class const TabPill({
       return switch (tab.content) {
         .settings => Icon(
           LucideIcons.settings,
+          color: context.theme.colors.foreground,
+        ),
+        .ssh || .sftp when tab.isSplit => Icon(
+          LucideIcons.layoutDashboard,
           color: context.theme.colors.foreground,
         ),
         .ssh || .sftp => Stack(

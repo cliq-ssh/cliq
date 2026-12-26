@@ -30,6 +30,9 @@ enum AppFeatures {
 
   /// Configurable keyboard shortcuts, which need a hardware keyboard.
   keyboardShortcuts,
+
+  /// Sessions next to each other in one tab, which needs a large screen.
+  splitView,
 }
 
 class BuildMetadata {
@@ -70,5 +73,6 @@ class BuildMetadata {
     .localFiles => PlatformUtils.isDesktop && appFlavor != 'sandboxed',
     .multiWindow => PlatformUtils.isDesktop,
     .keyboardShortcuts => PlatformUtils.isDesktop,
+    .splitView => PlatformUtils.isDesktop,
   };
 }

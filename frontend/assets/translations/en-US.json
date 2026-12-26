@@ -439,6 +439,10 @@
       "close_window": "Close Window",
       "copy": "Copy",
       "cut": "Cut",
+      "focus_pane_down": "Focus Pane Below",
+      "focus_pane_left": "Focus Pane Left",
+      "focus_pane_right": "Focus Pane Right",
+      "focus_pane_up": "Focus Pane Above",
       "home": "Home",
       "new_tab": "New Tab",
       "new_window": "New Window",
@@ -462,6 +466,7 @@
     "groups": {
       "edit": "Edit",
       "file": "File",
+      "panes": "Split View",
       "tabs": "Tabs",
       "terminal": "Terminal",
       "view": "Window"
@@ -526,11 +531,15 @@
     "verify_code": "Verify Code"
   },
   "tabs": {
+    "close_pane": "Close Pane",
     "local": "Local",
     "local_files": "Local Files",
     "local_terminal": "Local Terminal",
+    "open_in_new_tab": "Open in New Tab",
     "pin": "Pin Tab",
     "rename": "Rename Tab",
+    "rename_pane": "Rename Pane",
+    "split_view": "Split View",
     "switch_session_type": "Switch between SSH and SFTP",
     "unpin": "Unpin Tab"
   },

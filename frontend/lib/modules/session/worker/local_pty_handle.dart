@@ -28,12 +28,22 @@ class LocalPtyHandle(
   /// Starts [shell] in the user's home directory, and calls [onExit] once it exits.
   /// Throws if [shell] cannot be found
   void start(String shell, {required VoidCallback onExit}) {
-    if (!_exists(shell)) throw ArgumentError('Shell not found: $shell');
+    final path = _resolve(shell);
+    if (path == null) throw ArgumentError('Shell not found: $shell');
+
+    // on macOS, terminals start the shell through the login shell
+    final user = Platform.environment['USER'];
+    final useLogin =
+        Platform.isMacOS && user != null && File(_login).existsSync();
 
     final pty = _pty = Pty.start(
-      shell,
+      useLogin ? _login : path,
       // start a login shell, so the user's profile sets up PATH
-      arguments: Platform.isWindows ? const [] : const ['-l'],
+      arguments: switch (Platform.operatingSystem) {
+        _ when useLogin => ['-fp', user, path],
+        'windows' => const [],
+        _ => const ['-l'],
+      },
       workingDirectory:
           Platform.environment[Platform.isWindows ? 'USERPROFILE' : 'HOME'],
       // Windows only passes these variables on, so include all of them
@@ -72,16 +82,21 @@ class LocalPtyHandle(
     _pty?.kill(ProcessSignal.sighup);
   }
 
-  /// Whether [shell] is an existing file, or found on the PATH.
-  static bool _exists(String shell) {
+  static const _login = '/usr/bin/login';
+
+  /// The path of [shell] if it is an existing file or found on the PATH.
+  static String? _resolve(String shell) {
     final file = File(shell);
-    if (file.isAbsolute) return file.existsSync();
+    if (file.isAbsolute) return file.existsSync() ? shell : null;
     // Windows also resolves executables with other extensions, let it decide
-    if (Platform.isWindows) return true;
+    if (Platform.isWindows) return shell;
 
     final path = Platform.environment['PATH'] ?? '';
     return path
         .split(':')
-        .any((dir) => dir.isNotEmpty && File('$dir/$shell').existsSync());
+        .where((dir) => dir.isNotEmpty)
+        .map((dir) => '$dir/$shell')
+        .where((candidate) => File(candidate).existsSync())
+        .firstOrNull;
   }
 }

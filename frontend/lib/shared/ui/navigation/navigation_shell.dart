@@ -2,28 +2,29 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:cliq/modules/session/hook/use_ssh_session.dart';
-import 'package:cliq/modules/session/model/session.model.dart';
 import 'package:cliq/modules/session/provider/session.provider.dart';
 import 'package:cliq/modules/settings/model/keyboard_shortcut.model.dart';
-import 'package:cliq/modules/settings/provider/custom_terminal_theme.provider.dart';
+import 'package:cliq/shared/hook/use_navigation_theme.dart';
+import 'package:cliq/shared/model/tab.model.dart';
 import 'package:cliq/shared/provider/file_transfer.provider.dart';
-import 'package:cliq/shared/provider/store.provider.dart';
 import 'package:cliq/shared/provider/tab.provider.dart';
 import 'package:cliq/shared/provider/window_scope.provider.dart';
 import 'package:cliq/shared/ui/cliq_tooltip.dart';
 import 'package:cliq/shared/ui/navigation/desktop_menu.dart';
 import 'package:cliq/shared/ui/shortcut_info.dart';
 import 'package:cliq/shared/ui/tab_pill.dart';
-import 'package:cliq/shared/utils/color_utils.dart';
+import 'package:cliq/shared/utils/build_metadata.dart';
 import 'package:cliq/shared/utils/platform_utils.dart';
+import 'package:cliq_split_view/cliq_split_view.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:forui_hooks/forui_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Tab;
 import 'package:multiview_desktop/multiview_desktop.dart';
 
 const EdgeInsetsGeometry kMacOSNavigationPadding = .only(left: 80);
@@ -56,16 +57,6 @@ class NavigationShellState extends ConsumerState<NavigationShell>
     final desktopMenuKey = useMemoized(() => GlobalKey<DesktopMenuState>());
     final isDesktop = PlatformUtils.isDesktop;
 
-    final themes = ref.watch(terminalThemeProvider);
-    final defaultTerminalThemeId = useStore(.defaultTerminalThemeId);
-    final applyTerminalThemeColorToNavigation = useStore(
-      .applyTerminalThemeColorToNavigation,
-    );
-
-    final appearanceBaseColors = useStore(.appearanceBaseColors);
-    final appearancePrimaryColor = useStore(.appearancePrimaryColor);
-    final themeMode = useStore(.themeMode);
-
     // delayed until post frame
     final menuReady = useState(false);
 
@@ -79,6 +70,10 @@ class NavigationShellState extends ConsumerState<NavigationShell>
 
     final session = useSshSession(ref, selectedTab?.sessionId);
     final sessions = ref.read(sessionProvider.notifier);
+    final (headerColor, headerTheme) = useNavigationTheme(
+      ref,
+      isSessionBranchActive ? session : null,
+    );
     final shownSessionId = isSessionBranchActive
         ? selectedTab?.sessionId
         : null;
@@ -279,6 +274,29 @@ class NavigationShellState extends ConsumerState<NavigationShell>
       );
     }
 
+    buildSplitDraggable(Tab tab, Widget pill) {
+      if (!BuildMetadata.has(.splitView) ||
+          !tab.content.canSplit ||
+          tab.isSplit) {
+        return pill;
+      }
+
+      return Draggable<Tab>(
+        data: tab,
+        affinity: .vertical,
+        dragAnchorStrategy: pointerDragAnchorStrategy,
+        feedback: FractionalTranslation(
+          translation: const Offset(-0.5, -0.5),
+          child: SizedBox(
+            width: _maxTabWidth,
+            height: 34,
+            child: TabPill(tab: tab, selected: true),
+          ),
+        ),
+        child: pill,
+      );
+    }
+
     buildTabList() {
       return Flexible(
         child: SizedBox(
@@ -347,19 +365,19 @@ class NavigationShellState extends ConsumerState<NavigationShell>
                           .reorder(windowId, from, to),
                       itemBuilder: (context, index) {
                         final tab = windowTabs[index];
+                        final pill = TabPill(
+                          tab: tab,
+                          selected:
+                              tab.id == selectedTabId &&
+                              widget.shell.currentIndex == _sessionBranchIndex,
+                        );
 
-                        return ReorderableDragStartListener(
+                        return _HorizontalDragStartListener(
                           key: ValueKey(tab.id),
                           index: index,
                           child: Padding(
                             padding: const .only(right: _tabGap),
-                            child: TabPill(
-                              tab: tab,
-                              selected:
-                                  tab.id == selectedTabId &&
-                                  widget.shell.currentIndex ==
-                                      _sessionBranchIndex,
-                            ),
+                            child: buildSplitDraggable(tab, pill),
                           ),
                         );
                       },
@@ -381,10 +399,18 @@ class NavigationShellState extends ConsumerState<NavigationShell>
     }
 
     buildHeaderChild(Color? backgroundColor) {
-      return Builder(
-        builder: (context) {
+      // a pane of a split view dropped here gets its own tab again
+      return DragTarget<SplitPaneDragData<String>>(
+        onAcceptWithDetails: (details) =>
+            ref.read(tabProvider.notifier).openPaneInNewTab(this, details.data),
+        builder: (context, candidates, _) {
           return Container(
             constraints: const .new(minHeight: 54 - 16),
+            foregroundDecoration: candidates.isEmpty
+                ? null
+                : BoxDecoration(
+                    color: context.theme.colors.primary.withValues(alpha: 0.1),
+                  ),
             decoration: BoxDecoration(
               color: backgroundColor,
               border: Border(
@@ -453,36 +479,10 @@ class NavigationShellState extends ConsumerState<NavigationShell>
     }
 
     buildHeader() {
-      Color? backgroundColor;
-      ThemeMode mode = themeMode.value;
-
-      if (applyTerminalThemeColorToNavigation.value &&
-          widget.shell.currentIndex == _sessionBranchIndex &&
-          session != null &&
-          !session.type.isFiles &&
-          session.status is SessionConnected) {
-        backgroundColor = session
-            .getEffectiveTerminalTheme(themes, defaultTerminalThemeId.value)
-            .background;
-
-        final isBright =
-            ColorUtils.contrastRatio(Colors.black, backgroundColor) >
-            ColorUtils.contrastRatio(Colors.white, backgroundColor);
-
-        mode = isBright ? ThemeMode.light : ThemeMode.dark;
-        backgroundColor = backgroundColor.withValues(
-          alpha: isBright ? 0.96 : 0.8,
-        );
-      }
-
       return FTheme(
         key: const ValueKey('navigation_header_theme'),
-        data: appearanceBaseColors.value.withPrimaryAndMode(
-          primaryColor: appearancePrimaryColor.value,
-          mode: mode,
-          isTouch: PlatformUtils.isMobile,
-        ),
-        child: buildHeaderChild(backgroundColor),
+        data: headerTheme,
+        child: buildHeaderChild(headerColor),
       );
     }
 
@@ -591,4 +591,16 @@ class NavigationShellState extends ConsumerState<NavigationShell>
         },
     ];
   }
+}
+
+/// Starts reordering a tab only by a horizontal drag, so a vertical one can
+/// drag it into a split view.
+class const _HorizontalDragStartListener({
+  super.key,
+  required super.index,
+  required super.child,
+}) extends ReorderableDragStartListener {
+  @override
+  MultiDragGestureRecognizer createRecognizer() =>
+      HorizontalMultiDragGestureRecognizer(debugOwner: this);
 }

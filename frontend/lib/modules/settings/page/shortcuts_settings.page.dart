@@ -199,6 +199,7 @@ class const ShortcutsSettingsPage({super.key}) extends AbstractSettingsPage {
           (type == .newWindow || type == .closeWindow)) {
         return false;
       }
+      if (!BuildMetadata.has(.splitView) && type.group == .panes) return false;
       if (filterText.isEmpty) return true;
 
       return type.getDisplayName().toLowerCase().contains(filterText) ||

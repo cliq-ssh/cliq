@@ -11,6 +11,7 @@ import 'package:cliq/shared/ui/navigation/navigation_shell.dart';
 import 'package:cliq/shared/utils/build_metadata.dart';
 import 'package:cliq/shared/utils/constants.dart';
 import 'package:cliq/shared/utils/platform_utils.dart';
+import 'package:cliq_split_view/cliq_split_view.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flterm/flterm.dart' show CopyIntent, PasteIntent, TerminalView;
@@ -160,6 +161,13 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
       // The terminal handles its own shortcuts
       if (item is _ShortcutMenuItem && item.type.group == .terminal) continue;
 
+      // skip panes shortcuts if there is a splitview
+      if (item is _ShortcutMenuItem &&
+          item.type.group == .panes &&
+          _getSelectedSplit() == null) {
+        continue;
+      }
+
       // Text fields handle these themselves
       if (item is _ShortcutMenuItem &&
           const <KeyboardShortcutType>[
@@ -208,14 +216,20 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
         );
   }
 
-  /// Closes the currently selected tab in the currently focused window.
-  /// See [TabNotifier.close] for more details.
+  /// Closes the currently selected tab in the currently focused window, or
+  /// only its focused session if it is split.
+  /// See [TabNotifier.closeSession] for more details.
   void _closeTab() {
-    final selectedTabId = ref
-        .read(tabProvider)
-        .getSelectedTabIdByWindowId(_getFocusedWindowId() ?? _windowId);
-    if (selectedTabId != null) {
-      ref.read(tabProvider.notifier).close(selectedTabId);
+    final tabState = ref.read(tabProvider);
+    final tab = tabState.findById(
+      tabState.getSelectedTabIdByWindowId(_getFocusedWindowId() ?? _windowId),
+    );
+    if (tab == null) return;
+
+    if (tab.sessionId case final sessionId?) {
+      ref.read(tabProvider.notifier).closeSession(sessionId);
+    } else {
+      ref.read(tabProvider.notifier).close(tab.id);
     }
   }
 
@@ -277,6 +291,17 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
       return null;
     }
     return tab;
+  }
+
+  /// Gets the split view of the selected tab, if it shows more than one session.
+  SplitController<String>? _getSelectedSplit() {
+    if (!_navigationShell.isSessionBranchActive) return null;
+
+    final tabState = ref.read(tabProvider);
+    final tab = tabState.findById(
+      tabState.getSelectedTabIdByWindowId(_getFocusedWindowId() ?? _windowId),
+    );
+    return (tab?.isSplit ?? false) ? tab!.split : null;
   }
 
   void _zoom(void Function(TerminalZoomNotifier n, String sessionId) action) {
@@ -445,6 +470,23 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
             ),
           ],
         ),
+        // only while the selected tab shows a split view
+        if (_getSelectedSplit() != null)
+          PlatformMenuItemGroup(
+            members: [
+              for (final (type, direction) in const [
+                (KeyboardShortcutType.focusPaneLeft, AxisDirection.left),
+                (KeyboardShortcutType.focusPaneRight, AxisDirection.right),
+                (KeyboardShortcutType.focusPaneUp, AxisDirection.up),
+                (KeyboardShortcutType.focusPaneDown, AxisDirection.down),
+              ])
+                _buildShortcutItem(
+                  type: type,
+                  onSelected: () =>
+                      _getSelectedSplit()?.focusInDirection(direction),
+                ),
+            ],
+          ),
         PlatformMenuItemGroup(members: [_buildTabSelectionMenu()]),
       ],
     );

@@ -342,6 +342,11 @@ class SessionNotifier extends Notifier<SessionState> {
     _modify(sessionId, (s) => s.copyWith(unread: true));
   }
 
+  /// Renames the session with the given id, an empty [label] removes it.
+  void rename(String sessionId, String label) {
+    _modify(sessionId, (s) => s.copyWith(customLabel: label));
+  }
+
   /// Modifies the session with the given [sessionId] using the provided [modify] function,
   /// and updates the state accordingly.
   void _modify(String sessionId, SshSession Function(SshSession) modify) {

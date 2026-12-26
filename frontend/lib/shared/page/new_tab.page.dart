@@ -5,6 +5,7 @@ import 'package:cliq/modules/session/model/session.model.dart';
 import 'package:cliq/modules/session/provider/session.provider.dart';
 import 'package:cliq/modules/settings/model/keyboard_shortcut.model.dart';
 import 'package:cliq/shared/provider/tab.provider.dart';
+import 'package:cliq/shared/provider/window_scope.provider.dart';
 import 'package:cliq/shared/ui/cliq_tooltip.dart';
 import 'package:cliq/shared/ui/session_type_switch.dart';
 import 'package:cliq/shared/ui/shortcut_info.dart';
@@ -25,6 +26,19 @@ class const NewTabPage({super.key, required final String tabId})
   Widget build(BuildContext context, WidgetRef ref) {
     final connections = ref.watch(connectionProvider);
     final filterController = useTextEditingController();
+    final filterFocusNode = useFocusNode();
+
+    // focus the filter whenever this tab is shown
+    final windowId = ref.watch(currentWindowIdProvider);
+    final isSelected =
+        ref.watch(tabProvider).getSelectedTabIdByWindowId(windowId) == tabId;
+    useEffect(() {
+      if (!isSelected) return null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        filterFocusNode.requestFocus();
+      });
+      return null;
+    }, [isSelected]);
 
     final sftp = useState(false);
 
@@ -112,6 +126,7 @@ class const NewTabPage({super.key, required final String tabId})
                               },
                               child: FTextField(
                                 control: .managed(controller: filterController),
+                                focusNode: filterFocusNode,
                                 hint: 'common.filter'.tr(),
                                 autofocus: true,
                                 onSubmit: (text) {

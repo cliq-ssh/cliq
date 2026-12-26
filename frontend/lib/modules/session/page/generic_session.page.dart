@@ -33,7 +33,7 @@ class const GenericSessionPage({
             .tr();
 
     close() {
-      ref.read(tabProvider.notifier).close(tabId);
+      ref.read(tabProvider.notifier).closeSession(session.id);
     }
 
     buildConnecting() {

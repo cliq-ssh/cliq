@@ -4,6 +4,8 @@ import 'package:cliq/shared/model/tab.model.dart';
 import 'package:cliq/shared/model/tab.state.dart';
 import 'package:cliq/shared/ui/navigation/navigation_shell.dart';
 import 'package:cliq/shared/utils/build_metadata.dart';
+import 'package:cliq_split_view/cliq_split_view.dart';
+import 'package:flutter/widgets.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:multiview_desktop/multiview_desktop.dart';
 import 'package:uuid/v7.dart';
@@ -42,6 +44,7 @@ class TabNotifier extends Notifier<TabState> {
       content: content,
       sessionId: session?.id,
     );
+    if (session != null) _createSplit(newTab);
     state = state.copyWith(tabs: [...state.tabs, newTab]);
 
     select(navigationState, windowId, newTab.id);
@@ -52,8 +55,49 @@ class TabNotifier extends Notifier<TabState> {
   void goSsh(String tabId, SshSession session) {
     _updateTab(tabId, (tab) {
       tab.sessionId = session.id;
+      _createSplit(tab);
       return tab.content = session.type.isFiles ? .sftp : .ssh;
     });
+  }
+
+  /// Opens the session of a pane in a new tab of the same window
+  void openPaneInNewTab(
+    NavigationShellState navigationState,
+    SplitPaneDragData<String> data,
+  ) {
+    final tab = state.tabs.where((t) => t.split == data.controller).firstOrNull;
+    final session = ref.read(sessionProvider.notifier).findById(data.item);
+    if (tab == null || session == null || !tab.isSplit) return;
+
+    data.controller.remove(data.item);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final newTabId = openNewAndMaybeGo(
+        navigationState,
+        tab.windowId,
+        content: session.type.isFiles ? .sftp : .ssh,
+        session: session,
+      );
+      // the name of the pane becomes the name of its tab
+      if (newTabId != null && (session.customLabel?.isNotEmpty ?? false)) {
+        rename(newTabId, session.customLabel);
+      }
+    });
+  }
+
+  /// Closes the session with the given id, and with it its tab once it shows
+  /// no other session. The session may have moved to another tab meanwhile.
+  void closeSession(String sessionId) {
+    final tab = state.tabs
+        .where((t) => t.sessionIds.contains(sessionId))
+        .firstOrNull;
+    if (tab == null) return;
+    if (!tab.isSplit) return close(tab.id);
+
+    tab.split!.remove(sessionId);
+    ref.read(sessionProvider.notifier).remove(sessionId);
+    // the tab may show a single session again, e.g. its pill can be dragged
+    state = state.copyWith();
   }
 
   /// Selects the tab with the given id.
@@ -135,18 +179,59 @@ class TabNotifier extends Notifier<TabState> {
   }
 
   /// Closes the tab with the given id.
-  void close(String tabId) {
+  /// Its sessions stay open if [keepSessions] is true, e.g. when they moved to another tab.
+  void close(String tabId, {bool keepSessions = false}) {
     unselect(tabId);
     final tab = state.tabs.firstWhere((t) => t.id == tabId);
 
-    /// Dispose session
-    if (tab.sessionId != null) {
-      ref.read(sessionProvider.notifier).remove(tab.sessionId!);
+    /// Dispose sessions
+    if (!keepSessions) {
+      for (final sessionId in tab.sessionIds) {
+        ref.read(sessionProvider.notifier).remove(sessionId);
+      }
     }
+    tab.split?.dispose();
 
     final newTabs = List.of(state.tabs);
     newTabs.removeWhere((t) => t.id == tabId);
     state = state.copyWith(tabs: newTabs);
+  }
+
+  /// Shows the session of [tab] in a new split view.
+  void _createSplit(Tab tab) {
+    tab.split?.dispose();
+    tab.split = SplitController(
+      tab.sessionId!,
+      // a session dropped in from another tab moves here
+      onAdded: (sessionId) {
+        final from = state.tabs
+            .where((t) => t.id != tab.id && t.sessionIds.contains(sessionId))
+            .firstOrNull;
+        if (from == null) return;
+        if (from.isSplit) {
+          from.split!.remove(sessionId);
+        } else {
+          // the name of the tab becomes the name of its pane
+          if (from.customLabel case final label? when label.isNotEmpty) {
+            ref.read(sessionProvider.notifier).rename(sessionId, label);
+          }
+          close(from.id, keepSessions: true);
+        }
+      },
+    )..addListener(() => _onSplitChanged(tab.id));
+  }
+
+  void _onSplitChanged(String tabId) {
+    final tab = state.findById(tabId);
+    final focused = tab?.split?.focused;
+    if (tab == null || focused == null || focused == tab.sessionId) return;
+
+    final session = ref.read(sessionProvider.notifier).findById(focused);
+    if (session == null) return;
+    _updateTab(tabId, (tab) {
+      tab.sessionId = session.id;
+      return tab.content = session.type.isFiles ? .sftp : .ssh;
+    });
   }
 
   int _getIndexByTabId(String tabId) =>

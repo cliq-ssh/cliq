@@ -52,6 +52,9 @@ class const SshSession({
 
   /// Whether this session received output while it was not shown.
   final bool unread = false,
+
+  /// The label given by the user, e.g. to its pane in a split view.
+  final String? customLabel,
 }) {
   /// The terminal theme of the [connection], or the default theme for local sessions.
   CustomTerminalTheme getEffectiveTerminalTheme(
@@ -74,6 +77,7 @@ class const SshSession({
     SessionStatus? status,
     bool? skipHostKeyVerification,
     bool? unread,
+    String? customLabel,
   }) {
     return SshSession(
       id: id,
@@ -83,6 +87,7 @@ class const SshSession({
       skipHostKeyVerification:
           skipHostKeyVerification ?? this.skipHostKeyVerification,
       unread: unread ?? this.unread,
+      customLabel: customLabel ?? this.customLabel,
     );
   }
 }

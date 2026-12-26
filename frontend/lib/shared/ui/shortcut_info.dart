@@ -32,6 +32,10 @@ class ShortcutInfo extends StatelessWidget {
     .enter: _KeyDisplayInfo(icon: LucideIcons.cornerDownLeft),
     .backspace: _KeyDisplayInfo(icon: LucideIcons.delete),
     .delete: _KeyDisplayInfo(icon: LucideIcons.delete),
+    .arrowLeft: _KeyDisplayInfo(icon: LucideIcons.arrowLeft),
+    .arrowRight: _KeyDisplayInfo(icon: LucideIcons.arrowRight),
+    .arrowUp: _KeyDisplayInfo(icon: LucideIcons.arrowUp),
+    .arrowDown: _KeyDisplayInfo(icon: LucideIcons.arrowDown),
   };
 
   static final Map<LogicalKeyboardKey, _KeyDisplayInfo> _macOSKeyMap = {

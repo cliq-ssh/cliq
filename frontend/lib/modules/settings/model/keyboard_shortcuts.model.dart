@@ -36,6 +36,11 @@ final defaultShortcuts = KeyboardShortcuts({
   .zoomIn: KeyboardShortcut(.add, modifiers: {.control}),
   .zoomOut: KeyboardShortcut(.minus, modifiers: {.control}),
   .zoomReset: KeyboardShortcut(.digit0, modifiers: {.control}),
+
+  .focusPaneLeft: KeyboardShortcut(.arrowLeft, modifiers: {.alt}),
+  .focusPaneRight: KeyboardShortcut(.arrowRight, modifiers: {.alt}),
+  .focusPaneUp: KeyboardShortcut(.arrowUp, modifiers: {.alt}),
+  .focusPaneDown: KeyboardShortcut(.arrowDown, modifiers: {.alt}),
 });
 
 /// A default set of keyboard shortcuts for macOS.
@@ -71,6 +76,11 @@ final defaultMacShortcuts = KeyboardShortcuts({
   .zoomIn: KeyboardShortcut(.add, modifiers: {.meta}),
   .zoomOut: KeyboardShortcut(.minus, modifiers: {.meta}),
   .zoomReset: KeyboardShortcut(.digit0, modifiers: {.meta}),
+
+  .focusPaneLeft: KeyboardShortcut(.arrowLeft, modifiers: {.meta, .alt}),
+  .focusPaneRight: KeyboardShortcut(.arrowRight, modifiers: {.meta, .alt}),
+  .focusPaneUp: KeyboardShortcut(.arrowUp, modifiers: {.meta, .alt}),
+  .focusPaneDown: KeyboardShortcut(.arrowDown, modifiers: {.meta, .alt}),
 });
 
 enum KeyboardShortcutTypeGroup(final List<KeyboardShortcutType> children) {
@@ -90,7 +100,8 @@ enum KeyboardShortcutTypeGroup(final List<KeyboardShortcutType> children) {
   file([.newTab, .closeTab, .newWindow, .closeWindow]),
   edit([.undo, .redo, .cut, .copy, .paste, .selectAll]),
   terminal([.terminalCopy, .terminalPaste]),
-  view([.zoomIn, .zoomOut, .zoomReset]);
+  view([.zoomIn, .zoomOut, .zoomReset]),
+  panes([.focusPaneLeft, .focusPaneRight, .focusPaneUp, .focusPaneDown]);
 
   String getDisplayName() {
     return switch (this) {
@@ -99,6 +110,7 @@ enum KeyboardShortcutTypeGroup(final List<KeyboardShortcutType> children) {
       .edit => 'shortcuts.groups.edit'.tr(),
       .terminal => 'shortcuts.groups.terminal'.tr(),
       .view => 'shortcuts.groups.view'.tr(),
+      .panes => 'shortcuts.groups.panes'.tr(),
     };
   }
 }
@@ -137,7 +149,13 @@ enum KeyboardShortcutType {
   // view menu
   zoomIn,
   zoomOut,
-  zoomReset;
+  zoomReset,
+
+  // split view
+  focusPaneLeft,
+  focusPaneRight,
+  focusPaneUp,
+  focusPaneDown;
 
   /// The group this shortcut type belongs to.
   KeyboardShortcutTypeGroup get group => KeyboardShortcutTypeGroup.values
@@ -183,6 +201,10 @@ enum KeyboardShortcutType {
       .zoomIn => 'shortcuts.actions.zoom_in'.tr(),
       .zoomOut => 'shortcuts.actions.zoom_out'.tr(),
       .zoomReset => 'shortcuts.actions.zoom_reset'.tr(),
+      .focusPaneLeft => 'shortcuts.actions.focus_pane_left'.tr(),
+      .focusPaneRight => 'shortcuts.actions.focus_pane_right'.tr(),
+      .focusPaneUp => 'shortcuts.actions.focus_pane_up'.tr(),
+      .focusPaneDown => 'shortcuts.actions.focus_pane_down'.tr(),
     };
   }
 }
