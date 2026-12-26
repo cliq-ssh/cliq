@@ -28,13 +28,17 @@ class MainFlutterWindow: NSWindow {
 
     RegisterGeneratedPlugins(registry: flutterViewController)
 
-    // Position the traffic lights of every window
+    // Position the traffic lights of every window, and keep the hidden title
+    // bar from moving it, which gets in the way of dragging tabs. The header
+    // has a drag area of its own.
     NotificationCenter.default.addObserver(
       forName: NSWindow.didBecomeKeyNotification,
       object: nil,
       queue: .main
     ) { notification in
-      (notification.object as? NSWindow)?.positionTrafficLights()
+      guard let window = notification.object as? NSWindow else { return }
+      window.positionTrafficLights()
+      window.isMovable = false
     }
 
     super.awakeFromNib()
