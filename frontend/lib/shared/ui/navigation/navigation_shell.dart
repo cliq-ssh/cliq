@@ -6,10 +6,10 @@ import 'package:cliq/modules/session/provider/session.provider.dart';
 import 'package:cliq/modules/settings/model/keyboard_shortcut.model.dart';
 import 'package:cliq/shared/hook/use_navigation_theme.dart';
 import 'package:cliq/shared/model/tab.model.dart';
-import 'package:cliq/shared/provider/file_transfer.provider.dart';
 import 'package:cliq/shared/provider/tab.provider.dart';
 import 'package:cliq/shared/provider/window_scope.provider.dart';
 import 'package:cliq/shared/ui/cliq_tooltip.dart';
+import 'package:cliq/shared/ui/file_transfer_queue_button.dart';
 import 'package:cliq/shared/ui/navigation/desktop_menu.dart';
 import 'package:cliq/shared/ui/shortcut_info.dart';
 import 'package:cliq/shared/ui/tab_pill.dart';
@@ -60,7 +60,6 @@ class NavigationShellState extends ConsumerState<NavigationShell>
     // delayed until post frame
     final menuReady = useState(false);
 
-    final fileTransfer = ref.watch(fileTransferProvider);
     final tabs = ref.watch(tabProvider);
     final windowTabs = tabs.getTabsByWindowId(windowId);
     final previousTabs = usePrevious(windowTabs.length);
@@ -82,9 +81,6 @@ class NavigationShellState extends ConsumerState<NavigationShell>
     // the start and end x position of each tab in the tab list
     final tabPositions = useMemoized(() => <String, (double, double)>{});
     final popoverController = useFPopoverController();
-    final rotationAnimation = useAnimationController(
-      duration: const .new(seconds: 2),
-    );
 
     useEffect(() {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -92,17 +88,6 @@ class NavigationShellState extends ConsumerState<NavigationShell>
       });
       return null;
     }, const []);
-
-    useEffect(() {
-      if (fileTransfer.isAnyPending) {
-        rotationAnimation.repeat();
-      } else {
-        rotationAnimation
-          ..stop()
-          ..reset();
-      }
-      return null;
-    }, [fileTransfer.pending]);
 
     // scroll to end when tab is opened
     useEffect(() {
@@ -516,7 +501,16 @@ class NavigationShellState extends ConsumerState<NavigationShell>
         resizeToAvoidBottomInset: false,
         header: buildHeader(),
         footer: buildFooter(),
-        child: widget.shell,
+        child: Stack(
+          children: [
+            widget.shell,
+            const Positioned(
+              right: 16,
+              bottom: 16,
+              child: FileTransferQueueButton(),
+            ),
+          ],
+        ),
       ),
     );
   }

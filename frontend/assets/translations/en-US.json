@@ -422,6 +422,11 @@
     "navigate_back": "Navigate Back",
     "navigate_forward": "Navigate Forward",
     "new_folder": "New Folder",
+    "queue": {
+      "clear_finished": "Clear finished",
+      "completed_in": "Completed in {}",
+      "title": "Transfers"
+    },
     "refresh": "Refresh",
     "row": {
       "accessed": "Last Accessed",
