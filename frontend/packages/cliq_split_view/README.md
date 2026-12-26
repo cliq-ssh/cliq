@@ -1,13 +1,6 @@
 # cliq_split_view
 
 A resizable split view with drag and drop, like the editor groups of an IDE.
-Only depends on Flutter.
-
-- Drop an item onto the edge of a pane to split it, or onto its center to replace it.
-- Drag panes around by their header, which is only shown once the view is split.
-- Resize panes by dragging the dividers, or with the arrow keys on a focused divider.
-  Panes never get smaller than `SplitViewStyle.minPaneSize`.
-- Clicking a pane focuses it, so its content gets keyboard input.
 
 ## Usage
 
