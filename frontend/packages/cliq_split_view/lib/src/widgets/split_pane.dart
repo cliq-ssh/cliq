@@ -7,6 +7,9 @@ class const SplitPane<T>({
   required final FocusScopeNode focusNode,
   required final SplitPaneDragData<T> dragData,
 
+  required final Widget Function(SplitPaneDragData<T> data, Widget header)?
+  dragBuilder,
+
   required final Widget? header,
   required final bool isFocused,
   required final SplitViewStyle style,
@@ -43,6 +46,13 @@ class const SplitPane<T>({
   }
 
   Widget _buildHeader(Widget header) {
+    if (dragBuilder case final dragBuilder?) {
+      return dragBuilder(
+        dragData,
+        SizedBox(height: style.headerHeight, child: header),
+      );
+    }
+
     return Draggable<SplitPaneDragData<T>>(
       data: dragData,
       // the drop zones are found by the pointer, so the feedback starts there

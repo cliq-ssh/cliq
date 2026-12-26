@@ -60,11 +60,13 @@ class TabNotifier extends Notifier<TabState> {
     });
   }
 
-  /// Opens the session of a pane in a new tab of the same window
+  /// Opens the session of a pane in a new tab, of the same window by default.
   void openPaneInNewTab(
     NavigationShellState navigationState,
-    SplitPaneDragData<String> data,
-  ) {
+    SplitPaneDragData<String> data, {
+    int? windowId,
+    int? index,
+  }) {
     final tab = state.tabs.where((t) => t.split == data.controller).firstOrNull;
     final session = ref.read(sessionProvider.notifier).findById(data.item);
     if (tab == null || session == null || !tab.isSplit) return;
@@ -74,13 +76,16 @@ class TabNotifier extends Notifier<TabState> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final newTabId = openNewAndMaybeGo(
         navigationState,
-        tab.windowId,
+        windowId ?? tab.windowId,
         content: session.type.isFiles ? .sftp : .ssh,
         session: session,
       );
       // the name of the pane becomes the name of its tab
       if (newTabId != null && (session.customLabel?.isNotEmpty ?? false)) {
         rename(newTabId, session.customLabel);
+      }
+      if (newTabId != null && index != null) {
+        moveTab(newTabId, windowId ?? tab.windowId, index);
       }
     });
   }
@@ -166,6 +171,20 @@ class TabNotifier extends Notifier<TabState> {
   void reorder(int windowId, int oldIndex, int newIndex) {
     final windowTabs = state.getTabsByWindowId(windowId);
     windowTabs.insert(newIndex, windowTabs.removeAt(oldIndex));
+    state = state.copyWith(
+      tabs: [...state.tabs.where((t) => t.windowId != windowId), ...windowTabs],
+    );
+  }
+
+  /// Moves the tab to [index] of the given window, without closing its session.
+  void moveTab(String tabId, int windowId, int index) {
+    final tab = state.findById(tabId);
+    if (tab == null) return;
+    if (tab.windowId != windowId) unselect(tabId);
+
+    tab.windowId = windowId;
+    final windowTabs = state.getTabsByWindowId(windowId)..remove(tab);
+    windowTabs.insert(index, tab);
     state = state.copyWith(
       tabs: [...state.tabs.where((t) => t.windowId != windowId), ...windowTabs],
     );

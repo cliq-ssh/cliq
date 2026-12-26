@@ -223,6 +223,7 @@ class const TabPill({
 
     return buildPopoverMenu(
       child: FTappable(
+        style: const .delta(motion: FTappableMotion.none),
         onPress: select,
         onSecondaryPress: () =>
             isRenaming.value ? null : popoverController.toggle(),

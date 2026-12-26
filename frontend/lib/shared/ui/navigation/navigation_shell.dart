@@ -12,12 +12,12 @@ import 'package:cliq/shared/ui/cliq_tooltip.dart';
 import 'package:cliq/shared/ui/file_transfer_queue_button.dart';
 import 'package:cliq/shared/ui/navigation/desktop_menu.dart';
 import 'package:cliq/shared/ui/shortcut_info.dart';
+import 'package:cliq/shared/ui/tab_drag.dart';
 import 'package:cliq/shared/ui/tab_pill.dart';
 import 'package:cliq/shared/utils/build_metadata.dart';
 import 'package:cliq/shared/utils/platform_utils.dart';
 import 'package:cliq_split_view/cliq_split_view.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:forui_hooks/forui_hooks.dart';
@@ -80,6 +80,8 @@ class NavigationShellState extends ConsumerState<NavigationShell>
     final scrollController = useScrollController();
     // the start and end x position of each tab in the tab list
     final tabPositions = useMemoized(() => <String, (double, double)>{});
+    // the index a dragged tab would get, and where that is in the window
+    final dropTarget = useState<(int, double)?>(null);
     final popoverController = useFPopoverController();
 
     useEffect(() {
@@ -259,27 +261,21 @@ class NavigationShellState extends ConsumerState<NavigationShell>
       );
     }
 
-    buildSplitDraggable(Tab tab, Widget pill) {
-      if (!BuildMetadata.has(.splitView) ||
-          !tab.content.canSplit ||
-          tab.isSplit) {
-        return pill;
-      }
+    (int, double) dropTargetAt(double x) {
+      final position = scrollController.position;
+      final list = position.context.storageContext.findRenderObject()!;
+      final start =
+          (list as RenderBox).localToGlobal(.zero).dx - position.pixels;
 
-      return Draggable<Tab>(
-        data: tab,
-        affinity: .vertical,
-        dragAnchorStrategy: pointerDragAnchorStrategy,
-        feedback: FractionalTranslation(
-          translation: const Offset(-0.5, -0.5),
-          child: SizedBox(
-            width: _maxTabWidth,
-            height: 34,
-            child: TabPill(tab: tab, selected: true),
-          ),
-        ),
-        child: pill,
-      );
+      var end = 0.0;
+      for (final (index, tab) in windowTabs.indexed) {
+        final (tabStart, tabEnd) = tabPositions[tab.id]!;
+        if (x - start < (tabStart + tabEnd) / 2) {
+          return (index, start + tabStart);
+        }
+        end = tabEnd;
+      }
+      return (windowTabs.length, start + end);
     }
 
     buildTabList() {
@@ -357,12 +353,13 @@ class NavigationShellState extends ConsumerState<NavigationShell>
                               widget.shell.currentIndex == _sessionBranchIndex,
                         );
 
-                        return _HorizontalDragStartListener(
+                        return ReorderableDragStartListener(
                           key: ValueKey(tab.id),
                           index: index,
+                          enabled: !BuildMetadata.has(.multiWindow),
                           child: Padding(
                             padding: const .only(right: _tabGap),
-                            child: buildSplitDraggable(tab, pill),
+                            child: TabDragSource(data: tab, child: pill),
                           ),
                         );
                       },
@@ -384,14 +381,40 @@ class NavigationShellState extends ConsumerState<NavigationShell>
     }
 
     buildHeaderChild(Color? backgroundColor) {
-      // a pane of a split view dropped here gets its own tab again
-      return DragTarget<SplitPaneDragData<String>>(
-        onAcceptWithDetails: (details) =>
-            ref.read(tabProvider.notifier).openPaneInNewTab(this, details.data),
-        builder: (context, candidates, _) {
+      // tabs of other windows and panes can be dropped here
+      return TabDropRegion(
+        onMove: (data, position) {
+          final target = dropTargetAt(position.dx);
+          if (data is Tab && data.windowId == windowId) {
+            // reordered right away
+            final from = windowTabs.indexWhere((t) => t.id == data.id);
+            final to = target.$1 > from ? target.$1 - 1 : target.$1;
+            if (from >= 0 && from != to) {
+              ref.read(tabProvider.notifier).reorder(windowId, from, to);
+            }
+          } else {
+            dropTarget.value = target;
+          }
+          return true;
+        },
+        onLeave: () => dropTarget.value = null,
+        onDrop: (data) {
+          final index = dropTarget.value?.$1;
+          dropTarget.value = null;
+          if (index == null) return;
+
+          final tabs = ref.read(tabProvider.notifier);
+          if (data is Tab) {
+            tabs.moveTab(data.id, windowId, index);
+            tabs.select(this, windowId, data.id);
+          } else if (data is SplitPaneDragData<String>) {
+            tabs.openPaneInNewTab(this, data, windowId: windowId, index: index);
+          }
+        },
+        builder: (context) {
           return Container(
             constraints: const .new(minHeight: 54 - 16),
-            foregroundDecoration: candidates.isEmpty
+            foregroundDecoration: dropTarget.value == null
                 ? null
                 : BoxDecoration(
                     color: context.theme.colors.primary.withValues(alpha: 0.1),
@@ -407,6 +430,15 @@ class NavigationShellState extends ConsumerState<NavigationShell>
             ),
             child: Stack(
               children: [
+                if (dropTarget.value case (_, final x)?)
+                  Positioned(
+                    left: x - _tabGap / 2 - 1,
+                    top: _tabGap,
+                    bottom: _tabGap,
+                    width: 2,
+                    child: ColoredBox(color: context.theme.colors.primary),
+                  ),
+
                 if (PlatformUtils.isDesktop)
                   Positioned.fill(
                     child: DragToMoveArea(
@@ -585,16 +617,4 @@ class NavigationShellState extends ConsumerState<NavigationShell>
         },
     ];
   }
-}
-
-/// Starts reordering a tab only by a horizontal drag, so a vertical one can
-/// drag it into a split view.
-class const _HorizontalDragStartListener({
-  super.key,
-  required super.index,
-  required super.child,
-}) extends ReorderableDragStartListener {
-  @override
-  MultiDragGestureRecognizer createRecognizer() =>
-      HorizontalMultiDragGestureRecognizer(debugOwner: this);
 }

@@ -25,15 +25,19 @@ class const SplitView<T>({
   /// by the drag's position.
   final T? Function(Object data)? itemFromDragData,
 
+  /// Makes the header of a pane draggable, by a [Draggable] if null. Other drags
+  /// are passed to [SplitViewState.dragOver] and [SplitViewState.drop].
+  final Widget Function(SplitPaneDragData<T> data, Widget header)? dragBuilder,
+
   /// Whether [item] may be dropped onto [target] in [zone], in addition to the
   /// minimum sizes.
   final bool Function(T target, T item, SplitDropZone zone)? canDrop,
 }) extends StatefulWidget {
   @override
-  State<SplitView<T>> createState() => _SplitViewState<T>();
+  State<SplitView<T>> createState() => SplitViewState<T>();
 }
 
-class _SplitViewState<T> extends State<SplitView<T>> {
+class SplitViewState<T> extends State<SplitView<T>> {
   /// The built content of each pane, so resizing doesn't rebuild it.
   final Map<T, Widget> _children = {};
   final Map<T, FocusScopeNode> _focusScopes = {};
@@ -146,6 +150,34 @@ class _SplitViewState<T> extends State<SplitView<T>> {
     .center => rect,
   };
 
+  /// Shows where [data] would be dropped at the [global] position.
+  /// Returns whether it can be dropped there.
+  bool dragOver(Object data, Offset global) {
+    final layout = widget.controller.layout;
+    final item = _itemOf(data);
+    final position = (context.findRenderObject() as RenderBox?)?.globalToLocal(
+      global,
+    );
+    _setHover(
+      layout == null || item == null || position == null
+          ? null
+          : _hitTest(layout, position, item),
+    );
+    return _hover != null;
+  }
+
+  void dragLeave() => _setHover(null);
+
+  /// Drops [data] where [dragOver] showed it.
+  void drop(Object data) {
+    final item = _itemOf(data);
+    final target = _hover;
+    _setHover(null);
+    if (item != null && target != null) {
+      widget.controller.split(target.$1, item, target.$2);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = widget.controller;
@@ -174,32 +206,14 @@ class _SplitViewState<T> extends State<SplitView<T>> {
           return true;
         });
 
-        Offset? localPosition(Offset global) =>
-            (context.findRenderObject() as RenderBox?)?.globalToLocal(global);
-
         final hover = _hover;
         final hoverRect = hover == null ? null : layout.paneOf(hover.$1)?.rect;
 
         return DragTarget<Object>(
           onWillAcceptWithDetails: (details) => _itemOf(details.data) != null,
-          onMove: (details) {
-            final item = _itemOf(details.data);
-            final position = localPosition(details.offset);
-            _setHover(
-              item == null || position == null
-                  ? null
-                  : _hitTest(layout, position, item),
-            );
-          },
-          onLeave: (_) => _setHover(null),
-          onAcceptWithDetails: (details) {
-            final item = _itemOf(details.data);
-            final target = _hover;
-            _setHover(null);
-            if (item != null && target != null) {
-              controller.split(target.$1, item, target.$2);
-            }
-          },
+          onMove: (details) => dragOver(details.data, details.offset),
+          onLeave: (_) => dragLeave(),
+          onAcceptWithDetails: (details) => drop(details.data),
           builder: (context, _, _) => FocusTraversalGroup(
             child: Stack(
               children: [
@@ -215,6 +229,7 @@ class _SplitViewState<T> extends State<SplitView<T>> {
                         ),
                       ),
                       dragData: SplitPaneDragData(controller, pane.item),
+                      dragBuilder: widget.dragBuilder,
                       header: isSplit
                           ? widget.headerBuilder(
                               context,

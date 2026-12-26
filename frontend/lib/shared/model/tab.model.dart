@@ -32,7 +32,7 @@ enum TabContent({
 
 class Tab({
   required final String id,
-  required final int windowId,
+  required var int windowId,
 
   /// The tab's currently displayed content
   var TabContent content = .newTab,
