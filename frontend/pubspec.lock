@@ -252,12 +252,11 @@ packages:
   dartssh2:
     dependency: "direct main"
     description:
-      path: "."
-      ref: master
-      resolved-ref: b8461d2c9951b36b04e6a1b056ee549c3b82ecc7
-      url: "https://github.com/cliq-ssh/dartssh2.git"
-    source: git
-    version: "4.3.0"
+      name: dartssh2
+      sha256: c9adc044f62646bda97e288d0f8f28d12284615aa7f0aa33788e8e9f00302a50
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.5.1"
   dio:
     dependency: transitive
     description:
