@@ -5,10 +5,10 @@ import 'package:cliq/modules/keys/provider/key_service.provider.dart';
 import 'package:cliq/modules/keys/ui/create_or_edit_key_sheet.dart';
 import 'package:cliq/shared/data/database.dart';
 import 'package:cliq/shared/extension/async_snapshot.extension.dart';
+import 'package:cliq/shared/hook/use_memoized_future.dart';
 import 'package:cliq/shared/utils/autocomplete_utils.dart';
 import 'package:cliq/shared/utils/commons.dart';
 import 'package:cliq/shared/utils/validators.dart';
-import 'package:cliq_ui/cliq_ui.dart' show useMemoizedFuture;
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -36,8 +36,8 @@ enum _AllowedCredentialType {
 
   String getDisplayName(BuildContext context) {
     return switch (this) {
-      .password => 'credentials_form_auth.password'.tr(),
-      .key => 'credentials_form_auth.private_key'.tr(),
+      .password => 'forms.credentials.auth.password'.tr(),
+      .key => 'forms.credentials.auth.private_key'.tr(),
     };
   }
 }
@@ -268,7 +268,6 @@ class CreateOrEditCredentialsFormState
                                       ? null
                                       : data.key.trim(),
                                 ),
-                                context: context,
                               );
                               if (result != null) {
                                 final newText =
@@ -294,9 +293,11 @@ class CreateOrEditCredentialsFormState
                                     color: context.theme.colors.foreground,
                                   ),
                                   data.key.isEmpty
-                                      ? Text('credentials_form_create_key'.tr())
+                                      ? Text(
+                                          'forms.credentials.create_key'.tr(),
+                                        )
                                       : const Text(
-                                          'credentials_form_create_key_named',
+                                          'forms.credentials.create_key_named',
                                         ).tr(args: [data.key]),
                                 ],
                               ),
@@ -331,7 +332,7 @@ class CreateOrEditCredentialsFormState
                             if (id == null ||
                                 (keysFuture.hasData &&
                                     !keysFuture.data!.any((k) => k.id == id))) {
-                              return 'credentials_form_error_invalid_key'.tr();
+                              return 'forms.credentials.error_invalid_key'.tr();
                             }
                             return null;
                           },
@@ -372,6 +373,7 @@ class CreateOrEditCredentialsFormState
                   alignment: WrapAlignment.center,
                   children: [
                     FPopoverMenu(
+                      arrow: .childCenter,
                       control: .managed(controller: popoverController),
                       menu: [
                         FItemGroup(
@@ -405,7 +407,7 @@ class CreateOrEditCredentialsFormState
                           prefix: const Icon(LucideIcons.plus),
                           onPress: controller.toggle,
                           child: Flexible(
-                            child: Text('credentials_form_add_auth'.tr()),
+                            child: Text('forms.credentials.add_auth'.tr()),
                           ),
                         );
                       },

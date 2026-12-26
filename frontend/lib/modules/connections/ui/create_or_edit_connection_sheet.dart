@@ -6,14 +6,16 @@ import 'package:cliq/modules/connections/provider/connection.provider.dart';
 import 'package:cliq/modules/connections/provider/connection_service.provider.dart';
 import 'package:cliq/modules/credentials/model/credential_type.model.dart';
 import 'package:cliq/modules/identities/provider/identity.provider.dart';
+import 'package:cliq/modules/settings/model/terminal_typography.model.dart';
+import 'package:cliq/modules/settings/provider/custom_terminal_theme.provider.dart';
 import 'package:cliq/modules/settings/provider/sync.provider.dart';
-import 'package:cliq/modules/settings/provider/terminal_theme.provider.dart';
 import 'package:cliq/modules/vaults/provider/vault_move_service.provider.dart';
 import 'package:cliq/modules/vaults/ui/vault_transfer_dialog.dart';
 import 'package:cliq/shared/data/database.dart';
 import 'package:cliq/shared/extension/async_snapshot.extension.dart';
 import 'package:cliq/shared/extension/color.extension.dart';
 import 'package:cliq/shared/extension/text_controller.extension.dart';
+import 'package:cliq/shared/hook/use_memoized_future.dart';
 import 'package:cliq/shared/model/entity_type.dart';
 import 'package:cliq/shared/model/router.model.dart';
 import 'package:cliq/shared/provider/store.provider.dart';
@@ -25,14 +27,11 @@ import 'package:cliq/shared/ui/terminal_font_size_slider.dart';
 import 'package:cliq/shared/utils/autocomplete_utils.dart';
 import 'package:cliq/shared/utils/input_formatters.dart';
 import 'package:cliq/shared/utils/validators.dart';
-import 'package:cliq_term/cliq_term.dart';
-import 'package:cliq_ui/cliq_ui.dart' show useMemoizedFuture;
 import 'package:drift/drift.dart' hide Column;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:forui_hooks/forui_hooks.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart' hide Router;
@@ -189,7 +188,7 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
             );
 
       if (!context.mounted) return;
-      context.pop(connectionId);
+      Navigator.of(context).pop(connectionId);
     }
 
     /// Gets the effective typography based on the provided [fontSize] and [fontFamily].
@@ -283,7 +282,7 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
                             onChange: (value) => onChange?.call(value.text),
                           ),
                           inputFormatters: InputFormatters.hex(),
-                          hint: 'hosts_color_placeholder'.tr(),
+                          hint: 'connections.color_placeholder'.tr(),
                         ),
                       ),
                     ],
@@ -298,7 +297,7 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
                 children: [
                   if (selectedIcon.value.brandColor != null)
                     CliqTooltip(
-                      text: Text('hosts_brand_color'.tr()),
+                      text: Text('connections.brand_color'.tr()),
                       child: buildColorSwatch(
                         color: selectedIcon.value.brandColor!,
                         isSelected: isSelected.call(
@@ -318,7 +317,7 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
                           onTap: (c) => controller.text = c.toHex(),
                         ),
                       CliqTooltip(
-                        text: Text('hosts_random_color'.tr()),
+                        text: Text('connections.random_color'.tr()),
                         child: FButton.icon(
                           onPress: () => onChange?.call(
                             ColorExtension.generateRandom().toHex(),
@@ -328,7 +327,9 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
                       ),
                       if (bgColor != null)
                         CliqTooltip(
-                          text: Text('hosts_inverted_background_color'.tr()),
+                          text: Text(
+                            'connections.inverted_background_color'.tr(),
+                          ),
                           child: FButton.icon(
                             onPress: () =>
                                 onChange?.call(bgColor.invert().toHex()),
@@ -347,7 +348,7 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
 
     FAccordionItem buildIconItem() {
       return FAccordionItem(
-        title: Text('hosts_icon_and_color'.tr()),
+        title: Text('connections.icon_and_color'.tr()),
         child: Padding(
           padding: const .symmetric(vertical: 20),
           child: Column(
@@ -355,7 +356,7 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
             crossAxisAlignment: .start,
             children: [
               FLabel(
-                label: Text('hosts_icon_background_color'.tr()),
+                label: Text('connections.icon_background_color'.tr()),
                 layout: .vertical,
                 child: buildColorPicker(
                   color: selectedIconBackgroundColor.value,
@@ -373,7 +374,7 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
                 ),
               ),
               FLabel(
-                label: Text('hosts_icon_color'.tr()),
+                label: Text('connections.icon_color'.tr()),
                 layout: .vertical,
                 child: buildColorPicker(
                   color: selectedIconColor.value,
@@ -398,7 +399,7 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
               ),
               const SizedBox(height: 12),
               FLabel(
-                label: Text('hosts_icon'.tr()),
+                label: Text('connections.icon'.tr()),
                 layout: .vertical,
                 child: Padding(
                   padding: const .symmetric(vertical: 16),
@@ -434,7 +435,7 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
 
     FAccordionItem buildThemeItem() {
       return FAccordionItem(
-        title: Text('hosts_terminal_theme_overrides'.tr()),
+        title: Text('connections.terminal_theme_overrides'.tr()),
         child: Padding(
           padding: const .symmetric(vertical: 20),
           child: Column(
@@ -473,7 +474,7 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
                     selectedTerminalThemeId.value = selected;
                   },
                 ),
-                label: Text('color_scheme'.tr()),
+                label: Text('common.color_scheme'.tr()),
                 children: [
                   for (final theme in [
                     defaultTerminalColorTheme,
@@ -539,13 +540,13 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
                 .map((i) => i.label)
                 .toList(),
           if (preview.keyIds.isNotEmpty)
-            .key: ['keys_label'.plural(preview.keyIds.length)],
+            .key: ['keys.label'.plural(preview.keyIds.length)],
         };
 
         if (!context.mounted) return;
 
         return showFDialog(
-          context: Router.rootNavigatorKey.currentContext ?? context,
+          context: Router.focused?.rootNavigatorKey.currentContext ?? context,
           builder: (_, style, animation) => VaultTransferDialog(
             style: style,
             animation: animation,
@@ -571,23 +572,27 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
           children: [
             FTextFormField(
               control: .managed(controller: labelCtrl),
-              label: Text('hosts_label'.tr()),
+              label: Text('connections.label'.tr()),
               hint: labelCtrl.text.isEmpty ? addressCtrl.text : null,
             ),
 
             FAutocomplete.text(
               control: .managed(controller: groupCtrl),
-              label: Text('hosts_group'.tr()),
+              label: Text('connections.group'.tr()),
               clearable: (value) => value.text.isNotEmpty,
               contentEmptyBuilder: (_, _) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: groupCtrl.text.isEmpty
-                    ? Text('hosts_no_groups'.tr())
-                    : Text('hosts_create_group'.tr(args: [groupCtrl.text])),
+                    ? Text('connections.no_groups'.tr())
+                    : Text(
+                        'connections.create_group'.tr(args: [groupCtrl.text]),
+                      ),
               ),
               contentErrorBuilder: (_, _, _, _) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Text('hosts_create_group'.tr(args: [groupCtrl.text])),
+                child: Text(
+                  'connections.create_group'.tr(args: [groupCtrl.text]),
+                ),
               ),
               items: groups.on(onData: (v) => v, onLoading: () => []),
             ),
@@ -599,8 +604,8 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
                   flex: 4,
                   child: buildTextField(
                     controller: addressCtrl,
-                    label: 'hosts_address'.tr(),
-                    hint: 'hosts_address_placeholder'.tr(),
+                    label: 'connections.address'.tr(),
+                    hint: 'connections.address_placeholder'.tr(),
                     validator: (s) => Validators.address(context, s),
                   ),
                 ),
@@ -608,8 +613,8 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
                   flex: 2,
                   child: buildTextField(
                     controller: portCtrl,
-                    label: 'hosts_port'.tr(),
-                    hint: 'hosts_port_placeholder'.tr(),
+                    label: 'connections.port'.tr(),
+                    hint: 'connections.port_placeholder'.tr(),
                     validator: (s) => Validators.port(context, s),
                   ),
                 ),
@@ -653,8 +658,8 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
                     focusNode: usernameFocusNode,
                     label: Text(
                       selectedIdentityId.value == null
-                          ? 'hosts_username'.tr()
-                          : 'hosts_identity'.tr(),
+                          ? 'connections.username'.tr()
+                          : 'connections.identity'.tr(),
                     ),
                     minLines: 1,
                     validator: (s) {

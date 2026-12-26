@@ -1,409 +1,578 @@
 {
-  "api_error_codes": {
-    "101": "Internal server error",
-    "102": "Service unavailable",
-    "103": "No network connection",
-    "104": "Server is unreachable",
-    "199": "Unknown error",
-    "2000": "Validation failed",
-    "2007": "Invalid verification code",
-    "2008": "Verification code expired",
-    "2104": "Invalid credentials"
+  "about": {
+    "licenses": {
+      "subtitle": {
+        "one": "1 license",
+        "other": "{} licenses"
+      },
+      "title": "Licenses"
+    }
   },
-  "app": "App",
-  "appearance": "Appearance",
-  "appearance_apply_terminal_theme_color_to_navigation": "Apply Terminal Theme Color to Navigation",
-  "appearance_apply_terminal_theme_color_to_navigation_subtitle": "Apply a tint of the terminal theme color to the navigation bar.",
-  "appearance_base_colors": "Base Colors",
-  "appearance_base_colors_subtitle": "Customize the base colors of the application.",
-  "appearance_preset_base_colors": {
-    "mauve": "Mauve",
-    "mist": "Mist",
-    "neutral": "Neutral",
-    "olive": "Olive",
-    "stone": "Stone",
-    "taupe": "Taupe",
-    "zinc": "Zinc"
-  },
-  "appearance_preset_primary_colors": {
-    "amber": "Amber",
-    "blue": "Blue",
-    "cyan": "Cyan",
-    "emerald": "Emerald",
-    "fuchsia": "Fuchsia",
-    "green": "Green",
-    "indigo": "Indigo",
-    "lime": "Lime",
-    "neutral": "Neutral",
-    "orange": "Orange",
-    "pink": "Pink",
-    "purple": "Purple",
-    "red": "Red",
-    "rose": "Rose",
-    "sky": "Sky",
-    "teal": "Teal",
-    "violet": "Violet",
-    "yellow": "Yellow"
-  },
-  "appearance_primary_color": "Primary Color",
-  "appearance_primary_color_subtitle": "Customize the primary color of the application.",
-  "appearance_theme_mode": "Theme Mode",
-  "appearance_theme_mode_subtitle": "Select the theme mode for the application.",
-  "cancel": "Cancel",
-  "click_to_copy": "Click to copy",
-  "close": "Close",
-  "close_all": "Close All",
-  "color_scheme": "Color Scheme",
-  "confirm_password": "Confirm Password",
-  "connections": "Connections",
-  "copy": "Copy",
-  "copy_to_clipboard_success": "Successfully copied to clipboard",
-  "credentials_form_add_auth": "Add Authentication Method",
-  "credentials_form_auth": {
+  "account": {
+    "confirm_password": "Confirm Password",
+    "email": "Email",
+    "email_placeholder": "john.doe@cliq.sh",
+    "login": "Login",
+    "logout": "Logout",
     "password": "Password",
-    "private_key": "Private Key"
+    "register": "Register",
+    "username": "Username",
+    "username_placeholder": "John Doe",
+    "verification_code": "Verification Code"
   },
-  "credentials_form_create_key": "Create Key",
-  "credentials_form_create_key_named": "Create Key \"{}\"",
-  "credentials_form_error_invalid_key": "Please select a valid key",
-  "custom_color_schemes": "Terminal Color Schemes",
-  "dashboard": "Dashboard",
-  "default_color_scheme": "Default Color Scheme",
-  "default_font_family": "Default Font Family",
-  "default_font_size": "Default Font Size",
-  "delete": "Delete",
-  "delete_all": "Delete All",
-  "deselect_all": "Deselect All",
-  "developer": "Developer",
-  "dialog_cancel": "Cancel",
-  "dialog_color_scheme_browser_subtitle": "Color Schemes provided by <link url=\"https://iterm2colorschemes.com/\">iTerm2 Color Schemes</link>",
-  "dialog_color_scheme_browser_title": "Color Scheme Browser",
-  "dialog_confirm": "Confirm",
-  "dialog_delete_body": "Are you sure you want to delete <b>{}</b>? This action cannot be undone.",
-  "dialog_delete_body_instant_delete": "<tip>TIP: Hold <shiftIcon/> to skip this dialog</tip>",
-  "dialog_delete_body_may_need_relaunch": "<tip>NOTE: You may need to restart the app after doing this.</tip>",
-  "dialog_delete_confirm": "Delete",
-  "dialog_delete_title": "Are you sure?",
-  "dialog_directory_not_empty_body": "The directory <b>{}</b> is not empty and may contain files or subdirectories. Deleting it will remove all its contents.\nDo you want to continue?\n\n<tip>TIP: You can disable this warning in <b>Settings > SSH & SFTP > Directory Not Empty Warning</b>.</tip>",
-  "dialog_directory_not_empty_confirm": "Delete anyway",
-  "dialog_directory_not_empty_title": "Directory not empty",
-  "dialog_large_file_body": "The file <b>{name}</b> is larger than <b>{maxSize} ({size})</b> and may take a long time to download. You can edit the file once it has been downloaded.\nDo you want to continue?\n\n<tip>TIP: You can disable this warning in <b>Settings > SSH & SFTP > Large Downloads Warning</b>.</tip>",
-  "dialog_large_file_confirm": "Download & Edit",
-  "dialog_large_file_title": "Large file",
-  "dialog_overwrite_body": "Are you sure you want to overwrite <b>{}</b>? This action cannot be undone.",
-  "dialog_overwrite_confirm": "Overwrite",
-  "dialog_overwrite_title": "File already exists",
-  "dialog_vault_transfer": "Tranfer to another vault",
-  "dialog_vault_transfer_body": "Are you sure you want to move <b>{}</b> to another vault? This action cannot be undone.",
-  "dialog_vault_transfer_dependencies_body": "<b>{}</b> has relations that will also be moved to the selected vault. This action cannot be undone.",
-  "duplicate": "Duplicate",
-  "edit": "Edit",
-  "email": "Email",
-  "email_placeholder": "john.doe@cliq.sh",
-  "entity_edit_vault": "Transfer to another vault",
-  "error_copy_error_details": "Copy error details",
-  "error_report_issue_on_github": "Report issue on GitHub",
-  "error_stacktrace": "Stacktrace",
-  "export": "Export",
-  "file_groups": {
-    "settings_export": "Settings Export",
-    "ssh_key": "SSH Key",
-    "terminal_theme": "Terminal Theme"
-  },
-  "filter": "Filter",
-  "filter_items": "Filter items",
-  "filters_no_match": "No items match your filter",
-  "filters_reset": "Reset filters",
-  "font_family": "Font Family",
-  "font_size": "Font Size",
-  "hosts_accept_fingerprint_title": "Accept fingerprint for <b>{}</b>?",
-  "hosts_add": "Add Host",
-  "hosts_address": "Address",
-  "hosts_address_placeholder": "127.0.0.1",
-  "hosts_brand_color": "Brand Color",
-  "hosts_cannot_connect_username_missing": "Cannot connect: Username is missing",
-  "hosts_color_placeholder": "#RRGGBB",
-  "hosts_connect_sftp": "Connect via SFTP",
-  "hosts_connect_ssh": "Connect via SSH",
-  "hosts_connecting_to": "Connecting to <b>{}</b>",
-  "hosts_create_group": "Create group \"{}\"",
-  "hosts_empty": "No hosts",
-  "hosts_empty_subtitle": "Add your first host by clicking the button below.",
-  "hosts_failed_to_connect_to": "Failed to connect to <b>{}</b>",
-  "hosts_group": "Group",
-  "hosts_icon": "Icon",
-  "hosts_icon_and_color": "Icon & Color",
-  "hosts_icon_background_color": "Background Color",
-  "hosts_icon_color": "Icon Color",
-  "hosts_identity": "Identity",
-  "hosts_inverted_background_color": "Inverted Background Color",
-  "hosts_label": "Label",
-  "hosts_no_groups": "No groups",
-  "hosts_port": "Port",
-  "hosts_port_placeholder": "22",
-  "hosts_random_color": "Random Color",
-  "hosts_terminal_theme_overrides": "Terminal Theme Overrides",
-  "hosts_ungrouped": "Ungrouped",
-  "hosts_update_fingerprint_accept": "Accept",
-  "hosts_update_fingerprint_cancel": "Cancel",
-  "hosts_update_fingerprint_save_accept": "Save & Accept",
-  "hosts_update_fingerprint_subtitle": "The host is known, but the saved fingerprint does not match.",
-  "hosts_update_fingerprint_title": "Update fingerprint for <b>{}</b>?",
-  "hosts_username": "Username",
-  "identities": "Identities",
-  "identities_add": "Add Identity",
-  "identities_credential_amount": {
-    "one": "{} credential",
-    "other": "{} credentials"
-  },
-  "identities_empty": "No identities found",
-  "identities_empty_subtitle": "Add your first identity by clicking the button below.",
-  "identities_label": "Label",
-  "identities_label_placeholder": "My Server",
-  "identities_username": "Username",
-  "identities_username_placeholder": "root",
-  "import": "Import",
-  "keys": "Keys",
-  "keys_add": "Add Key",
-  "keys_add_subtitle": "Choose whether you want to import an existing SSH key or generate a new one.",
-  "keys_empty": "No keys found",
-  "keys_empty_subtitle": "Add your first key by clicking the button below.",
-  "keys_generate": "Generate Key",
-  "keys_generate_ecdsa_size": "Elliptic Curve Size (bits)",
-  "keys_generate_label": "Label",
-  "keys_generate_label_placeholder": "My Key",
-  "keys_generate_new": "Generate New Key",
-  "keys_generate_passphrase": "Passphrase (optional)",
-  "keys_generate_rsa_size": "Key Size (bits)",
-  "keys_generate_type": "Key Type",
-  "keys_import": "Import",
-  "keys_import_error_format": "Unsupported key format",
-  "keys_import_existing": "Import Existing Key",
-  "keys_import_label": "Label",
-  "keys_import_label_placeholder": "My Key",
-  "keys_import_passphrase": "PEM Passphrase",
-  "keys_import_private_key": "Private Key",
-  "keys_import_private_key_placeholder": "-----BEGIN OPENSSH PRIVATE KEY--...",
-  "keys_import_public_key": "Public Key (optional)",
-  "keys_import_public_key_placeholder": "ssh-rsa AAAAB3NzaC1yc2EAAAADAQA...",
-  "keys_import_success": "Key imported successfully",
-  "keys_label": {
-    "one": "{} key",
-    "other": "{} keys"
-  },
-  "known_hosts": "Known Hosts",
-  "known_hosts_empty": "No known hosts found",
-  "known_hosts_empty_subtitle": "No known hosts have been added yet. Connect to a host to add it to your known hosts list.",
-  "language": "Language",
-  "language_help_translate": "Help translate!",
-  "language_help_translate_subtitle": "If you would like to help translate cliq into your language, please visit our Weblate instance.",
-  "layout": "Layout",
-  "layout_grid": "Grid",
-  "layout_list": "List",
-  "licenses": "Licenses",
-  "licenses_subtitle": {
-    "one": "1 license",
-    "other": "{} licenses"
-  },
-  "log_title": "{level}, {loggerName} at {timestamp}",
-  "login": "Login",
-  "logout": "Logout",
-  "logs": "Logs",
-  "logs_all": "all logs",
-  "my_vault": "My Vault",
-  "n_a": "N/A",
-  "no_logs": "No logs found",
-  "password": "Password",
-  "queue": "Queue",
-  "queue_empty": "Queue is empty",
-  "register": "Register",
-  "rename": "Rename",
-  "retry": "Retry",
-  "save": "Save",
-  "select_all": "Select All",
-  "session_group_title": {
-    "one": "{} session",
-    "other": "{} sessions"
-  },
-  "session_new": "New Session",
-  "sessions": "Sessions",
-  "settings": "Settings",
-  "settings_import_error": {
-    "encrypted": "The file could not be opened because it is encrypted",
-    "generic": "Invalid settings",
-    "parsing_failed": "Could not parse settings",
-    "unrecognized_format": "Unrecognized settings format"
-  },
-  "sftp": "SFTP",
-  "sftp_directory_open": "Open",
-  "sftp_failed_to_open": "Failed to open: {}",
-  "sftp_failed_to_rename": "Failed to rename: {}",
-  "sftp_file_already_exists": "A file with that name already exists",
-  "sftp_file_delete": "Delete",
-  "sftp_file_download": "Download",
-  "sftp_file_open": "Open",
-  "sftp_file_rename": "Rename",
-  "sftp_file_unknown": "Unknown File",
-  "sftp_hidden_files": "Hidden Files",
-  "sftp_kind": {
-    "directory": "Folder",
-    "file": "File",
-    "symlink": "Symlink"
-  },
-  "sftp_navigate_back": "Navigate Back",
-  "sftp_navigate_forward": "Navigate Forward",
-  "sftp_new_folder": "New Folder",
-  "sftp_refresh": "Refresh",
-  "sftp_row": {
-    "accessed": "Last Accessed",
-    "kind": "Kind",
-    "modified": "Last Modified",
-    "name": "Name",
-    "permissions": "Permissions",
-    "size": "Size"
-  },
-  "share": "Share",
-  "shortcut": {
+  "common": {
+    "app": "App",
+    "cancel": "Cancel",
+    "click_to_copy": "Click to copy",
+    "close": "Close",
+    "close_all": "Close All",
+    "color_scheme": "Color Scheme",
     "copy": "Copy",
-    "paste": "Paste"
+    "copy_to_clipboard_success": "Successfully copied to clipboard",
+    "dashboard": "Dashboard",
+    "delete": "Delete",
+    "delete_all": "Delete All",
+    "deselect_all": "Deselect All",
+    "developer": "Developer",
+    "duplicate": "Duplicate",
+    "edit": "Edit",
+    "export": "Export",
+    "filter": "Filter",
+    "filter_items": "Filter items",
+    "filters": {
+      "no_match": "No items match your filter",
+      "reset": "Reset filters"
+    },
+    "import": "Import",
+    "layout": {
+      "grid": "Grid",
+      "list": "List",
+      "title": "Layout"
+    },
+    "not_available": "N/A",
+    "rename": "Rename",
+    "retry": "Retry",
+    "save": "Save",
+    "select_all": "Select All",
+    "share": "Share",
+    "ssh": "SSH"
   },
-  "shortcuts": "Shortcuts",
-  "shortcuts_conflicts": {
-    "one": "Conflicts with shortcut: {shortcuts}",
-    "other": "Conflicts with {count} shortcuts: {shortcuts}"
+  "connections": {
+    "accept_fingerprint_title": "Accept fingerprint for <b>{}</b>?",
+    "add": "Add Host",
+    "address": "Address",
+    "address_placeholder": "127.0.0.1",
+    "brand_color": "Brand Color",
+    "cannot_connect_username_missing": "Cannot connect: Username is missing",
+    "color_placeholder": "#RRGGBB",
+    "connect_sftp": "Connect via SFTP",
+    "connect_ssh": "Connect via SSH",
+    "connecting_to": "Connecting to <b>{}</b>",
+    "create_group": "Create group \"{}\"",
+    "empty": {
+      "subtitle": "Add your first host by clicking the button below.",
+      "title": "No hosts"
+    },
+    "failed_to_connect_to": "Failed to connect to <b>{}</b>",
+    "group": "Group",
+    "icon": "Icon",
+    "icon_and_color": "Icon & Color",
+    "icon_background_color": "Background Color",
+    "icon_color": "Icon Color",
+    "identity": "Identity",
+    "inverted_background_color": "Inverted Background Color",
+    "label": "Label",
+    "no_groups": "No groups",
+    "port": "Port",
+    "port_placeholder": "22",
+    "random_color": "Random Color",
+    "terminal_theme_overrides": "Terminal Theme Overrides",
+    "title": "Connections",
+    "ungrouped": "Ungrouped",
+    "update_fingerprint_accept": "Accept",
+    "update_fingerprint_cancel": "Cancel",
+    "update_fingerprint_save_accept": "Save & Accept",
+    "update_fingerprint_subtitle": "The host is known, but the saved fingerprint does not match.",
+    "update_fingerprint_title": "Update fingerprint for <b>{}</b>?",
+    "username": "Username"
   },
-  "shortcuts_not_set": "Not set",
-  "shortcuts_presets": "Presets",
-  "shortcuts_presets_apply": {
-    "macos": "Apply macOS shortcuts",
-    "pc": "Apply PC shortcuts"
+  "dialogs": {
+    "cancel": "Cancel",
+    "color_scheme_browser_subtitle": "Color Schemes provided by <link url=\"https://iterm2colorschemes.com/\">iTerm2 Color Schemes</link>",
+    "color_scheme_browser_title": "Color Scheme Browser",
+    "confirm": "Confirm",
+    "delete_body": "Are you sure you want to delete <b>{}</b>? This action cannot be undone.",
+    "delete_body_instant_delete": "<tip>TIP: Hold <shiftIcon/> to skip this dialog</tip>",
+    "delete_body_may_need_relaunch": "<tip>NOTE: You may need to restart the app after doing this.</tip>",
+    "delete_confirm": "Delete",
+    "delete_title": "Are you sure?",
+    "directory_not_empty_body": "The directory <b>{}</b> is not empty and may contain files or subdirectories. Deleting it will remove all its contents.\nDo you want to continue?\n\n<tip>TIP: You can disable this warning in <b>Settings > SSH & SFTP > Directory Not Empty Warning</b>.</tip>",
+    "directory_not_empty_confirm": "Delete anyway",
+    "directory_not_empty_title": "Directory not empty",
+    "large_file_body": "The file <b>{name}</b> is larger than <b>{maxSize} ({size})</b> and may take a long time to download. You can edit the file once it has been downloaded.\nDo you want to continue?\n\n<tip>TIP: You can disable this warning in <b>Settings > SSH & SFTP > Large Downloads Warning</b>.</tip>",
+    "large_file_confirm": "Download & Edit",
+    "large_file_title": "Large file",
+    "overwrite_body": "Are you sure you want to overwrite <b>{}</b>? This action cannot be undone.",
+    "overwrite_confirm": "Overwrite",
+    "overwrite_title": "File already exists",
+    "vault_transfer": "Tranfer to another vault",
+    "vault_transfer_body": "Are you sure you want to move <b>{}</b> to another vault? This action cannot be undone.",
+    "vault_transfer_dependencies_body": "<b>{}</b> has relations that will also be moved to the selected vault. This action cannot be undone."
   },
-  "shortcuts_right_click_to_unset": "Right click to unset",
-  "show_all_vaults": "Show all vaults",
-  "ssh": "SSH",
-  "ssh_sftp": "SSH & SFTP",
-  "ssh_sftp_bell_sound": "Bell Sound",
-  "ssh_sftp_bell_sound_subtitle": "Whether the terminal bell should make a sound when triggered.",
-  "ssh_sftp_clear_temporary_files": "Clear temporary files",
-  "ssh_sftp_clear_temporary_files_subtitle": "Clear temporary files used for local editing of remote files",
-  "ssh_sftp_directory_not_empty_warning": "\"Directory Not Empty\" Warning",
-  "ssh_sftp_directory_not_empty_warning_subtitle": "Warn when attempting to delete a non-empty directory over SFTP",
-  "ssh_sftp_large_download_warning": "\"Large Download\" Warning",
-  "ssh_sftp_large_download_warning_subtitle": "Warn when downloading large files ({}) over SFTP",
-  "ssh_sftp_scrollback": "Scrollback",
-  "ssh_sftp_scrollback_subtitle": "Set the number of lines to keep in the scrollback buffer. A higher number allows you to scroll back further in your terminal history, but may use more memory.",
-  "ssh_sftp_show_hidden_files": "Show Hidden Files",
-  "ssh_sftp_show_hidden_files_subtitle": "Show hidden files and directories in SFTP file listings.",
-  "ssh_sftp_terminal_cursor_blink_interval": "Cursor Blink Interval (ms)",
-  "ssh_sftp_terminal_cursor_blink_interval_subtitle": "Set the interval for the cursor blinking in milliseconds.",
-  "ssh_sftp_terminal_cursor_blink_timeout": "Cursor Blink Timeout (s)",
-  "ssh_sftp_terminal_cursor_blink_timeout_subtitle": "Set the time of inactivity before the cursor stops blinking. Set to 0 to disable timeout.",
-  "ssh_sftp_terminal_cursor_style": "Cursor Style",
-  "ssh_sftp_terminal_cursor_style_subtitle": "Set the style of the cursor in the terminal.",
-  "ssh_sftp_terminal_cursor_styles": {
-    "bar": "Bar",
-    "block": "Block",
-    "underline": "Underline"
+  "errors": {
+    "api_codes": {
+      "101": "Internal server error",
+      "102": "Service unavailable",
+      "103": "No network connection",
+      "104": "Server is unreachable",
+      "199": "Unknown error",
+      "2000": "Validation failed",
+      "2007": "Invalid verification code",
+      "2008": "Verification code expired",
+      "2104": "Invalid credentials"
+    },
+    "copy_error_details": "Copy error details",
+    "report_issue_on_github": "Report issue on GitHub",
+    "stacktrace": "Stacktrace"
   },
-  "sync": "Sync",
-  "sync_error": "Sync Error",
-  "sync_error_subtitle": "An error occurred while syncing. Please check your internet connection and try again.",
-  "sync_export": "Export...",
-  "sync_export_file": "Export to File",
-  "sync_export_password": "Password (recommended)",
-  "sync_export_password_description": "Encrypt exported settings with a password. Leave empty for no encryption.",
-  "sync_export_password_warning": "This export contains sensitive data, such as passwords and/or private keys. Setting an encryption password is highly recommended.",
-  "sync_go_login": "I already have an Account",
-  "sync_go_register": "Create an Account",
-  "sync_host_url": "Sync Server URL",
-  "sync_host_url_http_warning": "It is highly recommended to use HTTPS for your sync server to ensure the security of your data. If you are using HTTP, please make sure that your server is properly secured and that you understand the risks involved.",
-  "sync_host_url_placeholder": "https://example.com",
-  "sync_host_url_subtitle": "Enter the URL of your self hosted sync server. For more information on how to set up such server, please visit the wiki.",
-  "sync_import": "Import",
-  "sync_import_error_incorrect_password": "The file could not be opened because the password is incorrect",
-  "sync_import_error_one_entity": "Please select at least one entity to import.",
-  "sync_import_file": "Import from File",
-  "sync_last_updated": "Last updated: {}",
-  "sync_loading": "Connecting...",
-  "sync_login_disabled": "Login is disabled on this server",
-  "sync_login_success": "Login successful! You are now logged in.",
-  "sync_login_vault_hint": "Logging in will create a new synced vault on this device. You may need to transfer any existing data from your local vault into the synced vault manually.",
-  "sync_logout_body": "Logging out will erase all synced data (connections, identities, keys) from this device. You will need to log in again to access your synced data.",
-  "sync_logout_title": "Are you sure you want to log out?",
-  "sync_manual_import_export": "Manual Import/Export",
-  "sync_not_connected": "Not connected",
-  "sync_now": "Sync Now",
-  "sync_resend_verify_code": "Resend verification code",
-  "sync_setup_sync": "Setup Sync",
-  "sync_setup_sync_subtitle": "Sync your connections, identities, keys and other settings across multiple devices using a self hosted server. For more information on how to set up such server, please visit the wiki.",
-  "sync_test_host_url": "Test Sync Server URL",
-  "sync_test_host_url_anyway": "Test Sync Server URL Anyway",
-  "sync_vault_pulling": "Pulling vault from server...",
-  "sync_vault_up_to_date": "Nothing to pull. The vault is up-to-date.",
-  "sync_verification_code_placeholder": "Enter verification code",
-  "sync_verification_code_subtitle": "We've sent a verification code to your email. Please enter it below to verify your account.",
-  "sync_verify_code": "Verify Code",
-  "terminal_themes": "Terminal Theme",
-  "terminal_themes_already_exist": "A color scheme with that name and colors already exists",
-  "terminal_themes_import": "Import",
-  "terminal_themes_import_error": {
-    "generic": "Failed to import theme",
-    "parsing_failed": "Failed to parse theme file",
-    "unrecognized_format": "Unrecognized theme format"
+  "files": {
+    "groups": {
+      "settings_export": "Settings Export",
+      "ssh_key": "SSH Key",
+      "terminal_theme": "Terminal Theme"
+    }
   },
-  "terminal_themes_import_success": "Theme imported successfully",
-  "terminal_themes_overrides": "Overrides",
-  "terminal_themes_overrides_description": "Connections that override the above settings. You can <b>revert (<undoIcon/>)</b> the overrides to the default settings.",
-  "terminal_themes_overrides_revert": "Revert",
-  "terminal_themes_theme_add": "Add",
-  "terminal_themes_theme_add_color_placeholder": "#RRGGBB",
-  "terminal_themes_theme_add_label": "Label",
-  "terminal_themes_theme_add_label_placeholder": "My Theme",
-  "terminal_themes_theme_browser": "Browse",
-  "terminal_themes_theme_colors": {
-    "background": "Background",
-    "black": "Black",
-    "blue": "Blue",
-    "bright_black": "Bright Black",
-    "bright_blue": "Bright Blue",
-    "bright_cyan": "Bright Cyan",
-    "bright_green": "Bright Green",
-    "bright_purple": "Bright Purple",
-    "bright_red": "Bright Red",
-    "bright_white": "Bright White",
-    "bright_yellow": "Bright Yellow",
-    "cursor": "Cursor",
-    "cursor_text": "Cursor Text",
-    "cyan": "Cyan",
-    "foreground": "Foreground",
-    "green": "Green",
-    "purple": "Purple",
-    "red": "Red",
-    "selection_background": "Selection Background",
-    "selection_foreground": "Selection Foreground",
-    "white": "White",
-    "yellow": "Yellow"
+  "forms": {
+    "credentials": {
+      "add_auth": "Add Authentication Method",
+      "auth": {
+        "password": "Password",
+        "private_key": "Private Key"
+      },
+      "create_key": "Create Key",
+      "create_key_named": "Create Key \"{}\"",
+      "error_invalid_key": "Please select a valid key"
+    }
   },
-  "theme_mode_dark": "Dark",
-  "theme_mode_light": "Light",
-  "theme_mode_system": "System",
-  "transfer": "Transfer",
-  "transfer_to": "Transfer to \"{}\"",
-  "username": "Username",
-  "username_placeholder": "John Doe",
-  "validator_error_empty": "Value may not be empty",
-  "validator_error_invalid_address": "Value is not a valid address",
-  "validator_error_invalid_email": "Value is not a valid email address",
-  "validator_error_invalid_hex_color": "Value is not a valid hex color",
-  "validator_error_invalid_integer": "Value is not a valid integer",
-  "validator_error_invalid_password_confirm": "The password does not match",
-  "validator_error_invalid_pem_private_key": "Value is not a valid PEM private key",
-  "validator_error_invalid_port": "Value is not a valid port number",
-  "validator_error_invalid_sync_server_url": "Value is not a valid sync server URL",
-  "validator_error_invalid_sync_server_url_missing_schema": "Value must start with http:// or https://",
-  "validator_error_invalid_username": "Value is not a valid username",
-  "validator_error_null": "Value may not be null",
-  "vault_local": "Local Vault",
-  "vault_user": "{}'s Vault",
-  "verification_code": "Verification Code"
+  "identities": {
+    "add": "Add Identity",
+    "credential_amount": {
+      "one": "{} credential",
+      "other": "{} credentials"
+    },
+    "empty": {
+      "subtitle": "Add your first identity by clicking the button below.",
+      "title": "No identities found"
+    },
+    "label": "Label",
+    "label_placeholder": "My Server",
+    "title": "Identities",
+    "username": "Username",
+    "username_placeholder": "root"
+  },
+  "keys": {
+    "add": {
+      "subtitle": "Choose whether you want to import an existing SSH key or generate a new one.",
+      "title": "Add Key"
+    },
+    "empty": {
+      "subtitle": "Add your first key by clicking the button below.",
+      "title": "No keys found"
+    },
+    "generate": "Generate Key",
+    "generate_ecdsa_size": "Elliptic Curve Size (bits)",
+    "generate_label": "Label",
+    "generate_label_placeholder": "My Key",
+    "generate_new": "Generate New Key",
+    "generate_passphrase": "Passphrase (optional)",
+    "generate_rsa_size": "Key Size (bits)",
+    "generate_type": "Key Type",
+    "import": "Import",
+    "import_error_format": "Unsupported key format",
+    "import_existing": "Import Existing Key",
+    "import_label": "Label",
+    "import_label_placeholder": "My Key",
+    "import_passphrase": "PEM Passphrase",
+    "import_private_key": "Private Key",
+    "import_private_key_placeholder": "-----BEGIN OPENSSH PRIVATE KEY--...",
+    "import_public_key": "Public Key (optional)",
+    "import_public_key_placeholder": "ssh-rsa AAAAB3NzaC1yc2EAAAADAQA...",
+    "import_success": "Key imported successfully",
+    "label": {
+      "one": "{} key",
+      "other": "{} keys"
+    },
+    "title": "Keys"
+  },
+  "known_hosts": {
+    "empty": {
+      "subtitle": "No known hosts have been added yet. Connect to a host to add it to your known hosts list.",
+      "title": "No known hosts found"
+    },
+    "title": "Known Hosts"
+  },
+  "logs": {
+    "all": "all logs",
+    "empty": "No logs found",
+    "entry": "{level}, {loggerName} at {timestamp}",
+    "title": "Logs"
+  },
+  "menus": {
+    "desktop": {
+      "edit": "Edit",
+      "file": "File",
+      "terminal": "Terminal",
+      "view": "View",
+      "window": "Window"
+    }
+  },
+  "sessions": {
+    "group_title": {
+      "one": "{} session",
+      "other": "{} sessions"
+    },
+    "new": "New Session",
+    "title": "Sessions"
+  },
+  "settings": {
+    "appearance": {
+      "apply_terminal_theme_color_to_navigation": {
+        "subtitle": "Apply a tint of the terminal theme color to the navigation bar.",
+        "title": "Apply Terminal Theme Color to Navigation"
+      },
+      "base_colors": {
+        "subtitle": "Customize the base colors of the application.",
+        "title": "Base Colors"
+      },
+      "presets": {
+        "base_colors": {
+          "mauve": "Mauve",
+          "mist": "Mist",
+          "neutral": "Neutral",
+          "olive": "Olive",
+          "stone": "Stone",
+          "taupe": "Taupe",
+          "zinc": "Zinc"
+        },
+        "primary_colors": {
+          "amber": "Amber",
+          "blue": "Blue",
+          "cyan": "Cyan",
+          "emerald": "Emerald",
+          "fuchsia": "Fuchsia",
+          "green": "Green",
+          "indigo": "Indigo",
+          "lime": "Lime",
+          "neutral": "Neutral",
+          "orange": "Orange",
+          "pink": "Pink",
+          "purple": "Purple",
+          "red": "Red",
+          "rose": "Rose",
+          "sky": "Sky",
+          "teal": "Teal",
+          "violet": "Violet",
+          "yellow": "Yellow"
+        }
+      },
+      "primary_color": {
+        "subtitle": "Customize the primary color of the application.",
+        "title": "Primary Color"
+      },
+      "theme_mode": {
+        "dark": "Dark",
+        "light": "Light",
+        "subtitle": "Select the theme mode for the application.",
+        "system": "System",
+        "title": "Theme Mode"
+      },
+      "title": "Appearance"
+    },
+    "import_error": {
+      "encrypted": "The file could not be opened because it is encrypted",
+      "generic": "Invalid settings",
+      "parsing_failed": "Could not parse settings",
+      "unrecognized_format": "Unrecognized settings format"
+    },
+    "language": {
+      "help_translate": {
+        "subtitle": "If you would like to help translate cliq into your language, please visit our Weblate instance.",
+        "title": "Help translate!"
+      },
+      "title": "Language"
+    },
+    "ssh_sftp": {
+      "clear_temporary_files": {
+        "subtitle": "Clear temporary files used for local editing of remote files",
+        "title": "Clear temporary files"
+      },
+      "directory_not_empty_warning": {
+        "subtitle": "Warn when attempting to delete a non-empty directory over SFTP",
+        "title": "\"Directory Not Empty\" Warning"
+      },
+      "large_download_warning": {
+        "subtitle": "Warn when downloading large files ({}) over SFTP",
+        "title": "\"Large Download\" Warning"
+      },
+      "show_hidden_files": {
+        "subtitle": "Show hidden files and directories in SFTP file listings.",
+        "title": "Show Hidden Files"
+      },
+      "title": "Terminal & SFTP"
+    },
+    "terminal": {
+      "bell_sound": {
+        "subtitle": "Whether the terminal bell should make a sound when triggered.",
+        "title": "Bell Sound"
+      },
+      "color_schemes": "Terminal Color Schemes",
+      "cursor_blink_interval": {
+        "subtitle": "Sets the interval for the cursor blinking in milliseconds.",
+        "title": "Cursor Blink Interval (ms)"
+      },
+      "cursor_blink_timeout": {
+        "subtitle": "Set the time of inactivity before the cursor stops blinking. Set to 0 to disable timeout.",
+        "title": "Cursor Blink Timeout (s)"
+      },
+      "cursor_shape": {
+        "subtitle": "Sets the shape of the cursor in the terminal.",
+        "title": "Cursor Shape"
+      },
+      "cursor_shapes": {
+        "bar": "Bar",
+        "block": "Block",
+        "blockHollow": "Block (Hollow)",
+        "underline": "Underline"
+      },
+      "default_color_scheme": "Default Color Scheme",
+      "default_font_family": "Default Font Family",
+      "default_font_size": "Default Font Size",
+      "font_family": "Font Family",
+      "font_size": "Font Size",
+      "local_shell": {
+        "sandboxed": "Local terminals are not available in the sandboxed version of cliq.",
+        "subtitle": "The shell a local terminal starts. Leave empty to use the system default.",
+        "title": "Local shell"
+      },
+      "scrollback": {
+        "subtitle": "Set the number of lines to keep in the scrollback buffer. A higher number allows you to scroll back further in your terminal history, but may use more memory.",
+        "title": "Scrollback"
+      },
+      "theme": {
+        "add": "Add",
+        "add_color_placeholder": "#RRGGBB",
+        "add_label": "Label",
+        "add_label_placeholder": "My Theme",
+        "already_exists": "A color scheme with that name and colors already exists",
+        "browser": "Browse",
+        "colors": {
+          "background": "Background",
+          "black": "Black",
+          "blue": "Blue",
+          "bright_black": "Bright Black",
+          "bright_blue": "Bright Blue",
+          "bright_cyan": "Bright Cyan",
+          "bright_green": "Bright Green",
+          "bright_purple": "Bright Purple",
+          "bright_red": "Bright Red",
+          "bright_white": "Bright White",
+          "bright_yellow": "Bright Yellow",
+          "cursor": "Cursor",
+          "cursor_text": "Cursor Text",
+          "cyan": "Cyan",
+          "foreground": "Foreground",
+          "green": "Green",
+          "purple": "Purple",
+          "red": "Red",
+          "selection_background": "Selection Background",
+          "selection_foreground": "Selection Foreground",
+          "white": "White",
+          "yellow": "Yellow"
+        },
+        "import": "Import",
+        "import_error": {
+          "generic": "Failed to import theme",
+          "parsing_failed": "Failed to parse theme file",
+          "unrecognized_format": "Unrecognized theme format"
+        },
+        "import_success": "Theme imported successfully",
+        "overrides": "Overrides",
+        "overrides_description": "Connections that override the above settings. You can <b>revert (<undoIcon/>)</b> the overrides to the default settings.",
+        "overrides_revert": "Revert"
+      }
+    },
+    "title": "Settings"
+  },
+  "sftp": {
+    "directory_open": "Open",
+    "failed_to_open": "Failed to open: {}",
+    "failed_to_rename": "Failed to rename: {}",
+    "file_already_exists": "A file with that name already exists",
+    "file_delete": "Delete",
+    "file_download": "Download",
+    "file_open": "Open",
+    "file_rename": "Rename",
+    "file_unknown": "Unknown File",
+    "hidden_files": "Hidden Files",
+    "kind": {
+      "directory": "Folder",
+      "file": "File",
+      "symlink": "Symlink"
+    },
+    "navigate_back": "Navigate Back",
+    "navigate_forward": "Navigate Forward",
+    "new_folder": "New Folder",
+    "queue": {
+      "clear_finished": "Clear finished",
+      "completed_in": "Completed in {}",
+      "title": "Transfers"
+    },
+    "refresh": "Refresh",
+    "row": {
+      "accessed": "Last Accessed",
+      "kind": "Kind",
+      "modified": "Last Modified",
+      "name": "Name",
+      "permissions": "Permissions",
+      "size": "Size"
+    },
+    "title": "SFTP"
+  },
+  "shortcuts": {
+    "actions": {
+      "close_tab": "Close Tab",
+      "close_window": "Close Window",
+      "copy": "Copy",
+      "cut": "Cut",
+      "focus_pane_down": "Focus Pane Below",
+      "focus_pane_left": "Focus Pane Left",
+      "focus_pane_right": "Focus Pane Right",
+      "focus_pane_up": "Focus Pane Above",
+      "home": "Home",
+      "new_tab": "New Tab",
+      "new_window": "New Window",
+      "paste": "Paste",
+      "redo": "Redo",
+      "select_all": "Select All",
+      "select_tab": "Select Tab {}",
+      "select_tab_last": "Select Last Tab",
+      "settings": "Settings",
+      "terminal_copy": "Terminal Copy",
+      "terminal_paste": "Terminal Paste",
+      "undo": "Undo",
+      "zoom_in": "Zoom In",
+      "zoom_out": "Zoom Out",
+      "zoom_reset": "Reset Zoom"
+    },
+    "conflicts": {
+      "one": "Conflicts with shortcut: {shortcuts}",
+      "other": "Conflicts with {count} shortcuts: {shortcuts}"
+    },
+    "groups": {
+      "edit": "Edit",
+      "file": "File",
+      "panes": "Split View",
+      "tabs": "Tabs",
+      "terminal": "Terminal",
+      "view": "Window"
+    },
+    "not_set": "Not set",
+    "presets": "Presets",
+    "presets_apply": {
+      "macos": "Apply macOS shortcuts",
+      "pc": "Apply PC shortcuts"
+    },
+    "right_click_to_unset": "Right click to unset",
+    "title": "Shortcuts"
+  },
+  "sync": {
+    "error": {
+      "subtitle": "An error occurred while syncing. Please check your internet connection and try again.",
+      "title": "Sync Error"
+    },
+    "export": "Export...",
+    "export_file": "Export to File",
+    "export_password": "Password (recommended)",
+    "export_password_description": "Encrypt exported settings with a password. Leave empty for no encryption.",
+    "export_password_warning": "This export contains sensitive data, such as passwords and/or private keys. Setting an encryption password is highly recommended.",
+    "go_login": "I already have an Account",
+    "go_register": "Create an Account",
+    "host_url": {
+      "subtitle": "Enter the URL of your self hosted sync server. For more information on how to set up such server, please visit the wiki.",
+      "title": "Sync Server URL"
+    },
+    "host_url_http_warning": "It is highly recommended to use HTTPS for your sync server to ensure the security of your data. If you are using HTTP, please make sure that your server is properly secured and that you understand the risks involved.",
+    "host_url_placeholder": "https://example.com",
+    "import": "Import",
+    "import_error_incorrect_password": "The file could not be opened because the password is incorrect",
+    "import_error_one_entity": "Please select at least one entity to import.",
+    "import_file": "Import from File",
+    "last_updated": "Last updated: {}",
+    "loading": "Connecting...",
+    "login_disabled": "Login is disabled on this server",
+    "login_success": "Login successful! You are now logged in.",
+    "login_vault_hint": "Logging in will create a new synced vault on this device. You may need to transfer any existing data from your local vault into the synced vault manually.",
+    "logout_body": "Logging out will erase all synced data (connections, identities, keys) from this device. You will need to log in again to access your synced data.",
+    "logout_title": "Are you sure you want to log out?",
+    "manual_import_export": "Manual Import/Export",
+    "not_connected": "Not connected",
+    "now": "Sync Now",
+    "queue": {
+      "empty": "Queue is empty",
+      "title": "Queue"
+    },
+    "resend_verify_code": "Resend verification code",
+    "setup_sync": {
+      "subtitle": "Sync your connections, identities, keys and other settings across multiple devices using a self hosted server. For more information on how to set up such server, please visit the wiki.",
+      "title": "Setup Sync"
+    },
+    "test_host_url": "Test Sync Server URL",
+    "test_host_url_anyway": "Test Sync Server URL Anyway",
+    "title": "Sync",
+    "vault_pulling": "Pulling vault from server...",
+    "vault_up_to_date": "Nothing to pull. The vault is up-to-date.",
+    "verification_code_placeholder": "Enter verification code",
+    "verification_code_subtitle": "We've sent a verification code to your email. Please enter it below to verify your account.",
+    "verify_code": "Verify Code"
+  },
+  "tabs": {
+    "close_pane": "Close Pane",
+    "local": "Local",
+    "local_files": "Local Files",
+    "local_terminal": "Local Terminal",
+    "open_in_new_tab": "Open in New Tab",
+    "pin": "Pin Tab",
+    "rename": "Rename Tab",
+    "rename_pane": "Rename Pane",
+    "split_view": "Split View",
+    "switch_session_type": "Switch between SSH and SFTP",
+    "unpin": "Unpin Tab"
+  },
+  "validation": {
+    "errors": {
+      "empty": "Value may not be empty",
+      "invalid_address": "Value is not a valid address",
+      "invalid_email": "Value is not a valid email address",
+      "invalid_hex_color": "Value is not a valid hex color",
+      "invalid_integer": "Value is not a valid integer",
+      "invalid_password_confirm": "The password does not match",
+      "invalid_pem_private_key": "Value is not a valid PEM private key",
+      "invalid_port": "Value is not a valid port number",
+      "invalid_sync_server_url": "Value is not a valid sync server URL",
+      "invalid_sync_server_url_missing_schema": "Value must start with http:// or https://",
+      "invalid_username": "Value is not a valid username",
+      "null": "Value may not be null"
+    }
+  },
+  "vaults": {
+    "local": "Local Vault",
+    "mine": "My Vault",
+    "show_all": "Show all vaults",
+    "transfer": {
+      "button": "Transfer",
+      "title": "Transfer to another vault",
+      "to": "Transfer to \"{}\""
+    },
+    "user": "{}'s Vault"
+  }
 }

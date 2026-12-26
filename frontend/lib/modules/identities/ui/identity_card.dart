@@ -25,7 +25,6 @@ class const IdentityCard({super.key, required final IdentityFull identity})
 
       return Commons.showResponsiveSheet(
         (_) => CreateOrEditIdentitySheet.edit(identity),
-        context: context,
       );
     }
 
@@ -80,7 +79,7 @@ class const IdentityCard({super.key, required final IdentityFull identity})
                       ),
                       if (identity.credentialIds.isNotEmpty)
                         Text(
-                          'identities_credential_amount',
+                          'identities.credential_amount',
                           style: context.theme.typography.body.xs.copyWith(
                             color: context.theme.colors.mutedForeground,
                             fontWeight: .normal,
@@ -93,20 +92,21 @@ class const IdentityCard({super.key, required final IdentityFull identity})
             ),
           ),
           FPopoverMenu(
+            arrow: .childCenter,
             control: .managed(controller: popoverController),
             menu: [
               FItemGroup(
                 children: [
                   FItem(
                     prefix: const Icon(LucideIcons.pencil),
-                    title: Text('edit'.tr()),
+                    title: Text('common.edit'.tr()),
                     enabled: !hasVaultError,
                     onPress: hasVaultError ? null : edit,
                   ),
                   FItem(
                     variant: .destructive,
                     prefix: const Icon(LucideIcons.trash),
-                    title: Text('delete'.tr()),
+                    title: Text('common.delete'.tr()),
                     enabled: !hasVaultError,
                     onPress: hasVaultError ? null : delete,
                   ),

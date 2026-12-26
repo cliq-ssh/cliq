@@ -31,9 +31,8 @@ jobs:
       matrix:
         package:
           - ./
-          #         - cliq_api
-          - packages/cliq_term
-          - packages/cliq_ui
+          - packages/cliq_grid
+          - packages/cliq_split_view
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -44,6 +43,12 @@ jobs:
         with:
           channel: stable
           cache: true
+
+      # libghostty compiles its native library with Zig (see frontend/pubspec.yaml)
+      - name: Setup Zig
+        uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
+        with:
+          version: "0.17.0"
 
       - name: Get dependencies
         run: |

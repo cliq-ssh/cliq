@@ -3,7 +3,7 @@ import 'package:cliq/shared/data/database.dart';
 import 'package:cliq/shared/extension/logging.extension.dart';
 import 'package:cliq/shared/ui/title_card.dart';
 import 'package:cliq/shared/utils/commons.dart';
-import 'package:cliq_ui/cliq_ui.dart' show CliqFontFamily;
+import 'package:cliq/shared/utils/constants.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:forui/forui.dart';
 import 'package:forui_hooks/forui_hooks.dart';
@@ -47,25 +47,26 @@ class const LogCard({super.key, required final Log log})
             child: Text(
               log.message.trim(),
               style: context.theme.typography.body.xs.copyWith(
-                fontFamily: CliqFontFamily.secondary.fontFamily,
+                fontFamily: Constants.secondaryFont,
                 color: context.theme.colors.foreground,
               ),
             ),
           ),
           FPopoverMenu(
+            arrow: .childCenter,
             control: .managed(controller: popoverController),
             menu: [
               .group(
                 children: [
                   .item(
                     prefix: const Icon(LucideIcons.copy),
-                    title: Text('copy'.tr()),
+                    title: Text('common.copy'.tr()),
                     onPress: copy,
                   ),
                   .item(
                     variant: .destructive,
                     prefix: const Icon(LucideIcons.trash),
-                    title: Text('delete'.tr()),
+                    title: Text('common.delete'.tr()),
                     onPress: delete,
                   ),
                 ],
@@ -79,7 +80,7 @@ class const LogCard({super.key, required final Log log})
         ],
       ),
       subtitle: Text(
-        'log_title'.tr(
+        'logs.entry'.tr(
           namedArgs: {
             'level': level.name,
             'loggerName': log.loggerName,

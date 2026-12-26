@@ -74,6 +74,13 @@ jobs:
           channel: 'stable'
           cache: true
 
+      # libghostty compiles its native library with Zig (see frontend/pubspec.yaml)
+      - &setup-zig
+        name: Setup Zig
+        uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
+        with:
+          version: "0.17.0"
+
       - &get-flutter-dependencies
         name: Get dependencies
         run: flutter pub get
@@ -105,6 +112,7 @@ jobs:
           channel: 'stable'
           cache: true
 
+      - *setup-zig
       - *get-flutter-dependencies
 
       - name: Build Android APK
@@ -150,6 +158,7 @@ jobs:
         with:
           fastforge-version: ${{ env.FASTFORGE_VERSION }}
 
+      - *setup-zig
       - *get-flutter-dependencies
 
       - name: Build Windows Installer (${{ matrix.arch }})
@@ -173,9 +182,18 @@ jobs:
           if-no-files-found: error
 
   # macOS Build (No need to separate out ARM64 flutter builds dual arch by default)
+  # The sandboxed flavor keeps the App Sandbox enabled, but has no local terminal
   build-macos:
-    name: Build macOS
+    name: Build macOS${{ matrix.flavor && format(' ({0})', matrix.flavor) || '' }}
     runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - flavor: ''
+            suffix: ''
+          - flavor: sandboxed
+            suffix: -sandboxed
     steps:
       - uses: actions/checkout@v7
         with:
@@ -191,6 +209,7 @@ jobs:
 
       - *setup-fastforge
 
+      - *setup-zig
       - *get-flutter-dependencies
 
       - name: Build macOS Installer
@@ -200,16 +219,17 @@ jobs:
           target: dmg
           working-directory: frontend
           output: dist/
+          build-flavor: ${{ matrix.flavor }}
           dart-define: ${{ steps.write-build-metadata.outputs.dart-defines }}
 
       - name: Rename DMG
-        run: mv dist/**/*.dmg dist/cliq-macos.dmg
+        run: mv dist/**/*.dmg dist/cliq-macos${{ matrix.suffix }}.dmg
 
       - name: Upload macOS artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: macos-installer
-          path: frontend/dist/cliq-macos.dmg
+          name: macos${{ matrix.suffix }}-installer
+          path: frontend/dist/cliq-macos${{ matrix.suffix }}.dmg
           archive: false
           if-no-files-found: error
 
@@ -269,6 +289,7 @@ jobs:
           cache: true
 
       - *setup-fastforge
+      - *setup-zig
       - *get-flutter-dependencies
 
       - name: Build Linux AppImage
@@ -321,6 +342,7 @@ jobs:
           cache: true
 
       - *setup-fastforge
+      - *setup-zig
       - *get-flutter-dependencies
 
       - name: Build Linux deb
@@ -374,6 +396,7 @@ jobs:
           cache: true
 
       - *setup-fastforge
+      - *setup-zig
       - *get-flutter-dependencies
 
       - name: Build Linux deb

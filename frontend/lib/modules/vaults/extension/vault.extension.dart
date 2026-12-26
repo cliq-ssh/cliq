@@ -18,8 +18,8 @@ extension VaultExtension on Vault {
 
   String getDisplayName(BuildContext context) {
     if (owner != null && owner!.isNotEmpty) {
-      return 'vault_user'.tr(context: context, args: [owner!]);
+      return 'vaults.user'.tr(context: context, args: [owner!]);
     }
-    return 'vault_local'.tr(context: context);
+    return 'vaults.local'.tr(context: context);
   }
 }

@@ -255,6 +255,59 @@ Future<void> sftpTransferIsolate(SftpTransferParams p) async {
     }
   }
 
+  /// Copies a file (or, if [p.sourcePath] is a directory, every file within it)
+  /// from the local source path to the local destination path
+  localToLocal() async {
+    final isDir =
+        FileSystemEntity.typeSync(p.sourcePath) ==
+        FileSystemEntityType.directory;
+
+    final List<_FileEntry> entries;
+    if (isDir) {
+      entries = await _listLocalFilesRecursive(p.sourcePath);
+      Directory(p.destinationPath).createSync(recursive: true);
+    } else {
+      entries = [_FileEntry('', await File(p.sourcePath).length())];
+    }
+
+    final totalBytes = entries.fold<int>(0, (sum, e) => sum + e.size);
+    var completedBytes = 0;
+
+    for (final e in entries) {
+      final sourceFile = e.relativePath.isEmpty
+          ? File(p.sourcePath)
+          : File(_localJoin(p.sourcePath, e.relativePath));
+      final destinationFile = e.relativePath.isEmpty
+          ? File(p.destinationPath)
+          : File(_localJoin(p.destinationPath, e.relativePath));
+      destinationFile.parent.createSync(recursive: true);
+
+      var copiedForFile = 0;
+      final baseCompleted = completedBytes;
+      await sourceFile
+          .openRead()
+          .map((chunk) {
+            copiedForFile += chunk.length;
+            if (totalBytes > 0) {
+              final overall = baseCompleted + copiedForFile;
+              final (speed, shouldEmit) = speedTracker.record(overall);
+              if (shouldEmit) {
+                p.sendPort.send(
+                  FileProgressData(
+                    currentBytes: overall,
+                    totalBytes: totalBytes,
+                    bytesPerSecond: speed,
+                  ),
+                );
+              }
+            }
+            return chunk;
+          })
+          .pipe(destinationFile.openWrite());
+      completedBytes += e.size;
+    }
+  }
+
   /// Transfers a file (or, if [p.sourcePath] is a directory, every file within it) from
   /// the source SFTP server to the destination SFTP server via a temporary local pipe.
   /// If both source and destination are the same host, a simple rename is performed
@@ -339,9 +392,7 @@ Future<void> sftpTransferIsolate(SftpTransferParams p) async {
       (true, false) => remoteToLocal(),
       (false, true) => localToRemote(),
       (true, true) => remoteToRemote(),
-      _ => throw UnimplementedError(
-        'Both source and destination cannot be local.',
-      ),
+      (false, false) => localToLocal(),
     });
 
     p.sendPort.send(const FileProgressData.completed());

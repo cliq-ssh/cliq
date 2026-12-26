@@ -1,5 +1,6 @@
 import 'package:cliq/shared/data/database.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:lucide_flutter/lucide_flutter.dart';
 
 class ConnectionIcon extends StatelessWidget {
   final IconData icon;
@@ -28,6 +29,16 @@ class ConnectionIcon extends StatelessWidget {
   }) : icon = connection.icon.iconData,
        iconColor = connection.iconColor,
        iconBackgroundColor = connection.iconBackgroundColor;
+
+  /// A local session, styled like the default icon of a new connection.
+  const new local({
+    super.key,
+    this.icon = LucideIcons.terminal,
+    this.borderRadius = 6,
+    this.size,
+    this.padding,
+  }) : iconColor = CupertinoColors.white,
+       iconBackgroundColor = CupertinoColors.black;
 
   @override
   Widget build(BuildContext context) {

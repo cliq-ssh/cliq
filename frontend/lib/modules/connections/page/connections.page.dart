@@ -29,7 +29,7 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
     useEffect(() {
       final Map<String, List<ConnectionFull>> grouped = {};
       for (final connection in connections.entities) {
-        final group = connection.groupName ?? 'hosts_ungrouped'.tr();
+        final group = connection.groupName ?? 'connections.ungrouped'.tr();
         grouped.putIfAbsent(group, () => []);
         grouped[group]!.add(connection);
       }
@@ -45,19 +45,12 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
         viewTypeKey: .connectionsCardViewType,
         entityCardBuilder: (connection) =>
             ConnectionCard(connection: connection),
-        noEntitiesTitle: 'hosts_empty'.tr(),
-        noEntitiesSubtitle: 'hosts_empty_subtitle'.tr(),
-        addEntityTitle: 'hosts_add'.tr(),
-        filterableFields: (c) => [
-          ?c.vault.owner,
-          c.label,
-          ?c.effectiveUsername,
-          c.port.toString(),
-        ],
+        noEntitiesTitle: 'connections.empty.title'.tr(),
+        noEntitiesSubtitle: 'connections.empty.subtitle'.tr(),
+        addEntityTitle: 'connections.add'.tr(),
         filterableVaultId: (c) => c.vaultId,
         onAddEntity: () => Commons.showResponsiveSheet(
           (_) => const CreateOrEditConnectionSheet.create(),
-          context: context,
         ),
       ),
     );

@@ -73,7 +73,7 @@ class const KnownHostCard({super.key, required final KnownHost knownHost})
                   FItem(
                     variant: .destructive,
                     prefix: const Icon(LucideIcons.trash),
-                    title: Text('delete'.tr()),
+                    title: Text('common.delete'.tr()),
                     enabled: !hasVaultError,
                     onPress: hasVaultError ? null : delete,
                   ),
