@@ -50,8 +50,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
       onPopWithResult: (r) => _navKey.currentState?.maybePop(r),
       child: Navigator(
         key: _navKey,
-        onGenerateRoute: (_) =>
-            CupertinoPageRoute(builder: (_) => const _SettingsOverview()),
+        // the overview is transparent, so give it a background to hide the
+        // barrier the route paints beneath it
+        onGenerateRoute: (_) => CupertinoPageRoute(
+          builder: (context) => ColoredBox(
+            color: context.theme.colors.background,
+            child: const _SettingsOverview(),
+          ),
+        ),
       ),
     );
   }

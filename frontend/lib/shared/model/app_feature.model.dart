@@ -51,8 +51,8 @@ enum AppFeature(
     if (json is! Map) return {};
     return {
       for (final feature in values)
-        if (feature.experimental && json[feature.name] case final bool enabled)
-          feature: enabled,
+        if (feature.experimental)
+          if (json[feature.name] case final bool enabled) feature: enabled,
     };
   }
 

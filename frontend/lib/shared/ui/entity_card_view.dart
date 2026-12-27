@@ -35,6 +35,9 @@ class EntityCardView<E extends Filterable> extends HookConsumerWidget {
   final VoidCallback? onAddEntity;
   final Widget Function(E entity) entityCardBuilder;
 
+  /// Additional widgets shown at the top right, next to the menu on mobile.
+  final List<Widget> actions;
+
   const new({
     super.key,
     required this.entities,
@@ -45,6 +48,7 @@ class EntityCardView<E extends Filterable> extends HookConsumerWidget {
     required this.filterableVaultId,
     this.addEntityTitle,
     this.onAddEntity,
+    this.actions = const [],
   }) : groupedEntities = null;
 
   const new grouped({
@@ -57,6 +61,7 @@ class EntityCardView<E extends Filterable> extends HookConsumerWidget {
     required this.filterableVaultId,
     this.addEntityTitle,
     this.onAddEntity,
+    this.actions = const [],
   }) : entities = null;
 
   @override
@@ -299,7 +304,17 @@ class EntityCardView<E extends Filterable> extends HookConsumerWidget {
 
     if (entities?.isEmpty ??
         groupedEntities!.values.every((group) => group.isEmpty)) {
-      return buildNoEntities();
+      if (actions.isEmpty) return buildNoEntities();
+      return Stack(
+        children: [
+          buildNoEntities(),
+          Positioned(
+            top: 0,
+            right: 16,
+            child: Row(spacing: 8, children: actions),
+          ),
+        ],
+      );
     }
 
     return SingleChildScrollView(
@@ -339,7 +354,7 @@ class EntityCardView<E extends Filterable> extends HookConsumerWidget {
                   mainAxisSize: .min,
                   mainAxisAlignment: .end,
                   children: breakpoint < .md
-                      ? [buildMobileMenu()]
+                      ? [buildMobileMenu(), ...actions]
                       : [
                           if (addEntityTitle != null && onAddEntity != null)
                             Row(

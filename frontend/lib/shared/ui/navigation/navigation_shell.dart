@@ -91,6 +91,7 @@ class NavigationShellState extends ConsumerState<NavigationShell>
     final scrollController = useScrollController();
     // the start and end x position of each tab in the tab list
     final tabPositions = useMemoized(() => <String, (double, double)>{});
+    final tabExtent = useRef(0.0);
     // the index a dragged tab would get, and where that is in the window
     final dropTarget = useState<(int, double)?>(null);
     final popoverController = useFPopoverController();
@@ -134,11 +135,16 @@ class NavigationShellState extends ConsumerState<NavigationShell>
 
         final (start, end) = position;
         final pos = scrollController.position;
-        final target = start < pos.pixels
+
+        // on mobile, the selected tab is centered, showing the tabs next to it
+        final target = !isDesktop
+            ? _centeredOffset(start, end - start, pos.viewportDimension)
+            : start < pos.pixels
             ? start
             : end > pos.pixels + pos.viewportDimension
             ? end - pos.viewportDimension
             : null;
+
         if (target == null) return;
 
         scrollController.animateTo(
@@ -148,7 +154,7 @@ class NavigationShellState extends ConsumerState<NavigationShell>
         );
       });
       return null;
-    }, [selectedTabId]);
+    }, [selectedTabId, if (!isDesktop) widget.shell.currentIndex]);
 
     buildMenuTab() {
       List<FItemGroupMixin> buildMenu() {
@@ -314,24 +320,35 @@ class NavigationShellState extends ConsumerState<NavigationShell>
 
     buildTabList() {
       return Flexible(
+        // on mobile, the tabs take all the space between dashboard and new tab
+        fit: isDesktop ? .loose : .tight,
         child: SizedBox(
           height: 34,
           child: LayoutBuilder(
             builder: (context, constraints) {
               final count = max(1, windowTabs.length);
-              final fullTabWidth = (constraints.maxWidth / count - _tabGap)
-                  .clamp(_minTabWidth, _maxTabWidth);
+              // on mobile, every tab takes the whole width and is scrolled to
+              final fullTabWidth = isDesktop
+                  ? (constraints.maxWidth / count - _tabGap).clamp(
+                      _minTabWidth,
+                      _maxTabWidth,
+                    )
+                  // slightly narrower if there are more, so the next one peeks in
+                  : constraints.maxWidth * (windowTabs.length > 1 ? 0.8 : 1) -
+                        _tabGap;
               final overflows =
+                  isDesktop &&
                   windowTabs.length * (fullTabWidth + _tabGap) >
-                  constraints.maxWidth + 0.5;
+                      constraints.maxWidth + 0.5;
 
               final tabWidth = overflows
                   ? _minTabWidth // overflow only happens once tabs hit the minimum
                   : fullTabWidth;
               final step = (tabWidth + _tabGap) * 3;
+              tabExtent.value = tabWidth + _tabGap;
 
               double extentOf({required bool pinned}) =>
-                  pinned ? _maxTabWidth : tabWidth + _tabGap;
+                  pinned && isDesktop ? _maxTabWidth : tabWidth + _tabGap;
 
               tabPositions.clear();
               var x = 0.0;
@@ -370,6 +387,9 @@ class NavigationShellState extends ConsumerState<NavigationShell>
                     child: ReorderableListView.builder(
                       scrollController: scrollController,
                       scrollDirection: .horizontal,
+                      physics: isDesktop
+                          ? null
+                          : _SnapScrollPhysics(extent: () => tabExtent.value),
                       itemExtentBuilder: (index, _) =>
                           extentOf(pinned: windowTabs[index].pinned),
                       buildDefaultDragHandles: false,
@@ -395,13 +415,22 @@ class NavigationShellState extends ConsumerState<NavigationShell>
                             child: TabDragSource(data: tab, child: pill),
                           );
                         }
+                        final child = Padding(
+                          padding: const .only(right: _tabGap),
+                          child: buildSplitDraggable(tab, pill),
+                        );
+                        // on mobile, a swipe scrolls and a long press reorders
+                        if (!isDesktop) {
+                          return ReorderableDelayedDragStartListener(
+                            key: ValueKey(tab.id),
+                            index: index,
+                            child: child,
+                          );
+                        }
                         return _HorizontalDragStartListener(
                           key: ValueKey(tab.id),
                           index: index,
-                          child: Padding(
-                            padding: const .only(right: _tabGap),
-                            child: buildSplitDraggable(tab, pill),
-                          ),
+                          child: child,
                         );
                       },
                     ),
@@ -463,9 +492,19 @@ class NavigationShellState extends ConsumerState<NavigationShell>
                 ),
           decoration: BoxDecoration(
             color: backgroundColor,
-            border: Border(
-              bottom: BorderSide(color: context.theme.colors.border, width: 1),
-            ),
+            border: isDesktop
+                ? Border(
+                    bottom: BorderSide(
+                      color: context.theme.colors.border,
+                      width: 1,
+                    ),
+                  )
+                : Border(
+                    top: BorderSide(
+                      color: context.theme.colors.border,
+                      width: 1,
+                    ),
+                  ),
           ),
           child: Stack(
             children: [
@@ -559,46 +598,40 @@ class NavigationShellState extends ConsumerState<NavigationShell>
       );
     }
 
-    buildFooter() {
-      if (isDesktop) return null;
-      return FBottomNavigationBar(
-        index: widget.shell.currentIndex - 1,
-        onChange: (index) {
-          final _ = switch (index + 1) {
-            _dashboardBranchIndex => goToDashboardBranch(),
-            _ => throw UnimplementedError(),
-          };
-        },
-        children: [
-          FBottomNavigationBarItem(
-            icon: const Icon(LucideIcons.layoutDashboard),
-            label: Text('common.dashboard'.tr()),
-          ),
-          FBottomNavigationBarItem(
-            icon: const Icon(LucideIcons.settings),
-            label: Text('settings.title'.tr()),
-          ),
-        ],
-      );
-    }
+    final Widget body = Stack(
+      children: [
+        widget.shell,
+        const Positioned(
+          right: 16,
+          bottom: 16,
+          child: FileTransferQueueButton(),
+        ),
+      ],
+    );
 
     return DesktopMenu(
       key: desktopMenuKey,
       child: FScaffold(
         childPad: false,
         resizeToAvoidBottomInset: false,
-        header: buildHeader(),
-        footer: buildFooter(),
-        child: Stack(
-          children: [
-            widget.shell,
-            const Positioned(
-              right: 16,
-              bottom: 16,
-              child: FileTransferQueueButton(),
-            ),
-          ],
-        ),
+        // on mobile, the tab bar is at the bottom for easy access
+        header: isDesktop ? buildHeader() : null,
+        footer: isDesktop
+            ? null
+            // lifted above the keyboard, so it stays visible while typing.
+            // FScaffold's resizeToAvoidBottomInset keeps the footer behind it
+            : Builder(
+                builder: (context) => Padding(
+                  padding: .only(
+                    bottom: MediaQuery.viewInsetsOf(context).bottom,
+                  ),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(color: headerColor),
+                    child: SafeArea(top: false, child: buildHeader()),
+                  ),
+                ),
+              ),
+        child: isDesktop ? body : SafeArea(bottom: false, child: body),
       ),
     );
   }
@@ -686,4 +719,58 @@ class const _HorizontalDragStartListener({
   @override
   MultiDragGestureRecognizer createRecognizer() =>
       HorizontalMultiDragGestureRecognizer(debugOwner: this);
+}
+
+/// The scroll offset that centers the tab starting at [start] with the given
+/// [extent] (which includes the gap after it) in the [viewport].
+double _centeredOffset(double start, double extent, double viewport) =>
+    start + (extent - _tabGap) / 2 - viewport / 2;
+
+/// Snaps the mobile tab list to a centered tab, like [PageScrollPhysics] but
+/// for tabs narrower than the viewport.
+class _SnapScrollPhysics extends ScrollPhysics {
+  final double Function() extent;
+
+  const new({required this.extent, super.parent});
+
+  @override
+  _SnapScrollPhysics applyTo(ScrollPhysics? ancestor) =>
+      _SnapScrollPhysics(extent: extent, parent: buildParent(ancestor));
+
+  @override
+  Simulation? createBallisticSimulation(
+    ScrollMetrics position,
+    double velocity,
+  ) {
+    if ((velocity <= 0 && position.pixels <= position.minScrollExtent) ||
+        (velocity >= 0 && position.pixels >= position.maxScrollExtent)) {
+      return super.createBallisticSimulation(position, velocity);
+    }
+
+    final tolerance = toleranceFor(position);
+    final extent = this.extent();
+    final offset = _centeredOffset(0, extent, position.viewportDimension);
+    var index = (position.pixels - offset) / extent;
+    if (velocity < -tolerance.velocity) {
+      index -= 0.5;
+    } else if (velocity > tolerance.velocity) {
+      index += 0.5;
+    }
+    final target = (index.roundToDouble() * extent + offset).clamp(
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
+    if ((target - position.pixels).abs() < tolerance.distance) return null;
+
+    return ScrollSpringSimulation(
+      spring,
+      position.pixels,
+      target,
+      velocity,
+      tolerance: tolerance,
+    );
+  }
+
+  @override
+  bool get allowImplicitScrolling => false;
 }
