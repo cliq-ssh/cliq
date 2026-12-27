@@ -7,6 +7,7 @@ import 'package:cliq/modules/session/model/session.model.dart';
 import 'package:cliq/modules/session/page/generic_session.page.dart';
 import 'package:cliq/modules/session/provider/session.provider.dart';
 import 'package:cliq/modules/session/provider/terminal_zoom.provider.dart';
+import 'package:cliq/modules/session/ui/terminal_accessory_bar.dart';
 import 'package:cliq/modules/session/worker/terminal_backend.dart';
 import 'package:cliq/modules/settings/extension/custom_terminal_theme.extension.dart';
 import 'package:cliq/modules/settings/model/keyboard_shortcuts.model.dart';
@@ -280,28 +281,41 @@ class _SshSessionPageState extends ConsumerState<SshSessionPage>
           );
         }
 
+        final Widget terminal = Stack(
+          fit: .expand,
+          children: [
+            TerminalView(
+              shortcuts: {
+                activatorOf(.terminalCopy): const CopyIntent(),
+                activatorOf(.terminalPaste): const PasteIntent(),
+              },
+              controller: controller,
+              focusNode: focusNode,
+              theme: baseTheme.copyWith(
+                fontFamily: typography.fontFamily,
+                fontSize: fontSize,
+              ),
+            ),
+            if (resizeIndicator.value case final size?)
+              buildResizeIndicator(size),
+          ],
+        );
+
         return SizedBox.expand(
           child: ColoredBox(
             color: effectiveTerminalTheme.background,
-            child: Stack(
-              fit: .expand,
-              children: [
-                TerminalView(
-                  shortcuts: {
-                    activatorOf(.terminalCopy): const CopyIntent(),
-                    activatorOf(.terminalPaste): const PasteIntent(),
-                  },
-                  controller: controller,
-                  focusNode: focusNode,
-                  theme: baseTheme.copyWith(
-                    fontFamily: typography.fontFamily,
-                    fontSize: fontSize,
-                  ),
-                ),
-                if (resizeIndicator.value case final size?)
-                  buildResizeIndicator(size),
-              ],
-            ),
+            child: PlatformUtils.isMobile
+                ? Column(
+                    children: [
+                      Expanded(child: terminal),
+                      TerminalAccessoryBar(
+                        controller: controller,
+                        focusNode: focusNode,
+                        backgroundColor: effectiveTerminalTheme.background,
+                      ),
+                    ],
+                  )
+                : terminal,
           ),
         );
       },

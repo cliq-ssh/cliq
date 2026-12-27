@@ -621,12 +621,13 @@ class NavigationShellState extends ConsumerState<NavigationShell>
             // lifted above the keyboard, so it stays visible while typing.
             // FScaffold's resizeToAvoidBottomInset keeps the footer behind it
             : Builder(
-                builder: (context) => Padding(
-                  padding: .only(
-                    bottom: MediaQuery.viewInsetsOf(context).bottom,
-                  ),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(color: headerColor),
+                // the color also fills the area behind the keyboard
+                builder: (context) => DecoratedBox(
+                  decoration: BoxDecoration(color: headerColor),
+                  child: Padding(
+                    padding: .only(
+                      bottom: MediaQuery.viewInsetsOf(context).bottom,
+                    ),
                     child: SafeArea(top: false, child: buildHeader()),
                   ),
                 ),
