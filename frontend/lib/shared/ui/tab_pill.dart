@@ -7,6 +7,7 @@ import 'package:cliq/shared/provider/window_scope.provider.dart';
 import 'package:cliq/shared/ui/hover_builder.dart';
 import 'package:cliq/shared/ui/navigation/navigation_shell.dart';
 import 'package:cliq/shared/ui/zoom_in_animation.dart';
+import 'package:cliq/shared/utils/platform_utils.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -223,7 +224,9 @@ class const TabPill({
 
     return buildPopoverMenu(
       child: FTappable(
-        style: const .delta(motion: FTappableMotion.none),
+        style: PlatformUtils.isDesktop
+            ? const .delta(motion: FTappableMotion.none)
+            : const .context(),
         onPress: select,
         onSecondaryPress: () =>
             isRenaming.value ? null : popoverController.toggle(),
