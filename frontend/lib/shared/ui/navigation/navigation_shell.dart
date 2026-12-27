@@ -596,13 +596,21 @@ class NavigationShellState extends ConsumerState<NavigationShell>
       );
     }
 
-    buildHeader() {
+    // [paintBackground] is false when a parent already paints [headerColor],
+    // as it is translucent and would otherwise be painted twice
+    buildHeader({bool paintBackground = true}) {
       return FTheme(
         key: const ValueKey('navigation_header_theme'),
         data: headerTheme,
-        child: buildHeaderChild(headerColor),
+        child: buildHeaderChild(paintBackground ? headerColor : null),
       );
     }
+
+    // status bar and navigation bar icons readable on the navigation color
+    final systemOverlayStyle = headerTheme.colors.systemOverlayStyle.copyWith(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: Colors.transparent,
+    );
 
     final Widget body = Stack(
       children: [
@@ -620,6 +628,10 @@ class NavigationShellState extends ConsumerState<NavigationShell>
       child: FScaffold(
         childPad: false,
         resizeToAvoidBottomInset: false,
+        // on mobile, the tab bar draws its own top border in the header theme
+        scaffoldStyle: isDesktop
+            ? const .context()
+            : const .delta(footerDecoration: .value(BoxDecoration())),
         // on mobile, the tab bar is at the bottom for easy access
         header: isDesktop ? buildHeader() : null,
         footer: isDesktop
@@ -628,17 +640,43 @@ class NavigationShellState extends ConsumerState<NavigationShell>
             // FScaffold's resizeToAvoidBottomInset keeps the footer behind it
             : Builder(
                 // the color also fills the area behind the keyboard
-                builder: (context) => DecoratedBox(
-                  decoration: BoxDecoration(color: headerColor),
-                  child: Padding(
-                    padding: .only(
-                      bottom: MediaQuery.viewInsetsOf(context).bottom,
+                builder: (context) => AnnotatedRegion(
+                  value: systemOverlayStyle,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(color: headerColor),
+                    child: Padding(
+                      padding: .only(
+                        bottom: MediaQuery.viewInsetsOf(context).bottom,
+                      ),
+                      child: SafeArea(
+                        top: false,
+                        child: buildHeader(paintBackground: false),
+                      ),
                     ),
-                    child: SafeArea(top: false, child: buildHeader()),
                   ),
                 ),
               ),
-        child: isDesktop ? body : SafeArea(bottom: false, child: body),
+        child: isDesktop
+            ? body
+            : Column(
+                children: [
+                  // the status bar area takes the navigation color as well
+                  AnnotatedRegion(
+                    value: systemOverlayStyle,
+                    child: Container(
+                      height: MediaQuery.paddingOf(context).top,
+                      color: headerColor,
+                    ),
+                  ),
+                  Expanded(
+                    child: MediaQuery.removePadding(
+                      context: context,
+                      removeTop: true,
+                      child: body,
+                    ),
+                  ),
+                ],
+              ),
       ),
     );
   }
