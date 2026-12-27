@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:cliq/modules/connections/model/connection_full.model.dart';
 import 'package:cliq/modules/connections/provider/connection.provider.dart';
 import 'package:cliq/modules/connections/ui/connection_icon.dart';
@@ -27,6 +29,12 @@ class const NewTabPage({super.key, required final String tabId})
     final connections = ref.watch(connectionProvider);
     final filterController = useTextEditingController();
     final filterFocusNode = useFocusNode();
+    final filterText = useListenableSelector(
+      filterController,
+      () => filterController.text,
+    );
+    final selectedIndex = useValueNotifier(0, [filterText]);
+    useListenable(selectedIndex);
 
     // focus the filter whenever this tab is shown
     final windowId = ref.watch(currentWindowIdProvider);
@@ -74,6 +82,22 @@ class const NewTabPage({super.key, required final String tabId})
     openConnection(ConnectionFull connection) => open(
       ref.read(sessionProvider.notifier).create(connection, sftp: sftp.value),
     );
+
+    itemActions(String text) {
+      return [
+        if (showLocal(text)) openLocal,
+        for (final connection in filter(text)) () => openConnection(connection),
+      ];
+    }
+
+    // switching the session type can hide the last selected item
+    selectedOf(int count) => min(selectedIndex.value, count - 1);
+
+    moveSelection(int offset) {
+      final count = itemActions(filterController.text).length;
+      if (count == 0) return;
+      selectedIndex.value = (selectedOf(count) + offset) % count;
+    }
 
     toggleSessionType() => sftp.value = !sftp.value;
 
@@ -124,6 +148,12 @@ class const NewTabPage({super.key, required final String tabId})
                               bindings: {
                                 const SingleActivator(LogicalKeyboardKey.tab):
                                     toggleSessionType,
+                                if (keyboardShortcuts) ...{
+                                  const SingleActivator(.arrowUp): () =>
+                                      moveSelection(-1),
+                                  const SingleActivator(.arrowDown): () =>
+                                      moveSelection(1),
+                                },
                               },
                               child: FTextField(
                                 control: .managed(controller: filterController),
@@ -131,10 +161,9 @@ class const NewTabPage({super.key, required final String tabId})
                                 hint: 'common.filter'.tr(),
                                 autofocus: true,
                                 onSubmit: (text) {
-                                  if (showLocal(text)) return openLocal();
-                                  final filtered = filter(text);
-                                  if (filtered.isNotEmpty) {
-                                    openConnection(filtered.first);
+                                  final actions = itemActions(text);
+                                  if (actions.isNotEmpty) {
+                                    actions[selectedOf(actions.length)]();
                                   }
                                 },
                                 prefixBuilder: (_, _, _) => IconTheme(
@@ -172,15 +201,22 @@ class const NewTabPage({super.key, required final String tabId})
                     builder: (context, value, _) {
                       final filtered = filter(value.text);
                       final isLocalShown = showLocal(value.text);
+                      final firstConnection = isLocalShown ? 1 : 0;
+                      final selected = selectedOf(
+                        firstConnection + filtered.length,
+                      );
+                      isItemSelected(int index) =>
+                          keyboardShortcuts && index == selected;
+
                       final typeIcon = Icon(
                         sftp.value ? LucideIcons.folder : LucideIcons.terminal,
                       );
 
-                      buildSuffix({required bool isFirst}) => Row(
+                      buildSuffix({required bool isSelected}) => Row(
                         mainAxisSize: .min,
                         spacing: 8,
                         children: [
-                          if (isFirst && keyboardShortcuts)
+                          if (isSelected)
                             ShortcutInfo(shortcut: KeyboardShortcut(.enter)),
                           typeIcon,
                         ],
@@ -191,9 +227,27 @@ class const NewTabPage({super.key, required final String tabId})
                         children: [
                           if (isLocalShown || filtered.isNotEmpty)
                             FTileGroup(
+                              style: .delta(
+                                tileStyles: .delta([
+                                  .all(
+                                    .delta(
+                                      contentDecoration: .delta([
+                                        .exact(
+                                          {.selected},
+                                          .shapeDelta(
+                                            color:
+                                                context.theme.colors.secondary,
+                                          ),
+                                        ),
+                                      ]),
+                                    ),
+                                  ),
+                                ]),
+                              ),
                               children: [
                                 if (isLocalShown)
                                   .tile(
+                                    selected: isItemSelected(0),
                                     prefix: ConnectionIcon.local(
                                       icon: sftp.value
                                           ? LucideIcons.folder
@@ -202,13 +256,19 @@ class const NewTabPage({super.key, required final String tabId})
                                       padding: 8,
                                       borderRadius: 12,
                                     ),
-                                    suffix: buildSuffix(isFirst: true),
+                                    suffix: buildSuffix(
+                                      isSelected: isItemSelected(0),
+                                    ),
                                     title: Text('tabs.local'.tr()),
                                     subtitle: Text(localSubtitle.tr()),
                                     onPress: openLocal,
                                   ),
-                                for (final connection in filtered)
+                                for (final (index, connection)
+                                    in filtered.indexed)
                                   .tile(
+                                    selected: isItemSelected(
+                                      firstConnection + index,
+                                    ),
                                     prefix: ConnectionIcon.fromConnection(
                                       connection,
                                       size: 20,
@@ -216,9 +276,9 @@ class const NewTabPage({super.key, required final String tabId})
                                       borderRadius: 12,
                                     ),
                                     suffix: buildSuffix(
-                                      isFirst:
-                                          !isLocalShown &&
-                                          connection == filtered.first,
+                                      isSelected: isItemSelected(
+                                        firstConnection + index,
+                                      ),
                                     ),
                                     title: Text(connection.label),
                                     subtitle: Text(
