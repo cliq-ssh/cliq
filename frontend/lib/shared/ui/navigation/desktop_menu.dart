@@ -3,12 +3,13 @@ import 'dart:io';
 import 'package:cliq/main.dart';
 import 'package:cliq/modules/session/provider/terminal_zoom.provider.dart';
 import 'package:cliq/modules/settings/model/keyboard_shortcuts.model.dart';
+import 'package:cliq/shared/hook/use_feature.dart';
+import 'package:cliq/shared/model/app_feature.model.dart';
 import 'package:cliq/shared/model/tab.model.dart';
 import 'package:cliq/shared/provider/store.provider.dart';
 import 'package:cliq/shared/provider/tab.provider.dart';
 import 'package:cliq/shared/provider/window_scope.provider.dart';
 import 'package:cliq/shared/ui/navigation/navigation_shell.dart';
-import 'package:cliq/shared/utils/build_metadata.dart';
 import 'package:cliq/shared/utils/constants.dart';
 import 'package:cliq/shared/utils/platform_utils.dart';
 import 'package:cliq_split_view/cliq_split_view.dart';
@@ -16,6 +17,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flterm/flterm.dart' show CopyIntent, PasteIntent, TerminalView;
 import 'package:flutter/services.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:multiview_desktop/multiview_desktop.dart';
 
@@ -57,20 +59,9 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
     _navigationShell = NavigationShell.of(context);
     _tabNotifier = ref.read(tabProvider.notifier);
 
-    if (BuildMetadata.has(.keyboardShortcuts) && !_isMac) {
+    if (AppFeature.keyboardShortcuts.isEnabled && !_isMac) {
       HardwareKeyboard.instance.addHandler(_handleKeyEvent);
     }
-
-    if (!PlatformUtils.isDesktop) return;
-
-    MultiViewDesktop.setMenuItems([
-      if (BuildMetadata.has(.multiWindow))
-        .new(
-          title: 'shortcuts.actions.new_window'.tr(),
-          onPressed: _openNewWindow,
-        ),
-      .new(title: 'shortcuts.actions.new_tab'.tr(), onPressed: _openNewTab),
-    ]);
   }
 
   @override
@@ -84,6 +75,20 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
   @override
   Widget build(BuildContext context) {
     final shortcuts = useStore(.shortcuts);
+    // the menus are rebuilt below, the dock menu here
+    final multiWindow = useFeature(.multiWindow);
+    useEffect(() {
+      if (!PlatformUtils.isDesktop) return null;
+      MultiViewDesktop.setMenuItems([
+        if (multiWindow)
+          .new(
+            title: 'shortcuts.actions.new_window'.tr(),
+            onPressed: _openNewWindow,
+          ),
+        .new(title: 'shortcuts.actions.new_tab'.tr(), onPressed: _openNewTab),
+      ]);
+      return null;
+    }, [multiWindow]);
     // rebuild when switching tabs
     ref.watch(tabProvider);
 
@@ -374,7 +379,7 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
             _buildShortcutItem(type: .closeTab, onSelected: _closeTab),
           ],
         ),
-        if (BuildMetadata.has(.multiWindow))
+        if (AppFeature.multiWindow.isEnabled)
           PlatformMenuItemGroup(
             members: [
               _buildShortcutItem(type: .newWindow, onSelected: _openNewWindow),

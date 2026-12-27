@@ -5,6 +5,7 @@ import 'package:cliq/modules/settings/model/app_theme/app_theme.model.dart';
 import 'package:cliq/modules/settings/model/keyboard_shortcuts.model.dart';
 import 'package:cliq/modules/settings/model/terminal_typography.model.dart';
 import 'package:cliq/shared/data/database.dart';
+import 'package:cliq/shared/model/app_feature.model.dart';
 import 'package:cliq/shared/ui/entity_card_view.dart';
 import 'package:cliq_api/cliq_api.dart';
 import 'package:flterm/flterm.dart';
@@ -18,6 +19,16 @@ const CursorStyle defaultCursorShape = .bar;
 
 enum StoreKey<T> {
   developerMode<bool>('developer_mode', type: bool, defaultValue: kDebugMode),
+
+  /// The toggleable [AppFeature]s the user switched, the others have their
+  /// default.
+  features<Map<AppFeature, bool>>(
+    'features',
+    type: AppFeature,
+    defaultFactory: _defaultFeaturesFactory,
+    fromValue: _featuresFromValue,
+    toValue: _featuresToValue,
+  ),
   databaseEncryptionKey<String?>(
     'database_encryption_key',
     type: String,
@@ -227,6 +238,17 @@ enum StoreKey<T> {
     if (fontSize == null || fontFamily == null) return null;
     return TerminalTypography(fontFamily: fontFamily, fontSize: fontSize);
   }
+
+  static Map<AppFeature, bool> _defaultFeaturesFactory() => {
+    for (final feature in AppFeature.experimentals)
+      feature: feature.defaultEnabled,
+  };
+
+  static String? _featuresToValue(Map<AppFeature, bool>? states) =>
+      states != null ? AppFeature.toJson(states) : null;
+
+  static Map<AppFeature, bool>? _featuresFromValue(String? value) =>
+      value != null ? AppFeature.fromJson(value) : null;
 
   static KeyboardShortcuts _defaultShortcutsFactory() =>
       KeyboardShortcuts.platformDefaults;

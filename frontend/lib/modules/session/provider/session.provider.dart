@@ -15,6 +15,7 @@ import 'package:cliq/modules/settings/model/known_host_error.model.dart';
 import 'package:cliq/modules/settings/provider/known_host_service.provider.dart';
 import 'package:cliq/shared/data/database.dart';
 import 'package:cliq/shared/data/store.dart';
+import 'package:cliq/shared/model/app_feature.model.dart';
 import 'package:cliq/shared/utils/build_metadata.dart';
 import 'package:flterm/flterm.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -67,7 +68,7 @@ class SessionNotifier extends Notifier<SessionState> {
     required VoidCallback onExit,
   }) {
     // macOS App Sandbox can't spawn a shell
-    if (!BuildMetadata.has(.localTerminal)) {
+    if (!AppFeature.localTerminal.isEnabled) {
       setError(session.id, 'Local terminals are not supported in this build');
       return null;
     }
@@ -110,7 +111,7 @@ class SessionNotifier extends Notifier<SessionState> {
   /// Opens the files of this machine for the local [session].
   LocalFsHandle? connectLocalFiles(SshSession session) {
     // macOS App Sandbox only sees its own container
-    if (!BuildMetadata.has(.localFiles)) {
+    if (!AppFeature.localFiles.isEnabled) {
       setError(session.id, 'Local files are not supported in this build');
       return null;
     }

@@ -2,6 +2,7 @@ import 'package:cliq/modules/session/page/sftp_session.page.dart';
 import 'package:cliq/modules/session/page/ssh_session.page.dart';
 import 'package:cliq/modules/session/provider/session.provider.dart';
 import 'package:cliq/modules/session/ui/session_pane_header.dart';
+import 'package:cliq/shared/hook/use_feature.dart';
 import 'package:cliq/shared/model/tab.model.dart';
 import 'package:cliq/shared/ui/tab_drag.dart';
 import 'package:cliq_drag/cliq_drag.dart';
@@ -21,6 +22,8 @@ class const SplitSessionPage({super.key, required final Tab tab})
     if (controller == null) return const SizedBox.shrink();
 
     final colors = context.theme.colors;
+    // panes are dragged natively, between windows
+    final multiWindow = useFeature(.multiWindow);
 
     final splitView = SplitView<String>(
       key: splitKey,
@@ -50,11 +53,17 @@ class const SplitSessionPage({super.key, required final Tab tab})
         SplitPaneDragData<String>(:final item) => item,
         _ => null,
       },
-      dragBuilder: (data, header) => TabDragSource(data: data, child: header),
+      // a Draggable of this window otherwise
+      dragBuilder: multiWindow
+          ? (data, header) => TabDragSource(data: data, child: header)
+          : null,
       // replacing a session would close it, only swapping is fine
       canDrop: (target, item, zone) =>
           zone != .center || controller.contains(item),
     );
+
+    // the split view takes the drags of this window itself
+    if (!multiWindow) return splitView;
 
     return DropRegion(
       onMove: (data, position) =>

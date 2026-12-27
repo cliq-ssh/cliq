@@ -4,7 +4,9 @@ import 'dart:math';
 import 'package:cliq/modules/session/hook/use_ssh_session.dart';
 import 'package:cliq/modules/session/provider/session.provider.dart';
 import 'package:cliq/modules/settings/model/keyboard_shortcut.model.dart';
+import 'package:cliq/shared/hook/use_feature.dart';
 import 'package:cliq/shared/hook/use_navigation_theme.dart';
+import 'package:cliq/shared/model/app_feature.model.dart';
 import 'package:cliq/shared/model/tab.model.dart';
 import 'package:cliq/shared/provider/tab.provider.dart';
 import 'package:cliq/shared/provider/window_scope.provider.dart';
@@ -14,11 +16,11 @@ import 'package:cliq/shared/ui/navigation/desktop_menu.dart';
 import 'package:cliq/shared/ui/shortcut_info.dart';
 import 'package:cliq/shared/ui/tab_drag.dart';
 import 'package:cliq/shared/ui/tab_pill.dart';
-import 'package:cliq/shared/utils/build_metadata.dart';
 import 'package:cliq/shared/utils/platform_utils.dart';
 import 'package:cliq_drag/cliq_drag.dart';
 import 'package:cliq_split_view/cliq_split_view.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:forui_hooks/forui_hooks.dart';
@@ -57,6 +59,9 @@ class NavigationShellState extends ConsumerState<NavigationShell>
     final windowId = ref.watch(currentWindowIdProvider);
     final desktopMenuKey = useMemoized(() => GlobalKey<DesktopMenuState>());
     final isDesktop = PlatformUtils.isDesktop;
+    // tabs and panes are dragged natively, between windows
+    final multiWindow = useFeature(.multiWindow);
+    final splitView = useFeature(.splitView);
 
     // delayed until post frame
     final menuReady = useState(false);
@@ -279,6 +284,29 @@ class NavigationShellState extends ConsumerState<NavigationShell>
       return (windowTabs.length, start + end);
     }
 
+    /// Lets a tab be dragged into a split view of this window, see
+    /// [_HorizontalDragStartListener].
+    Widget buildSplitDraggable(Tab tab, Widget pill) {
+      if (!splitView || !tab.content.canSplit || tab.isSplit) {
+        return pill;
+      }
+
+      return Draggable<Tab>(
+        data: tab,
+        affinity: .vertical,
+        dragAnchorStrategy: pointerDragAnchorStrategy,
+        feedback: FractionalTranslation(
+          translation: const Offset(-0.5, -0.5),
+          child: SizedBox(
+            width: _maxTabWidth,
+            height: 34,
+            child: TabPill(tab: tab, selected: true),
+          ),
+        ),
+        child: pill,
+      );
+    }
+
     buildTabList() {
       return Flexible(
         child: SizedBox(
@@ -354,13 +382,20 @@ class NavigationShellState extends ConsumerState<NavigationShell>
                               widget.shell.currentIndex == _sessionBranchIndex,
                         );
 
-                        return ReorderableDragStartListener(
-                          key: ValueKey(tab.id),
-                          index: index,
-                          enabled: !BuildMetadata.has(.multiWindow),
-                          child: Padding(
+                        if (multiWindow) {
+                          // reordered by the drop region of the header
+                          return Padding(
+                            key: ValueKey(tab.id),
                             padding: const .only(right: _tabGap),
                             child: TabDragSource(data: tab, child: pill),
+                          );
+                        }
+                        return _HorizontalDragStartListener(
+                          key: ValueKey(tab.id),
+                          index: index,
+                          child: Padding(
+                            padding: const .only(right: _tabGap),
+                            child: buildSplitDraggable(tab, pill),
                           ),
                         );
                       },
@@ -382,117 +417,132 @@ class NavigationShellState extends ConsumerState<NavigationShell>
     }
 
     buildHeaderChild(Color? backgroundColor) {
-      // tabs of other windows and panes can be dropped here
-      return DropRegion(
-        onMove: (data, position) {
-          final target = dropTargetAt(position.dx);
-          if (data is Tab && data.windowId == windowId) {
-            // reordered right away
-            final from = windowTabs.indexWhere((t) => t.id == data.id);
-            final to = target.$1 > from ? target.$1 - 1 : target.$1;
-            if (from >= 0 && from != to) {
-              ref.read(tabProvider.notifier).reorder(windowId, from, to);
-            }
-          } else {
-            dropTarget.value = target;
+      bool onMove(Object data, Offset position) {
+        final target = dropTargetAt(position.dx);
+        if (data is Tab && data.windowId == windowId) {
+          // reordered right away
+          final from = windowTabs.indexWhere((t) => t.id == data.id);
+          final to = target.$1 > from ? target.$1 - 1 : target.$1;
+          if (from >= 0 && from != to) {
+            ref.read(tabProvider.notifier).reorder(windowId, from, to);
           }
-          return true;
-        },
-        onLeave: () => dropTarget.value = null,
-        onDrop: (data) {
-          final index = dropTarget.value?.$1;
-          dropTarget.value = null;
-          if (index == null) return;
+        } else {
+          dropTarget.value = target;
+        }
+        return true;
+      }
 
-          final tabs = ref.read(tabProvider.notifier);
-          if (data is Tab) {
-            tabs.moveTab(data.id, windowId, index);
-            tabs.select(this, windowId, data.id);
-          } else if (data is SplitPaneDragData<String>) {
-            tabs.openPaneInNewTab(this, data, windowId: windowId, index: index);
-          }
-        },
-        builder: (context) {
-          return Container(
-            constraints: const .new(minHeight: 54 - 16),
-            foregroundDecoration: dropTarget.value == null
-                ? null
-                : BoxDecoration(
-                    color: context.theme.colors.primary.withValues(alpha: 0.1),
-                  ),
-            decoration: BoxDecoration(
-              color: backgroundColor,
-              border: Border(
-                bottom: BorderSide(
-                  color: context.theme.colors.border,
-                  width: 1,
+      void onLeave() => dropTarget.value = null;
+
+      void onDrop(Object data) {
+        final index = dropTarget.value?.$1;
+        dropTarget.value = null;
+        if (index == null) return;
+
+        final tabs = ref.read(tabProvider.notifier);
+        if (data is Tab) {
+          tabs.moveTab(data.id, windowId, index);
+          tabs.select(this, windowId, data.id);
+        } else if (data is SplitPaneDragData<String>) {
+          tabs.openPaneInNewTab(this, data, windowId: windowId, index: index);
+        }
+      }
+
+      Widget buildHeaderContent(BuildContext context) {
+        return Container(
+          constraints: const .new(minHeight: 54 - 16),
+          foregroundDecoration: dropTarget.value == null
+              ? null
+              : BoxDecoration(
+                  color: context.theme.colors.primary.withValues(alpha: 0.1),
                 ),
-              ),
+          decoration: BoxDecoration(
+            color: backgroundColor,
+            border: Border(
+              bottom: BorderSide(color: context.theme.colors.border, width: 1),
             ),
-            child: Stack(
-              children: [
-                if (dropTarget.value case (_, final x)?)
-                  Positioned(
-                    left: x - _tabGap / 2 - 1,
-                    top: _tabGap,
-                    bottom: _tabGap,
-                    width: 2,
-                    child: ColoredBox(color: context.theme.colors.primary),
-                  ),
+          ),
+          child: Stack(
+            children: [
+              if (dropTarget.value case (_, final x)?)
+                Positioned(
+                  left: x - _tabGap / 2 - 1,
+                  top: _tabGap,
+                  bottom: _tabGap,
+                  width: 2,
+                  child: ColoredBox(color: context.theme.colors.primary),
+                ),
 
-                if (PlatformUtils.isDesktop)
-                  Positioned.fill(
-                    child: DragToMoveArea(
-                      child: GestureDetector(
-                        behavior: .opaque,
-                        onDoubleTap: () => toggleMaximize(),
-                      ),
+              if (PlatformUtils.isDesktop)
+                Positioned.fill(
+                  child: DragToMoveArea(
+                    child: GestureDetector(
+                      behavior: .opaque,
+                      onDoubleTap: () => toggleMaximize(),
                     ),
                   ),
+                ),
 
-                Padding(
-                  padding:
-                      (Platform.isMacOS
-                              ? kMacOSNavigationPadding
-                              : EdgeInsets.zero)
-                          .add(const .all(8)),
-                  child: FTooltipGroup(
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Row(
-                            children: [
-                              if (isDesktop && !Platform.isMacOS)
-                                buildMenuTab(),
-                              Padding(
-                                padding: const .only(right: _tabGap),
-                                child: CliqTooltip(
-                                  text: Text('common.dashboard'.tr()),
-                                  child: FButton.icon(
-                                    variant: .ghost,
-                                    selected:
-                                        widget.shell.currentIndex ==
-                                        _dashboardBranchIndex,
-                                    onPress: goToDashboardBranch,
-                                    child: const Icon(LucideIcons.home),
-                                  ),
+              Padding(
+                padding:
+                    (Platform.isMacOS
+                            ? kMacOSNavigationPadding
+                            : EdgeInsets.zero)
+                        .add(const .all(8)),
+                child: FTooltipGroup(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Row(
+                          children: [
+                            if (isDesktop && !Platform.isMacOS) buildMenuTab(),
+                            Padding(
+                              padding: const .only(right: _tabGap),
+                              child: CliqTooltip(
+                                text: Text('common.dashboard'.tr()),
+                                child: FButton.icon(
+                                  variant: .ghost,
+                                  selected:
+                                      widget.shell.currentIndex ==
+                                      _dashboardBranchIndex,
+                                  onPress: goToDashboardBranch,
+                                  child: const Icon(LucideIcons.home),
                                 ),
                               ),
-                              buildTabList(),
-                              buildNewTabButton(),
-                            ],
-                          ),
+                            ),
+                            buildTabList(),
+                            buildNewTabButton(),
+                          ],
                         ),
-                        if (isDesktop && !Platform.isMacOS)
-                          buildCustomNavigationButtons(),
-                      ],
-                    ),
+                      ),
+                      if (isDesktop && !Platform.isMacOS)
+                        buildCustomNavigationButtons(),
+                    ],
                   ),
                 ),
-              ],
-            ),
-          );
-        },
+              ),
+            ],
+          ),
+        );
+      }
+
+      // tabs of other windows and panes can be dropped here
+      if (multiWindow) {
+        return DropRegion(
+          onMove: onMove,
+          onLeave: onLeave,
+          onDrop: onDrop,
+          builder: buildHeaderContent,
+        );
+      }
+
+      // a pane of a split view dropped here gets its own tab again
+      return DragTarget<SplitPaneDragData<String>>(
+        // the pane's feedback starts at the pointer
+        onMove: (details) => onMove(details.data, details.offset),
+        onLeave: (_) => onLeave(),
+        onAcceptWithDetails: (details) => onDrop(details.data),
+        builder: (context, _, _) => buildHeaderContent(context),
       );
     }
 
@@ -618,4 +668,17 @@ class NavigationShellState extends ConsumerState<NavigationShell>
         },
     ];
   }
+}
+
+/// Starts reordering a tab only by a horizontal drag, so a vertical one can
+/// drag it into a split view. Only without [AppFeature.multiWindow], which
+/// drags tabs natively instead.
+class const _HorizontalDragStartListener({
+  super.key,
+  required super.index,
+  required super.child,
+}) extends ReorderableDragStartListener {
+  @override
+  MultiDragGestureRecognizer createRecognizer() =>
+      HorizontalMultiDragGestureRecognizer(debugOwner: this);
 }

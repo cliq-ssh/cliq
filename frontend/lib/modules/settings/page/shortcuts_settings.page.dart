@@ -2,10 +2,10 @@ import 'package:cliq/modules/settings/model/keyboard_shortcut.model.dart';
 import 'package:cliq/modules/settings/model/keyboard_shortcuts.model.dart';
 import 'package:cliq/modules/settings/page/abstract_settings_page.dart';
 import 'package:cliq/shared/data/store.dart';
+import 'package:cliq/shared/hook/use_feature.dart';
 import 'package:cliq/shared/provider/store.provider.dart';
 import 'package:cliq/shared/ui/cliq_tooltip.dart';
 import 'package:cliq/shared/ui/shortcut_info.dart';
-import 'package:cliq/shared/utils/build_metadata.dart';
 import 'package:cliq_grid/cliq_grid.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' hide Router;
 import 'package:easy_localization/easy_localization.dart';
@@ -33,6 +33,8 @@ class const ShortcutsSettingsPage({super.key}) extends AbstractSettingsPage {
   @override
   Widget buildBody(BuildContext context, WidgetRef ref) {
     final shortcuts = useStore(.shortcuts);
+    final multiWindow = useFeature(.multiWindow);
+    final splitView = useFeature(.splitView);
 
     final filterController = useTextEditingController();
     final filterText = useValueListenable(filterController).text
@@ -195,11 +197,10 @@ class const ShortcutsSettingsPage({super.key}) extends AbstractSettingsPage {
 
     bool matchesFilter(KeyboardShortcutType type) {
       // there's no window to act on without multiple windows
-      if (!BuildMetadata.has(.multiWindow) &&
-          (type == .newWindow || type == .closeWindow)) {
+      if (!multiWindow && (type == .newWindow || type == .closeWindow)) {
         return false;
       }
-      if (!BuildMetadata.has(.splitView) && type.group == .panes) return false;
+      if (!splitView && type.group == .panes) return false;
       if (filterText.isEmpty) return true;
 
       return type.getDisplayName().toLowerCase().contains(filterText) ||

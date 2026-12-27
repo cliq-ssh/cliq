@@ -1,9 +1,9 @@
 import 'package:cliq/modules/session/model/session.model.dart';
 import 'package:cliq/modules/session/provider/session.provider.dart';
+import 'package:cliq/shared/model/app_feature.model.dart';
 import 'package:cliq/shared/model/tab.model.dart';
 import 'package:cliq/shared/model/tab.state.dart';
 import 'package:cliq/shared/ui/navigation/navigation_shell.dart';
-import 'package:cliq/shared/utils/build_metadata.dart';
 import 'package:cliq_split_view/cliq_split_view.dart';
 import 'package:flutter/widgets.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -30,7 +30,7 @@ class TabNotifier extends Notifier<TabState> {
       // focus the first tab of this content instead
       final firstTab = state.tabs.firstWhere((t) => t.content == content);
 
-      if (BuildMetadata.has(.multiWindow)) {
+      if (AppFeature.multiWindow.isEnabled) {
         final win = MultiViewDesktop.fromId(firstTab.windowId);
         if (!win.isFocused()) win.focus();
       }

@@ -1,7 +1,7 @@
+import 'package:cliq/shared/hook/use_feature.dart';
 import 'package:cliq/shared/model/tab.model.dart';
 import 'package:cliq/shared/provider/tab_drag.provider.dart';
 import 'package:cliq/shared/ui/tab_pill.dart';
-import 'package:cliq/shared/utils/build_metadata.dart';
 import 'package:cliq_drag/cliq_drag.dart';
 import 'package:cliq_split_view/cliq_split_view.dart';
 import 'package:flutter/widgets.dart';
@@ -16,10 +16,10 @@ class const TabDragSource({
   super.key,
   required final Object data,
   required final Widget child,
-}) extends ConsumerWidget {
+}) extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!BuildMetadata.has(.multiWindow)) return child;
+    if (!useFeature(.multiWindow)) return child;
     final cardDecoration =
         context.theme.cardStyle.decoration as ShapeDecoration;
 

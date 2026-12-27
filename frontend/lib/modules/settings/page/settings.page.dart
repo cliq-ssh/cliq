@@ -1,6 +1,7 @@
 import 'package:cliq/modules/settings/page/abstract_settings_page.dart';
 import 'package:cliq/modules/settings/page/appearance_settings.page.dart';
 import 'package:cliq/modules/settings/page/developer_settings.page.dart';
+import 'package:cliq/modules/settings/page/experimental_settings.page.dart';
 import 'package:cliq/modules/settings/page/i18n_settings.page.dart';
 import 'package:cliq/modules/settings/page/identities_settings.page.dart';
 import 'package:cliq/modules/settings/page/keys_settings.page.dart';
@@ -13,9 +14,10 @@ import 'package:cliq/modules/settings/page/terminal_settings.page.dart';
 import 'package:cliq/modules/settings/provider/sync.provider.dart';
 import 'package:cliq/modules/settings/ui/version_indicator.dart';
 import 'package:cliq/modules/vaults/provider/vault_service.provider.dart';
+import 'package:cliq/shared/hook/use_feature.dart';
+import 'package:cliq/shared/model/app_feature.model.dart';
 import 'package:cliq/shared/model/page_path.model.dart';
 import 'package:cliq/shared/provider/store.provider.dart';
-import 'package:cliq/shared/utils/build_metadata.dart';
 import 'package:cliq/shared/utils/commons.dart';
 import 'package:cliq_grid/cliq_grid.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -60,6 +62,7 @@ class const _SettingsOverview() extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final sync = ref.watch(syncProvider);
     final developerMode = useStore(.developerMode);
+    final keyboardShortcuts = useFeature(.keyboardShortcuts);
     final lastUpdated = useState<double?>(null);
 
     useEffect(() {
@@ -173,7 +176,7 @@ class const _SettingsOverview() extends HookConsumerWidget {
                             suffix: LucideIcons.chevronRight,
                             settingsPage: const I18nSettingsPage(),
                           ),
-                          if (BuildMetadata.has(.keyboardShortcuts))
+                          if (keyboardShortcuts)
                             buildSettingsTile(
                               prefix: LucideIcons.keyboard,
                               suffix: LucideIcons.chevronRight,
@@ -190,6 +193,13 @@ class const _SettingsOverview() extends HookConsumerWidget {
                               prefix: LucideIcons.hammer,
                               suffix: LucideIcons.chevronRight,
                               settingsPage: const DeveloperSettingsPage(),
+                            ),
+                          if (AppFeature.experimentals.isNotEmpty)
+                            buildSettingsTile(
+                              variant: .destructive,
+                              prefix: LucideIcons.zap,
+                              suffix: LucideIcons.chevronRight,
+                              settingsPage: const ExperimentalSettingsPage(),
                             ),
                         ],
                       ),

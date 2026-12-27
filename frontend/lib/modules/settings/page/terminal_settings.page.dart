@@ -11,6 +11,7 @@ import 'package:cliq/modules/settings/ui/color_scheme_browser_dialog.dart';
 import 'package:cliq/modules/settings/ui/create_or_edit_terminal_theme_sheet.dart';
 import 'package:cliq/modules/settings/ui/terminal_theme_card.dart';
 import 'package:cliq/shared/data/store.dart';
+import 'package:cliq/shared/hook/use_feature.dart';
 import 'package:cliq/shared/model/localized_exception.dart';
 import 'package:cliq/shared/provider/file_transfer.provider.dart';
 import 'package:cliq/shared/provider/store.provider.dart';
@@ -18,7 +19,6 @@ import 'package:cliq/shared/ui/cliq_tooltip.dart';
 import 'package:cliq/shared/ui/custom_toggle_tile.dart';
 import 'package:cliq/shared/ui/terminal_font_family_select.dart';
 import 'package:cliq/shared/ui/terminal_font_size_slider.dart';
-import 'package:cliq/shared/utils/build_metadata.dart';
 import 'package:cliq/shared/utils/commons.dart';
 import 'package:cliq/shared/utils/constants.dart';
 import 'package:cliq/shared/utils/platform_utils.dart';
@@ -68,6 +68,7 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
   @override
   Widget buildBody(BuildContext context, WidgetRef ref) {
     final breakpoint = useBreakpoint();
+    final localTerminal = useFeature(.localTerminal);
     final popoverController = useFPopoverController();
 
     final terminalThemes = ref.watch(terminalThemeProvider);
@@ -481,10 +482,10 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
 
             if (PlatformUtils.isDesktop)
               .tile(
-                enabled: BuildMetadata.has(.localTerminal),
+                enabled: localTerminal,
                 title: Text('settings.terminal.local_shell.title'.tr()),
                 subtitle: Text(
-                  BuildMetadata.has(.localTerminal)
+                  localTerminal
                       ? 'settings.terminal.local_shell.subtitle'.tr()
                       : 'settings.terminal.local_shell.sandboxed'.tr(),
                   overflow: .visible,
@@ -494,7 +495,7 @@ class const TerminalSettingsPage({super.key}) extends AbstractSettingsPage {
                   width: 200,
                   child: FTextField(
                     control: .managed(controller: localShellController),
-                    enabled: BuildMetadata.has(.localTerminal),
+                    enabled: localTerminal,
                     hint: LocalPtyHandle.defaultShell,
                     onSubmit: onLocalShellSubmit,
                   ),

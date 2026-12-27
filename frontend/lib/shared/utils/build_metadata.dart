@@ -1,6 +1,3 @@
-import 'package:cliq/shared/utils/platform_utils.dart';
-import 'package:flutter/services.dart';
-
 enum ReleaseChannel {
   dev,
   edge,
@@ -15,24 +12,6 @@ enum ReleaseChannel {
       _ => .dev,
     };
   }
-}
-
-/// Features that only some builds have, see [BuildMetadata.has].
-enum AppFeatures {
-  /// A shell on this machine, which needs a desktop platform and no App Sandbox.
-  localTerminal,
-
-  /// Browsing the files of this machine, which needs a desktop platform and no App Sandbox.
-  localFiles,
-
-  /// More than one window, each with its own tabs.
-  multiWindow,
-
-  /// Configurable keyboard shortcuts, which need a hardware keyboard.
-  keyboardShortcuts,
-
-  /// Sessions next to each other in one tab, which needs a large screen.
-  splitView,
 }
 
 class BuildMetadata {
@@ -66,13 +45,4 @@ class BuildMetadata {
 
   static const releaseChannelValue = _releaseChannelValue;
   static final releaseChannel = ReleaseChannel.parse(_releaseChannelValue);
-
-  /// Whether this build has the given [feature].
-  static bool has(AppFeatures feature) => switch (feature) {
-    .localTerminal => PlatformUtils.isDesktop && appFlavor != 'sandboxed',
-    .localFiles => PlatformUtils.isDesktop && appFlavor != 'sandboxed',
-    .multiWindow => PlatformUtils.isDesktop,
-    .keyboardShortcuts => PlatformUtils.isDesktop,
-    .splitView => PlatformUtils.isDesktop,
-  };
 }

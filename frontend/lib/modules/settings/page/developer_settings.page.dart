@@ -3,6 +3,7 @@ import 'package:cliq/modules/settings/provider/sync.provider.dart';
 import 'package:cliq/modules/vaults/provider/vault.provider.dart';
 import 'package:cliq/shared/data/database.dart';
 import 'package:cliq/shared/data/store.dart';
+import 'package:cliq/shared/model/app_feature.model.dart';
 import 'package:cliq/shared/provider/database.provider.dart';
 import 'package:cliq/shared/utils/build_metadata.dart';
 import 'package:cliq/shared/utils/commons.dart' show Commons;
@@ -19,8 +20,8 @@ class const DeveloperSettingsPage({super.key}) extends AbstractSettingsPage {
   @override
   Widget buildBody(BuildContext context, WidgetRef ref) {
     final sync = ref.read(syncProvider);
-    final features = AppFeatures.values
-        .where(BuildMetadata.has)
+    final features = AppFeature.values
+        .where((feature) => feature.isEnabled)
         .map((feature) => feature.name)
         .join(', ');
 

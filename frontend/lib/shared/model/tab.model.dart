@@ -2,8 +2,8 @@ import 'package:cliq/modules/session/page/sftp_session.page.dart';
 import 'package:cliq/modules/session/page/split_session.page.dart';
 import 'package:cliq/modules/session/page/ssh_session.page.dart';
 import 'package:cliq/modules/settings/page/settings.page.dart';
+import 'package:cliq/shared/model/app_feature.model.dart';
 import 'package:cliq/shared/page/new_tab.page.dart';
-import 'package:cliq/shared/utils/build_metadata.dart';
 import 'package:cliq_split_view/cliq_split_view.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 
@@ -61,7 +61,7 @@ class Tab({
       .newTab => NewTabPage(tabId: id),
       .settings => const SettingsPage(),
       .ssh ||
-      .sftp when BuildMetadata.has(.splitView) => SplitSessionPage(tab: this),
+      .sftp when AppFeature.splitView.isEnabled => SplitSessionPage(tab: this),
       .ssh => SshSessionPage(tab: this, sessionId: sessionId!),
       .sftp => SftpSessionPage(tab: this, sessionId: sessionId!),
     };

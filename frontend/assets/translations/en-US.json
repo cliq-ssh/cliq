@@ -135,6 +135,12 @@
     "report_issue_on_github": "Report issue on GitHub",
     "stacktrace": "Stacktrace"
   },
+  "features": {
+    "multiWindow": {
+      "description": "Open more windows, each with its own tabs, and drag tabs and panes between them or out into a new window.",
+      "title": "Multiple windows"
+    }
+  },
   "files": {
     "groups": {
       "settings_export": "Settings Export",
@@ -287,6 +293,9 @@
         "title": "Theme Mode"
       },
       "title": "Appearance"
+    },
+    "experimental": {
+      "title": "Experimental"
     },
     "import_error": {
       "encrypted": "The file could not be opened because it is encrypted",

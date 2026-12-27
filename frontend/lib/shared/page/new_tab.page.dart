@@ -4,12 +4,12 @@ import 'package:cliq/modules/connections/ui/connection_icon.dart';
 import 'package:cliq/modules/session/model/session.model.dart';
 import 'package:cliq/modules/session/provider/session.provider.dart';
 import 'package:cliq/modules/settings/model/keyboard_shortcut.model.dart';
+import 'package:cliq/shared/hook/use_feature.dart';
 import 'package:cliq/shared/provider/tab.provider.dart';
 import 'package:cliq/shared/provider/window_scope.provider.dart';
 import 'package:cliq/shared/ui/cliq_tooltip.dart';
 import 'package:cliq/shared/ui/session_type_switch.dart';
 import 'package:cliq/shared/ui/shortcut_info.dart';
-import 'package:cliq/shared/utils/build_metadata.dart';
 import 'package:cliq/shared/utils/text_utils.dart';
 import 'package:cliq_grid/cliq_grid.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -42,9 +42,10 @@ class const NewTabPage({super.key, required final String tabId})
 
     final sftp = useState(false);
 
-    final canOpenLocal = BuildMetadata.has(
-      sftp.value ? .localFiles : .localTerminal,
-    );
+    final localFiles = useFeature(.localFiles);
+    final localTerminal = useFeature(.localTerminal);
+    final keyboardShortcuts = useFeature(.keyboardShortcuts);
+    final canOpenLocal = sftp.value ? localFiles : localTerminal;
 
     filter(String text) =>
         connections.entities.where((c) => TextUtils.matches(c, text)).toList();
@@ -179,7 +180,7 @@ class const NewTabPage({super.key, required final String tabId})
                         mainAxisSize: .min,
                         spacing: 8,
                         children: [
-                          if (isFirst && BuildMetadata.has(.keyboardShortcuts))
+                          if (isFirst && keyboardShortcuts)
                             ShortcutInfo(shortcut: KeyboardShortcut(.enter)),
                           typeIcon,
                         ],
