@@ -35,6 +35,7 @@ const EdgeInsetsGeometry kMacOSNavigationPadding = .only(left: 80);
 const _tabGap = 8.0;
 const _minTabWidth = 80.0;
 const _maxTabWidth = 200.0;
+double get _tabHeight => PlatformUtils.isMobile ? 44 : 34;
 const _arrowWidth = 28.0;
 
 class NavigationShell extends StatefulHookConsumerWidget {
@@ -310,8 +311,12 @@ class NavigationShellState extends ConsumerState<NavigationShell>
           translation: const Offset(-0.5, -0.5),
           child: SizedBox(
             width: _maxTabWidth,
-            height: 34,
-            child: TabPill(tab: tab, selected: true),
+            height: _tabHeight,
+            child: TabPill(
+              tab: tab,
+              connectionIconSize: PlatformUtils.isMobile ? 18 : 14,
+              selected: true,
+            ),
           ),
         ),
         child: pill,
@@ -323,7 +328,7 @@ class NavigationShellState extends ConsumerState<NavigationShell>
         // on mobile, the tabs take all the space between dashboard and new tab
         fit: isDesktop ? .loose : .tight,
         child: SizedBox(
-          height: 34,
+          height: _tabHeight,
           child: LayoutBuilder(
             builder: (context, constraints) {
               final count = max(1, windowTabs.length);
@@ -402,6 +407,7 @@ class NavigationShellState extends ConsumerState<NavigationShell>
                         final tab = windowTabs[index];
                         final pill = TabPill(
                           tab: tab,
+                          connectionIconSize: PlatformUtils.isMobile ? 18 : 14,
                           selected:
                               tab.id == selectedTabId &&
                               widget.shell.currentIndex == _sessionBranchIndex,

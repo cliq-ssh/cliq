@@ -20,6 +20,7 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 class const TabPill({
   super.key,
   required final Tab tab,
+  final double connectionIconSize = 14,
   final bool selected = false,
 }) extends HookConsumerWidget {
   @override
@@ -149,13 +150,16 @@ class const TabPill({
           clipBehavior: .none,
           children: [
             if (session!.connection case final connection?)
-              ConnectionIcon.fromConnection(connection, size: 14)
+              ConnectionIcon.fromConnection(
+                connection,
+                size: connectionIconSize,
+              )
             else
               ConnectionIcon.local(
                 icon: session.type == .localFiles
                     ? LucideIcons.folder
                     : LucideIcons.terminal,
-                size: 14,
+                size: connectionIconSize,
               ),
             ?buildBadge(),
           ],
