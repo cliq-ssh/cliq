@@ -75,9 +75,14 @@ class NavigationShellState extends ConsumerState<NavigationShell>
 
     final session = useSshSession(ref, selectedTab?.sessionId);
     final sessions = ref.read(sessionProvider.notifier);
+    final isSplit = useListenableSelector(
+      selectedTab?.split,
+      () => selectedTab?.isSplit ?? false,
+    );
+
     final (headerColor, headerTheme) = useNavigationTheme(
       ref,
-      isSessionBranchActive ? session : null,
+      isSessionBranchActive && !isSplit ? session : null,
     );
     final shownSessionId = isSessionBranchActive
         ? selectedTab?.sessionId
