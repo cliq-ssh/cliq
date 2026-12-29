@@ -259,7 +259,7 @@ class EntityCardView<E extends Filterable> extends HookConsumerWidget {
         control: .managed(controller: popoverController),
         menu: [
           .group(children: [buildFilterSubmenu()]),
-          .group(children: [buildLayoutSubmenu()]),
+          if (!PlatformUtils.isMobile) .group(children: [buildLayoutSubmenu()]),
         ],
         builder: (_, controller, _) {
           return FButton.icon(
@@ -290,7 +290,8 @@ class EntityCardView<E extends Filterable> extends HookConsumerWidget {
               ],
             ),
           .group(children: [buildFilterSubmenu()]),
-          .group(children: [buildLayoutSubmenu()]),
+          // the grid is never shown on mobile
+          if (!PlatformUtils.isMobile) .group(children: [buildLayoutSubmenu()]),
         ],
         builder: (_, controller, _) {
           return FButton.icon(
