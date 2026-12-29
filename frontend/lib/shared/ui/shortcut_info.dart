@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:cliq/modules/settings/model/keyboard_shortcut.model.dart';
+import 'package:cliq/shared/utils/platform_utils.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
@@ -54,6 +55,9 @@ class ShortcutInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // no keyboard shortcuts on mobile
+    if (PlatformUtils.isMobile) return const SizedBox.shrink();
+
     const double padding = 4;
 
     _KeyDisplayInfo getKeyDisplayInfo(LogicalKeyboardKey? key) {
