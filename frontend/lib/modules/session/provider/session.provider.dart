@@ -29,6 +29,10 @@ class SessionNotifier extends Notifier<SessionState> {
   /// The id of the session shown in each window, by window id.
   final _shownSessionIds = <int, String>{};
 
+  /// The ids of the sessions with a connection in flight, so a page that is mounted again
+  /// (e.g. after moving its tab) does not open a second one.
+  final _connectingIds = <String>{};
+
   @override
   SessionState build() => const .initial();
 
@@ -136,24 +140,29 @@ class SessionNotifier extends Notifier<SessionState> {
     TerminalController terminal, {
     required VoidCallback onExit,
   }) async {
-    final worker = SshWorkerHandle(
-      terminal,
-      onOutput: () => markUnread(session.id),
-    );
-    if (!await _startWorker(worker, session, connection, onExit: onExit)) {
-      return null;
-    }
+    if (!_connectingIds.add(session.id)) return null;
+    try {
+      final worker = SshWorkerHandle(
+        terminal,
+        onOutput: () => markUnread(session.id),
+      );
+      if (!await _startWorker(worker, session, connection, onExit: onExit)) {
+        return null;
+      }
 
-    _modify(
-      session.id,
-      (s) => s.copyWith(
-        status: SessionConnected(
-          .now(),
-          .new(ssh: worker, sftp: null, terminalController: terminal),
+      _modify(
+        session.id,
+        (s) => s.copyWith(
+          status: SessionConnected(
+            .now(),
+            .new(ssh: worker, sftp: null, terminalController: terminal),
+          ),
         ),
-      ),
-    );
-    return worker;
+      );
+      return worker;
+    } finally {
+      _connectingIds.remove(session.id);
+    }
   }
 
   /// Connects a new SFTP session for the given [connection] and adds it to the state
@@ -161,19 +170,24 @@ class SessionNotifier extends Notifier<SessionState> {
     SshSession session,
     ConnectionFull connection,
   ) async {
-    final worker = SftpWorkerHandle();
-    if (!await _startWorker(worker, session, connection)) return null;
+    if (!_connectingIds.add(session.id)) return null;
+    try {
+      final worker = SftpWorkerHandle();
+      if (!await _startWorker(worker, session, connection)) return null;
 
-    _modify(
-      session.id,
-      (s) => s.copyWith(
-        status: SessionConnected(
-          .now(),
-          .new(ssh: null, sftp: worker, terminalController: null),
+      _modify(
+        session.id,
+        (s) => s.copyWith(
+          status: SessionConnected(
+            .now(),
+            .new(ssh: null, sftp: worker, terminalController: null),
+          ),
         ),
-      ),
-    );
-    return worker;
+      );
+      return worker;
+    } finally {
+      _connectingIds.remove(session.id);
+    }
   }
 
   /// Accepts the host key for the given [sessionId] and [vaultId], updating the known hosts database accordingly.

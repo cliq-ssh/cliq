@@ -337,7 +337,8 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
         if (!cancelled && mounted) open();
       });
       return () => cancelled = true;
-    }, [attempt.value]);
+      // also when the worker appears, it may have been connected by another page
+    }, [attempt.value, sftp != null]);
 
     // fetch files in current directory
     useEffect(() {
