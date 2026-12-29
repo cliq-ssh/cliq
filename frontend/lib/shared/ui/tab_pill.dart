@@ -23,7 +23,7 @@ class const TabPill({
   final double connectionIconSize = 14,
   final bool selected = false,
 
-  /// Opens the menu of this tab, e.g. after a long press on mobile.
+  /// Opens the tab menu, e.g. after a hold on mobile
   final bool showMenu = false,
   final VoidCallback? onMenuShown,
 }) extends HookConsumerWidget {

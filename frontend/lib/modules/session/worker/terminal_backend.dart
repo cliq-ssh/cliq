@@ -22,7 +22,7 @@ mixin OutputFlowControl {
   void pauseOutput();
   void resumeOutput();
 
-  /// [bytes] that  were read from the producer
+  /// [bytes] that were read from the producer
   void outputProduced(int bytes) {
     _inFlight += bytes;
     if (!_outputPaused && _inFlight > _highWater) {
@@ -48,8 +48,7 @@ abstract interface class TerminalBackend {
   void dispose();
 }
 
-/// Writes queued output to the [controller] in time-budgeted slices, yielding to the event loop
-/// in between, so a flood slows the terminal down instead of freezing the UI
+/// Writes queued output to the [controller] in small slices, so a flood doesn't freeze the UI
 mixin TerminalOutputQueue {
   TerminalController get controller;
   bool get isDisposed;
@@ -91,8 +90,7 @@ mixin TerminalOutputQueue {
     });
   }
 
-  /// Drains queued output to the terminal, with a time budget of 4ms per slice.
-  /// If the queue is still not empty, schedules another slice.
+  /// Writes queued output for up to 4ms, then schedules the rest
   void _drain() {
     if (isDisposed) return;
     final sw = Stopwatch()..start();

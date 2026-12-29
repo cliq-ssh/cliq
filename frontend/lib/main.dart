@@ -200,7 +200,7 @@ void _initLogger(ProviderContainer ref) {
       ?record.stackTrace?.toString().trim(),
     ].join('\n');
 
-    // not reported as an uncaught error, which would be logged again
+    // don't rethrow, it would be logged again
     logService
         .create(
           logLevel: record.level.value,

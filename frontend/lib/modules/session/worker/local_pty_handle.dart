@@ -13,7 +13,7 @@ class LocalPtyHandle(
   Pty? _pty;
   var _disposed = false;
 
-  /// Whether the shell exited, after which the pty must not be acked
+  /// The pty must not be acked after the shell exited
   var _exited = false;
 
   @override
@@ -54,17 +54,16 @@ class LocalPtyHandle(
       },
       columns: controller.config.cols,
       rows: controller.config.rows,
-      // the pty waits for an ack after each chunk, see [OutputFlowControl]
+      // wait for an ack after each chunk
       ackRead: true,
     );
 
-    // not cancelled on dispose, the read thread waits for acks until EOF
+    // kept after dispose, the read thread needs acks until EOF
     pty.output.listen((data) {
       if (_disposed) return _ack();
 
       queueOutput(data);
       outputProduced(data.length);
-      // while paused, the chunk is acked once the terminal caught up
       if (!isOutputPaused) _ack();
     });
     pty.exitCode.then((_) {
@@ -77,12 +76,11 @@ class LocalPtyHandle(
   void onConsumed(int bytes) => outputConsumed(bytes);
 
   @override
-  void pauseOutput() {} // by not acking the last chunk
+  void pauseOutput() {}
 
   @override
   void resumeOutput() => _ack();
 
-  /// Lets the pty read the next chunk.
   void _ack() {
     if (!_exited) _pty?.ackRead();
   }
@@ -97,7 +95,7 @@ class LocalPtyHandle(
   void dispose() {
     if (_disposed) return;
     _disposed = true;
-    // release the read thread, it waits for the ack of the last chunk
+    // unblock the read thread
     if (isOutputPaused) _ack();
     // interactive shells ignore the default SIGTERM
     _pty?.kill(ProcessSignal.sighup);

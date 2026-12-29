@@ -31,8 +31,7 @@ class SessionNotifier extends Notifier<SessionState> {
   /// The id of the session shown in each window, by window id.
   final _shownSessionIds = <int, String>{};
 
-  /// The ids of the sessions with a connection in flight, so a page that is mounted again
-  /// (e.g. after moving its tab) does not open a second one.
+  /// Sessions that are connecting, so a remounted page doesn't connect twice
   final _connectingIds = <String>{};
 
   @override
