@@ -38,7 +38,7 @@ class FileTransferQueueButton extends HookConsumerWidget {
     return FPopover(
       popoverAnchor: .bottomRight,
       childAnchor: .topRight,
-      popoverBuilder: (context, _) => _QueuePopover(state: fileTransfer),
+      popoverBuilder: (context, _) => const _QueuePopover(),
       builder: (context, controller, _) {
         return CliqTooltip(
           text: Text('sftp.queue.title'.tr()),
@@ -97,17 +97,20 @@ class FileTransferQueueButton extends HookConsumerWidget {
 }
 
 class _QueuePopover extends ConsumerWidget {
-  final FileTransferState state;
-
-  const new({required this.state});
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(fileTransferProvider);
     final notifier = ref.read(fileTransferProvider.notifier);
     // latest transfer on top
     final items = state.pending.entries.toList()
       ..sort((a, b) => b.value.startTime.compareTo(a.value.startTime));
     final hasFinished = items.any((e) => !e.value.isInProgress);
+    final divider = SizedBox(
+      height: context.theme.style.borderWidth,
+      child: ColoredBox(color: context.theme.colors.border),
+    );
 
     return SizedBox(
       width: 320,
@@ -133,27 +136,25 @@ class _QueuePopover extends ConsumerWidget {
                     FButton(
                       variant: .ghost,
                       size: .sm,
-                      onPress: () async {
-                        for (final e in items) {
-                          if (!e.value.isInProgress) {
-                            await notifier.remove(e.key);
-                          }
-                        }
-                      },
+                      onPress: () => Future.wait([
+                        for (final e in items)
+                          if (!e.value.isInProgress) notifier.remove(e.key),
+                      ]),
                       child: Text('sftp.queue.clear_finished'.tr()),
                     ),
                 ],
               ),
             ),
+            divider,
             Flexible(
-              child: SingleChildScrollView(
-                child: FTileGroup(
-                  divider: .full,
-                  children: [
-                    for (final e in items)
-                      _buildTile(context, notifier, e.key, e.value),
-                  ],
-                ),
+              // no FTileGroup, its tiles paint over the popover border
+              child: ListView.separated(
+                shrinkWrap: true,
+                padding: .zero,
+                itemCount: items.length,
+                separatorBuilder: (_, _) => divider,
+                itemBuilder: (context, i) =>
+                    _buildRow(context, notifier, items[i].key, items[i].value),
               ),
             ),
           ],
@@ -162,7 +163,7 @@ class _QueuePopover extends ConsumerWidget {
     );
   }
 
-  FTile _buildTile(
+  Widget _buildRow(
     BuildContext context,
     FileTransferNotifier notifier,
     String id,
@@ -221,36 +222,41 @@ class _QueuePopover extends ConsumerWidget {
       );
     }
 
-    return FTile(
-      title: Row(
-        mainAxisAlignment: .spaceBetween,
+    return Padding(
+      padding: const .fromLTRB(12, 8, 8, 8),
+      child: Column(
+        crossAxisAlignment: .stretch,
         children: [
-          Expanded(
-            child: Text(
-              item.file.fileName,
-              softWrap: false,
-              overflow: .ellipsis,
-            ),
+          Row(
+            spacing: 8,
+            children: [
+              Expanded(
+                child: Text(
+                  item.file.fileName,
+                  softWrap: false,
+                  overflow: .ellipsis,
+                  style: context.theme.typography.body.sm,
+                ),
+              ),
+              if (item.isInProgress)
+                Text(
+                  '${(progress.progress * 100).toStringAsFixed(1)}%',
+                  style: mutedXs,
+                ),
+              FButton.icon(
+                variant: item.tempFile != null ? .destructive : .ghost,
+                size: .sm,
+                onPress: () => item.isInProgress
+                    ? notifier.cancel(id)
+                    : notifier.remove(id),
+                child: Icon(
+                  item.tempFile != null ? LucideIcons.trash : LucideIcons.x,
+                ),
+              ),
+            ],
           ),
-          if (item.isInProgress)
-            Text(
-              '${(progress.progress * 100).toStringAsFixed(1)}%',
-              style: mutedXs,
-            ),
+          DefaultTextStyle.merge(style: mutedXs, child: buildSubtitle()),
         ],
-      ),
-      subtitle: buildSubtitle(),
-      suffix: FButton.icon(
-        variant: item.tempFile != null ? .destructive : .ghost,
-        size: .sm,
-        onPress: () async {
-          if (item.isInProgress) {
-            notifier.cancel(context, id);
-          } else {
-            await notifier.remove(id);
-          }
-        },
-        child: Icon(item.tempFile != null ? LucideIcons.trash : LucideIcons.x),
       ),
     );
   }
