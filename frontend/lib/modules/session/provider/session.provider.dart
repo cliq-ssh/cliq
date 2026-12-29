@@ -19,11 +19,13 @@ import 'package:cliq/shared/model/app_feature.model.dart';
 import 'package:cliq/shared/utils/build_metadata.dart';
 import 'package:flterm/flterm.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:logging/logging.dart';
 import 'package:uuid/v7.dart';
 
 final sessionProvider = NotifierProvider(SessionNotifier.new);
 
 class SessionNotifier extends Notifier<SessionState> {
+  static final Logger _log = Logger('SessionNotifier');
   static const UuidV7 v7 = UuidV7();
 
   /// The id of the session shown in each window, by window id.
@@ -231,6 +233,11 @@ class SessionNotifier extends Notifier<SessionState> {
 
   /// Closes the session with the given [sessionId], disposing of any existing resources and setting the connection error state.
   void setError(String sessionId, String? error) {
+    if (error != null) {
+      _log.warning('Session $sessionId failed: $error');
+    } else {
+      _log.info('Session $sessionId closed');
+    }
     _modify(sessionId, (session) {
       session.resources?.dispose();
       if (session.status is SessionNeedsHostTrust) return session;
@@ -263,6 +270,15 @@ class SessionNotifier extends Notifier<SessionState> {
         .isHostKnown(connection.addressAndPort, request.fingerprint);
 
     if (knownHost != null && isKeyMatch) return true;
+    if (knownHost != null) {
+      _log.warning(
+        'Host key of ${connection.addressAndPort} changed (${request.algorithm})',
+      );
+    } else {
+      _log.info(
+        'Unknown host key of ${connection.addressAndPort} (${request.algorithm})',
+      );
+    }
 
     _modify(
       session.id,
@@ -289,6 +305,9 @@ class SessionNotifier extends Notifier<SessionState> {
     ConnectionFull connection, {
     VoidCallback? onExit,
   }) async {
+    _log.info(
+      'Connecting ${session.type.name} session ${session.id} to ${connection.addressAndPort}',
+    );
     final SshConnectParams params;
     try {
       params = await _buildParams(session, connection);
@@ -311,6 +330,7 @@ class SessionNotifier extends Notifier<SessionState> {
       worker.dispose();
       return false;
     }
+    _log.info('Connected session ${session.id}');
     return true;
   }
 

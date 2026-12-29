@@ -117,8 +117,11 @@ void main() async {
   }, _handleError);
 }
 
+final _log = Logger('App');
+
 void _handleError(Object error, StackTrace stackTrace) {
   debugPrint(stackTrace.toString());
+  _log.severe('Uncaught error', error, stackTrace);
 
   String errorMessage = error is LocalizedException
       ? error.tr(context: Router.focused?.rootNavigatorKey.currentContext)
@@ -191,12 +194,24 @@ void _initLogger(ProviderContainer ref) {
       return;
     }
 
-    logService.create(
-      logLevel: record.level.value,
-      loggerName: record.loggerName.trim(),
-      message: record.message.trim(),
-      createdAt: record.time,
-    );
+    final message = [
+      record.message.trim(),
+      ?record.error?.toString(),
+      ?record.stackTrace?.toString().trim(),
+    ].join('\n');
+
+    // not reported as an uncaught error, which would be logged again
+    logService
+        .create(
+          logLevel: record.level.value,
+          loggerName: record.loggerName.trim(),
+          message: message,
+          createdAt: record.time,
+        )
+        .then<void>(
+          (_) {},
+          onError: (Object e) => debugPrint('Failed to save log: $e'),
+        );
   });
 }
 
