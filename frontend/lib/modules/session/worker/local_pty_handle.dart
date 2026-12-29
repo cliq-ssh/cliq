@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:cliq/modules/session/worker/terminal_backend.dart';
@@ -9,12 +8,13 @@ import 'package:flutter_pty_new/flutter_pty_new.dart';
 /// Runs a shell on this machine in a pseudo-terminal
 class LocalPtyHandle(
   @override final TerminalController controller, {
-
-  final VoidCallback? onOutput,
-}) with TerminalOutputQueue implements TerminalBackend {
+  @override final VoidCallback? onOutput,
+}) with TerminalOutputQueue, OutputFlowControl implements TerminalBackend {
   Pty? _pty;
-  StreamSubscription<Uint8List>? _output;
   var _disposed = false;
+
+  /// Whether the shell exited, after which the pty must not be acked
+  var _exited = false;
 
   @override
   bool get isDisposed => _disposed;
@@ -54,21 +54,41 @@ class LocalPtyHandle(
       },
       columns: controller.config.cols,
       rows: controller.config.rows,
+      // the pty waits for an ack after each chunk, see [OutputFlowControl]
+      ackRead: true,
     );
 
-    _output = pty.output.listen((data) {
-      onOutput?.call();
+    // not cancelled on dispose, the read thread waits for acks until EOF
+    pty.output.listen((data) {
+      if (_disposed) return _ack();
+
       queueOutput(data);
+      outputProduced(data.length);
+      // while paused, the chunk is acked once the terminal caught up
+      if (!isOutputPaused) _ack();
     });
     pty.exitCode.then((_) {
+      _exited = true;
       if (!_disposed) onExit();
     });
   }
 
   @override
-  void write(List<int> input) {
-    _pty?.write(input is Uint8List ? input : Uint8List.fromList(input));
+  void onConsumed(int bytes) => outputConsumed(bytes);
+
+  @override
+  void pauseOutput() {} // by not acking the last chunk
+
+  @override
+  void resumeOutput() => _ack();
+
+  /// Lets the pty read the next chunk.
+  void _ack() {
+    if (!_exited) _pty?.ackRead();
   }
+
+  @override
+  void write(Uint8List input) => _pty?.write(input);
 
   @override
   void resize(int cols, int rows) => _pty?.resize(rows, cols);
@@ -77,7 +97,8 @@ class LocalPtyHandle(
   void dispose() {
     if (_disposed) return;
     _disposed = true;
-    _output?.cancel();
+    // release the read thread, it waits for the ack of the last chunk
+    if (isOutputPaused) _ack();
     // interactive shells ignore the default SIGTERM
     _pty?.kill(ProcessSignal.sighup);
   }

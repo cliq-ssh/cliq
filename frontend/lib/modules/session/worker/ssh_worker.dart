@@ -8,9 +8,6 @@ import 'package:dartssh2/dartssh2.dart';
 import 'package:flterm/flterm.dart';
 import 'package:flutter/scheduler.dart';
 
-const _highWater = 512 * 1024; // pause reading above this many unacked bytes
-const _lowWater = 128 * 1024; // resume below this
-
 class const InputCommand(final Uint8List data) extends WorkerCommand;
 
 /// The terminal was resized, so the worker should resize the remote PTY.
@@ -33,15 +30,15 @@ class const SshWorkerInit(
 
 Future<void> sshWorkerMain(SshWorkerInit init) => SshWorker(init).run();
 
-class SshWorker(super.init) extends WorkerBase<SshWorkerInit> {
+class SshWorker(super.init)
+    extends WorkerBase<SshWorkerInit>
+    with OutputFlowControl {
   final _subs = <StreamSubscription<Uint8List>>[];
 
   SSHSession? _shell;
   List<Uint8List> _chunks = [];
   int _chunksLength = 0;
   Timer? _flushTimer;
-  int _inFlight = 0;
-  bool _paused = false;
 
   @override
   Future<void> onConnected(SSHClient client) async {
@@ -63,8 +60,7 @@ class SshWorker(super.init) extends WorkerBase<SshWorkerInit> {
       case final ResizeCommand c:
         _shell?.resizeTerminal(c.cols, c.rows);
       case final AckCommand c:
-        _inFlight -= c.bytes;
-        if (_inFlight < _lowWater) _setPaused(false);
+        outputConsumed(c.bytes);
     }
   }
 
@@ -89,26 +85,30 @@ class SshWorker(super.init) extends WorkerBase<SshWorkerInit> {
     _flushTimer = null;
     if (_chunks.isEmpty) return;
     emit(OutputEvent(.fromList(_chunks), _chunksLength));
-    _inFlight += _chunksLength;
+    final length = _chunksLength;
     _chunks = [];
     _chunksLength = 0;
-    if (_inFlight > _highWater) _setPaused(true);
+    outputProduced(length);
   }
 
-  void _setPaused(bool value) {
-    if (value == _paused) return;
-    _paused = value;
+  @override
+  void pauseOutput() {
     for (final s in _subs) {
-      value ? s.pause() : s.resume();
+      s.pause();
+    }
+  }
+
+  @override
+  void resumeOutput() {
+    for (final s in _subs) {
+      s.resume();
     }
   }
 }
 
 class SshWorkerHandle(
   @override final TerminalController controller, {
-
-  /// Called whenever the session receives output.
-  final VoidCallback? onOutput,
+  @override final VoidCallback? onOutput,
 }) extends WorkerHandle with TerminalOutputQueue implements TerminalBackend {
   Timer? _resizeTimer;
 
@@ -129,7 +129,6 @@ class SshWorkerHandle(
   @override
   void onEvent(WorkerEvent event) {
     if (event is! OutputEvent) return;
-    onOutput?.call();
     queueOutput(event.data.materialize().asUint8List());
   }
 
@@ -137,9 +136,7 @@ class SshWorkerHandle(
   void onConsumed(int bytes) => send(AckCommand(bytes));
 
   @override
-  void write(List<int> input) {
-    send(InputCommand(input is Uint8List ? input : Uint8List.fromList(input)));
-  }
+  void write(Uint8List input) => send(InputCommand(input));
 
   @override
   void resize(int cols, int rows) {
