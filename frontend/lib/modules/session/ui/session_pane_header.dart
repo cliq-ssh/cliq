@@ -100,6 +100,9 @@ class const SessionPaneHeader({
           backgroundCursorColor: colors.background,
           selectionColor: DefaultSelectionStyle.of(context).selectionColor,
           selectAllOnFocus: true,
+          // the Done key of soft keyboards, Enter is handled above
+          onSubmitted: (_) => renameComplete(),
+          keyboardAppearance: colors.brightness,
           onTapOutside: (_) => isRenaming.value = false,
         ),
       );

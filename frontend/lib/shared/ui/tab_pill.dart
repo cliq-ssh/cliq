@@ -233,6 +233,9 @@ class const TabPill({
               backgroundCursorColor: context.theme.colors.background,
               selectionColor: DefaultSelectionStyle.of(context).selectionColor,
               selectAllOnFocus: true,
+              // the Done key of soft keyboards, Enter is handled above
+              onSubmitted: (_) => renameComplete(),
+              keyboardAppearance: context.theme.colors.brightness,
               onTapOutside: (_) => isRenaming.value = false,
             ),
           ),
