@@ -27,7 +27,12 @@ class Router {
     navigatorKey: rootNavigatorKey,
     routes: [
       StatefulShellRoute.indexedStack(
-        builder: (_, _, shell) => NavigationShell(shell: shell),
+        // keeps clicks from reaching the route's barrier, which beeps on
+        // Windows and Linux
+        builder: (_, _, shell) => Listener(
+          behavior: HitTestBehavior.opaque,
+          child: NavigationShell(shell: shell),
+        ),
         branches: [
           StatefulShellBranch(
             routes: [
@@ -65,7 +70,9 @@ class Router {
 
   static Page<T> Function(BuildContext, GoRouterState) _fade<T>(Widget child) {
     return (_, _) => CustomTransitionPage(
-      child: child,
+      // keeps clicks from reaching the route's barrier, which beeps on
+      // Windows and Linux
+      child: Listener(behavior: HitTestBehavior.opaque, child: child),
       transitionDuration: const Duration(milliseconds: 150),
       transitionsBuilder: (context, animation, _, child) {
         return FadeTransition(
