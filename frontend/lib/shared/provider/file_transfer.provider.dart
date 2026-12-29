@@ -10,6 +10,7 @@ import 'package:cliq/modules/session/worker/local_fs_handle.dart';
 import 'package:cliq/modules/session/worker/sftp_worker.dart';
 import 'package:cliq/shared/model/file_transfer.state.dart';
 import 'package:cliq/shared/utils/constants.dart';
+import 'package:dartssh2/dartssh2.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:logging/logging.dart';
 
@@ -101,6 +102,16 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
       return progress.stream;
     }
 
+    Stream<(int, int)> copyBetween() => _queued(
+      () => _withWorker(
+        source!,
+        (from) => _withWorker(
+          destination!,
+          (to) => from.copyTo(sourcePath!, to, destinationPath!),
+        ),
+      ),
+    );
+
     Stream<(int, int)> rename() async* {
       final sftp = ref
           .read(sessionProvider.notifier)
@@ -108,7 +119,12 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
           ?.resources
           ?.sftp;
       if (sftp == null) throw StateError('Session closed');
-      await sftp.rename(sourcePath!, destinationPath!);
+      try {
+        await sftp.rename(sourcePath!, destinationPath!);
+      } on SftpStatusError catch (_) {
+        // e.g. another disk, copy and keep the original
+        yield* copyBetween();
+      }
     }
 
     Stream<(int, int)> copy() => switch ((
@@ -138,15 +154,7 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
               source.connection!.effectiveUsername ==
                   destination.connection!.effectiveUsername =>
         rename(),
-      (true, true) => _queued(
-        () => _withWorker(
-          source!,
-          (from) => _withWorker(
-            destination!,
-            (to) => from.copyTo(sourcePath!, to, destinationPath!),
-          ),
-        ),
-      ),
+      (true, true) => copyBetween(),
     };
 
     final subscription = copy().listen(

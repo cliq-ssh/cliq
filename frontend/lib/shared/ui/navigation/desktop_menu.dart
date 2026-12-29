@@ -188,13 +188,28 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
       }
 
       final shortcut = item.shortcut;
-      if (shortcut is SingleActivator &&
-          shortcut.accepts(event, HardwareKeyboard.instance)) {
+      if (shortcut is SingleActivator && _accepts(shortcut, event)) {
         item.onSelected?.call();
         return true;
       }
     }
     return false;
+  }
+
+  /// Like [SingleActivator.accepts], but also matches the typed character,
+  /// so keys that need Shift on some layouts, like '+', still work
+  bool _accepts(SingleActivator shortcut, KeyEvent event) {
+    final keyboard = HardwareKeyboard.instance;
+    if (shortcut.accepts(event, keyboard)) return true;
+    // the character holds the Shift state, lowercase so Shift+A isn't 'a'.
+    // Shift shortcuts would match without Shift, e.g. Ctrl+T for Ctrl+Shift+T
+    if (shortcut.shift) return false;
+    return CharacterActivator(
+      shortcut.trigger.keyLabel.toLowerCase(),
+      alt: shortcut.alt,
+      control: shortcut.control,
+      meta: shortcut.meta,
+    ).accepts(event, keyboard);
   }
 
   /// Flattens a nested list of [PlatformMenuItem]s into a single list.
@@ -225,6 +240,8 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
   /// only its focused session if it is split.
   /// See [TabNotifier.closeSession] for more details.
   void _closeTab() {
+    // the dashboard hides the selected tab
+    if (!_navigationShell.isSessionBranchActive) return;
     final tabState = ref.read(tabProvider);
     final tab = tabState.findById(
       tabState.getSelectedTabIdByWindowId(_getFocusedWindowId() ?? _windowId),

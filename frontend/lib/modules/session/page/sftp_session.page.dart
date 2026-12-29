@@ -407,14 +407,11 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
       return null;
     }, [renameItemId.value]);
 
-    // cleanup modified files that were cleared through the file transfer provider
+    // drop edits whose temp file is gone
     useEffect(() {
-      final diff = modifiedFiles.value.keys.toSet().difference(
-        fileTransfers.pending.keys.toSet(),
-      );
-
       modifiedFiles.value = {
-        ...modifiedFiles.value..removeWhere((key, _) => diff.contains(key)),
+        ...modifiedFiles.value
+          ..removeWhere((_, m) => !File(m.tempPath).existsSync()),
       };
 
       return null;
@@ -514,7 +511,9 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
           file.filename.isEmpty ||
           _ignoredSelectableFilenames.contains(file.filename) ||
           // placeholder of a file still being copied
-          ref.read(fileTransferProvider).isIncoming(id)) {
+          ref.read(fileTransferProvider).isIncoming(id) ||
+          // already downloading
+          ref.read(fileTransferProvider).isPending(id)) {
         return;
       }
 
@@ -588,15 +587,21 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
           await showOpenError(fallbackResult, file.uri.pathSegments.last);
         }
 
-        file.parent
-            .watch(events: FileSystemEvent.modify | FileSystemEvent.create)
-            .listen((event) async {
-              if (event.path != file.path) return;
-              modifiedFiles.value = {
-                ...modifiedFiles.value,
-                id: .new(path: fullPath, tempPath: file.path),
-              };
-            });
+        // some editors save to another file and rename it over this one
+        const events =
+            FileSystemEvent.modify |
+            FileSystemEvent.create |
+            FileSystemEvent.move;
+        file.parent.watch(events: events).listen((event) async {
+          final path = event is FileSystemMoveEvent
+              ? event.destination
+              : event.path;
+          if (path != file.path) return;
+          modifiedFiles.value = {
+            ...modifiedFiles.value,
+            id: .new(path: fullPath, tempPath: file.path),
+          };
+        });
       }
 
       final fileTransferNotifier = ref.read(fileTransferProvider.notifier);
@@ -643,7 +648,9 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
 
     download(SftpName file, String id, String location) async {
       if (file.filename.isEmpty ||
-          _ignoredSelectableFilenames.contains(file.filename)) {
+          _ignoredSelectableFilenames.contains(file.filename) ||
+          // a second download would write the same file
+          ref.read(fileTransferProvider).isPending(id)) {
         return;
       }
 
@@ -748,7 +755,9 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                             .tr(),
                       ) ==
                       true;
-              if (confirmed) await sftp!.removeRecursive(fullPath);
+              // declined, keeps the folder and its transfers
+              if (!confirmed) return;
+              await sftp!.removeRecursive(fullPath);
             }
           }
           await cleanupModified(file, id);
@@ -779,6 +788,8 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
       final modifiedFile = modifiedFiles.value[id];
       if (modifiedFile == null) return;
       final fileTransferNotifier = ref.read(fileTransferProvider.notifier);
+      // to notice saves during the upload
+      final savedAt = File(modifiedFile.tempPath).lastModifiedSync();
 
       fileTransferNotifier.add(
         id,
@@ -797,7 +808,11 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
           ].join('/'),
         ),
         onDone: () async {
-          await cleanupModified(file, id);
+          // a newer save keeps its upload button
+          final tempFile = File(modifiedFile.tempPath);
+          if (tempFile.existsSync() && tempFile.lastModifiedSync() == savedAt) {
+            await cleanupModified(file, id);
+          }
           reloadDirectory();
         },
       );

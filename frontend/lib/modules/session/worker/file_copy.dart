@@ -27,12 +27,17 @@ class CopyCancelled implements Exception {
   String toString() => 'Cancelled';
 }
 
-/// A file or folder to copy. [relativePath] is '' when a single file is copied
+/// A file or folder to copy. [relativePath] is '' when a single file is copied.
+/// [mode] holds the permission bits, if known
 class const FileEntry(
   final String relativePath,
   final int size, {
   final bool isDirectory = false,
+  final int? mode,
 });
+
+int? _newFileMode(int? mode) =>
+    mode == null ? null : (mode & 0x1ED) | 0x180; // & 0755 | 0600
 
 /// Files that can be copied from
 abstract interface class FileSource {
@@ -46,7 +51,9 @@ abstract interface class FileSource {
 abstract interface class FileTarget {
   /// Creates [root] and the folders of [entries] below it
   Future<void> createDirs(String root, List<FileEntry> entries);
-  Future<void> write(String path, Stream<Uint8List> data);
+
+  /// [mode] is the source's mode, used if [path] doesn't exist yet
+  Future<void> write(String path, Stream<Uint8List> data, {int? mode});
   String join(String root, String relativePath);
 }
 
@@ -70,6 +77,7 @@ Future<void> copyFiles(
     await target.write(
       target.join(to, e.relativePath),
       source.read(source.join(from, e.relativePath)).map(counter.count),
+      mode: e.mode,
     );
   }
   counter.done();
@@ -120,7 +128,8 @@ class LocalFiles implements FileSource, FileTarget {
   @override
   Future<List<FileEntry>> list(String path) async {
     if (!FileSystemEntity.isDirectorySync(path)) {
-      return [FileEntry('', await File(path).length())];
+      final stat = File(path).statSync();
+      return [FileEntry('', stat.size, mode: _modeOf(stat))];
     }
     final entries = <FileEntry>[];
     // a drive root like D:\ already ends with the separator
@@ -139,7 +148,8 @@ class LocalFiles implements FileSource, FileTarget {
             .file) {
           continue;
         }
-        entries.add(FileEntry(relative, await entity.length()));
+        final stat = entity.statSync();
+        entries.add(FileEntry(relative, stat.size, mode: _modeOf(stat)));
       } else if (entity is Directory) {
         entries.add(FileEntry(relative, 0, isDirectory: true));
       }
@@ -163,12 +173,14 @@ class LocalFiles implements FileSource, FileTarget {
   }
 
   @override
-  Future<void> write(String path, Stream<Uint8List> data) async {
-    // link is written through, file keeps its mode
+  Future<void> write(String path, Stream<Uint8List> data, {int? mode}) async {
+    // link is written through, an existing file keeps its mode
     final target = File(_resolveLink(path));
-    final mode = !Platform.isWindows && target.existsSync()
+    final fileMode = Platform.isWindows
+        ? null
+        : target.existsSync()
         ? target.statSync().mode & 0xFFF
-        : null;
+        : _newFileMode(mode);
 
     final part = File(_partOf(target.path, Platform.pathSeparator))
       ..parent.createSync(recursive: true);
@@ -186,8 +198,8 @@ class LocalFiles implements FileSource, FileTarget {
       try {
         // after opening, so modes like 400 still work, and before writing,
         // so others never see the content.
-        if (mode != null) {
-          await Process.run('chmod', [mode.toRadixString(8), part.path]);
+        if (fileMode != null) {
+          await Process.run('chmod', [fileMode.toRadixString(8), part.path]);
         }
         await for (final chunk in data) {
           await out.writeFrom(chunk);
@@ -201,6 +213,10 @@ class LocalFiles implements FileSource, FileTarget {
       rethrow;
     }
   }
+
+  /// The permission bits of [stat], none on Windows
+  static int? _modeOf(FileStat stat) =>
+      Platform.isWindows ? null : stat.mode & 0x1FF;
 
   /// The file [path] links to, or [path] itself
   static String _resolveLink(String path) {
@@ -228,7 +244,9 @@ class SftpFiles(final SftpClient _sftp) implements FileSource, FileTarget {
   @override
   Future<List<FileEntry>> list(String path) async {
     final stat = await _sftp.stat(path);
-    if (!stat.isDirectory) return [FileEntry('', stat.size ?? 0)];
+    if (!stat.isDirectory) {
+      return [FileEntry('', stat.size ?? 0, mode: stat.mode?.value)];
+    }
 
     final entries = <FileEntry>[];
     Future<void> walk(String relative) async {
@@ -242,10 +260,14 @@ class SftpFiles(final SftpClient _sftp) implements FileSource, FileTarget {
           // only links to regular files, a pipe would block the copy
           final target = await _statOrNull(join(path, child));
           if (target != null && target.isFile) {
-            entries.add(FileEntry(child, target.size ?? 0));
+            entries.add(
+              FileEntry(child, target.size ?? 0, mode: target.mode?.value),
+            );
           }
         } else if (!_isSpecial(e.attr)) {
-          entries.add(FileEntry(child, e.attr.size ?? 0));
+          entries.add(
+            FileEntry(child, e.attr.size ?? 0, mode: e.attr.mode?.value),
+          );
         }
       }
     }
@@ -290,7 +312,7 @@ class SftpFiles(final SftpClient _sftp) implements FileSource, FileTarget {
   }
 
   @override
-  Future<void> write(String path, Stream<Uint8List> data) async {
+  Future<void> write(String path, Stream<Uint8List> data, {int? mode}) async {
     // link is written through, file keeps its mode and owner
     var target = path;
     SftpFileAttrs? old;
@@ -304,7 +326,7 @@ class SftpFiles(final SftpClient _sftp) implements FileSource, FileTarget {
     }
 
     final part = _partOf(target, '/');
-    final file = await _openPart(part, old);
+    final file = await _openPart(part, old, mode);
     if (file == null) {
       // owner can't be kept or folder isn't writable, write into the file itself
       final direct = await _sftp.open(
@@ -324,8 +346,13 @@ class SftpFiles(final SftpClient _sftp) implements FileSource, FileTarget {
     }
   }
 
-  /// Opens [part] with the mode and owner of [old], null if that isn't possible
-  Future<SftpFile?> _openPart(String part, SftpFileAttrs? old) async {
+  /// Opens [part] with the mode and owner of [old], null if that isn't possible.
+  /// A new file gets [mode], the mode of its source
+  Future<SftpFile?> _openPart(
+    String part,
+    SftpFileAttrs? old,
+    int? mode,
+  ) async {
     final SftpFile file;
     try {
       file = await _sftp.open(part, mode: _createMode);
@@ -334,7 +361,14 @@ class SftpFiles(final SftpClient _sftp) implements FileSource, FileTarget {
       if (old == null) rethrow;
       return null;
     }
-    if (old == null) return file;
+    if (old == null) {
+      if (_newFileMode(mode) case final newMode?) {
+        await _sftp
+            .setStat(part, SftpFileAttrs(mode: SftpFileMode.value(newMode)))
+            .catchError((Object _) {});
+      }
+      return file;
+    }
 
     try {
       // chown first, it clears setuid and setgid. Only works as root
@@ -430,8 +464,8 @@ class PortFiles implements FileTarget {
       _receiver.send(_Dirs(entries));
 
   @override
-  Future<void> write(String path, Stream<Uint8List> data) async {
-    _receiver.send(_FileStart(path));
+  Future<void> write(String path, Stream<Uint8List> data, {int? mode}) async {
+    _receiver.send(_FileStart(path, mode));
     await for (final chunk in data) {
       while (_inFlight >= _portWindow && _error == null) {
         await (_waiting ??= Completer()).future;
@@ -487,7 +521,7 @@ Future<void> receiveFiles(
           acks = sendPort;
         case _Dirs(:final entries):
           await target.createDirs(root, entries);
-        case _FileStart(:final path):
+        case _FileStart(:final path, :final mode):
           file = StreamController();
           final write = writing = target.write(
             target.join(root, path),
@@ -495,6 +529,7 @@ Future<void> receiveFiles(
               acks?.send(chunk.length);
               return chunk;
             }),
+            mode: mode,
           );
           // stop receiving, the sender waits for acks that won't come
           unawaited(
@@ -533,7 +568,7 @@ String _partOf(String path, String separator) {
 
 class const _Dirs(final List<FileEntry> entries);
 
-class const _FileStart(final String path);
+class const _FileStart(final String path, final int? mode);
 
 class const _FileEnd();
 

@@ -347,7 +347,9 @@ class KeyValueStore {
     // yield updates
     await for (final StoreChange change in changes) {
       if (change.key == key.key) {
-        yield change.value ?? (key.defaultValue ?? key.defaultFactory!.call())!;
+        // null after a delete, for keys without a default too
+        yield (change.value ?? key.defaultValue ?? key.defaultFactory?.call())
+            as T;
       }
     }
   }

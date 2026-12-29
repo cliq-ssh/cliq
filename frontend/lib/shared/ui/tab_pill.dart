@@ -87,6 +87,12 @@ class const TabPill({
 
     rename() {
       popoverController.hide();
+      // the label may have changed since the tab was created
+      renameController.text = getEffectiveLabel();
+      renameController.selection = .new(
+        baseOffset: 0,
+        extentOffset: renameController.text.length,
+      );
       isRenaming.value = true;
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -95,9 +101,11 @@ class const TabPill({
     }
 
     renameComplete() {
+      final label = renameController.text.trim();
+      // an empty name resets the label
       ref
           .read(tabProvider.notifier)
-          .rename(tab.id, renameController.text.trim());
+          .rename(tab.id, label.isEmpty ? null : label);
       isRenaming.value = false;
     }
 
