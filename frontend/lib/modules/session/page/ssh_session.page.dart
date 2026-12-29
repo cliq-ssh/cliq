@@ -295,6 +295,13 @@ class _SshSessionPageState extends ConsumerState<SshSessionPage>
                 fontFamily: typography.fontFamily,
                 fontSize: fontSize,
               ),
+              contextMenuBuilder: PlatformUtils.isMobile
+                  ? (context, anchors, items) =>
+                        AdaptiveTextSelectionToolbar.buttonItems(
+                          anchors: anchors,
+                          buttonItems: items,
+                        )
+                  : null,
             ),
             if (resizeIndicator.value case final size?)
               buildResizeIndicator(size),
