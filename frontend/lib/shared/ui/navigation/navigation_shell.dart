@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
@@ -12,8 +13,10 @@ import 'package:cliq/shared/provider/tab.provider.dart';
 import 'package:cliq/shared/provider/window_scope.provider.dart';
 import 'package:cliq/shared/ui/cliq_tooltip.dart';
 import 'package:cliq/shared/ui/file_transfer_queue_button.dart';
+import 'package:cliq/shared/ui/hold_drag_start_listener.dart';
 import 'package:cliq/shared/ui/navigation/desktop_menu.dart';
 import 'package:cliq/shared/ui/shortcut_info.dart';
+import 'package:cliq/shared/ui/snap_scroll_physics.dart';
 import 'package:cliq/shared/ui/tab_drag.dart';
 import 'package:cliq/shared/ui/tab_pill.dart';
 import 'package:cliq/shared/utils/platform_utils.dart';
@@ -21,6 +24,7 @@ import 'package:cliq_drag/cliq_drag.dart';
 import 'package:cliq_split_view/cliq_split_view.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:forui_hooks/forui_hooks.dart';
@@ -96,8 +100,7 @@ class NavigationShellState extends ConsumerState<NavigationShell>
     // the index a dragged tab would get, and where that is in the window
     final dropTarget = useState<(int, double)?>(null);
 
-    // mobile: long press without movement opens menu, otherwise reorder
-    final reorderStart = useRef<int?>(null);
+    // mobile: holding a tab opens its menu, moving it afterwards reorders it
     final menuTabId = useState<String?>(null);
     final popoverController = useFPopoverController();
 
@@ -143,7 +146,12 @@ class NavigationShellState extends ConsumerState<NavigationShell>
 
         // on mobile, the selected tab is centered, showing the tabs next to it
         final target = !isDesktop
-            ? _centeredOffset(start, end - start, pos.viewportDimension)
+            ? centeredScrollOffset(
+                start,
+                end - start,
+                pos.viewportDimension,
+                gap: _tabGap,
+              )
             : start < pos.pixels
             ? start
             : end > pos.pixels + pos.viewportDimension
@@ -398,19 +406,15 @@ class NavigationShellState extends ConsumerState<NavigationShell>
                       scrollDirection: .horizontal,
                       physics: isDesktop
                           ? null
-                          : _SnapScrollPhysics(extent: () => tabExtent.value),
+                          : SnapScrollPhysics(
+                              extent: () => tabExtent.value,
+                              gap: _tabGap,
+                            ),
                       itemExtentBuilder: (index, _) =>
                           extentOf(pinned: windowTabs[index].pinned),
                       buildDefaultDragHandles: false,
                       proxyDecorator: (child, _, _) => child,
                       itemCount: windowTabs.length,
-                      onReorderStart: (index) => reorderStart.value = index,
-                      onReorderEnd: (index) {
-                        if (!isDesktop && reorderStart.value == index) {
-                          menuTabId.value = windowTabs[index].id;
-                        }
-                        reorderStart.value = null;
-                      },
                       onReorderItem: (from, to) => ref
                           .read(tabProvider.notifier)
                           .reorder(windowId, from, to),
@@ -438,11 +442,14 @@ class NavigationShellState extends ConsumerState<NavigationShell>
                           padding: const .only(right: _tabGap),
                           child: buildSplitDraggable(tab, pill),
                         );
-                        // on mobile, a swipe scrolls and a long press reorders
                         if (!isDesktop) {
-                          return ReorderableDelayedDragStartListener(
+                          return HoldDragStartListener(
                             key: ValueKey(tab.id),
                             index: index,
+                            onHold: () {
+                              unawaited(HapticFeedback.mediumImpact());
+                              menuTabId.value = tab.id;
+                            },
                             child: child,
                           );
                         }
@@ -777,58 +784,4 @@ class const _HorizontalDragStartListener({
   @override
   MultiDragGestureRecognizer createRecognizer() =>
       HorizontalMultiDragGestureRecognizer(debugOwner: this);
-}
-
-/// The scroll offset that centers the tab starting at [start] with the given
-/// [extent] (which includes the gap after it) in the [viewport].
-double _centeredOffset(double start, double extent, double viewport) =>
-    start + (extent - _tabGap) / 2 - viewport / 2;
-
-/// Snaps the mobile tab list to a centered tab, like [PageScrollPhysics] but
-/// for tabs narrower than the viewport.
-class _SnapScrollPhysics extends ScrollPhysics {
-  final double Function() extent;
-
-  const new({required this.extent, super.parent});
-
-  @override
-  _SnapScrollPhysics applyTo(ScrollPhysics? ancestor) =>
-      _SnapScrollPhysics(extent: extent, parent: buildParent(ancestor));
-
-  @override
-  Simulation? createBallisticSimulation(
-    ScrollMetrics position,
-    double velocity,
-  ) {
-    if ((velocity <= 0 && position.pixels <= position.minScrollExtent) ||
-        (velocity >= 0 && position.pixels >= position.maxScrollExtent)) {
-      return super.createBallisticSimulation(position, velocity);
-    }
-
-    final tolerance = toleranceFor(position);
-    final extent = this.extent();
-    final offset = _centeredOffset(0, extent, position.viewportDimension);
-    var index = (position.pixels - offset) / extent;
-    if (velocity < -tolerance.velocity) {
-      index -= 0.5;
-    } else if (velocity > tolerance.velocity) {
-      index += 0.5;
-    }
-    final target = (index.roundToDouble() * extent + offset).clamp(
-      position.minScrollExtent,
-      position.maxScrollExtent,
-    );
-    if ((target - position.pixels).abs() < tolerance.distance) return null;
-
-    return ScrollSpringSimulation(
-      spring,
-      position.pixels,
-      target,
-      velocity,
-      tolerance: tolerance,
-    );
-  }
-
-  @override
-  bool get allowImplicitScrolling => false;
 }
