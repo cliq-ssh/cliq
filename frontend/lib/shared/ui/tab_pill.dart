@@ -22,6 +22,10 @@ class const TabPill({
   required final Tab tab,
   final double connectionIconSize = 14,
   final bool selected = false,
+
+  /// Opens the menu of this tab, e.g. after a long press on mobile.
+  final bool showMenu = false,
+  final VoidCallback? onMenuShown,
 }) extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,6 +37,16 @@ class const TabPill({
         context.theme.cardStyle.decoration as ShapeDecoration;
     final textFieldStyle = context.theme.textFieldStyles.sm;
     final popoverController = useFPopoverController();
+
+    useEffect(() {
+      if (!showMenu) return null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) return;
+        popoverController.show();
+        onMenuShown?.call();
+      });
+      return null;
+    }, [showMenu]);
 
     final renameFocusNode = useFocusNode();
     final isRenaming = useState(false);

@@ -95,6 +95,10 @@ class NavigationShellState extends ConsumerState<NavigationShell>
     final tabExtent = useRef(0.0);
     // the index a dragged tab would get, and where that is in the window
     final dropTarget = useState<(int, double)?>(null);
+
+    // mobile: long press without movement opens menu, otherwise reorder
+    final reorderStart = useRef<int?>(null);
+    final menuTabId = useState<String?>(null);
     final popoverController = useFPopoverController();
 
     useEffect(() {
@@ -400,6 +404,13 @@ class NavigationShellState extends ConsumerState<NavigationShell>
                       buildDefaultDragHandles: false,
                       proxyDecorator: (child, _, _) => child,
                       itemCount: windowTabs.length,
+                      onReorderStart: (index) => reorderStart.value = index,
+                      onReorderEnd: (index) {
+                        if (!isDesktop && reorderStart.value == index) {
+                          menuTabId.value = windowTabs[index].id;
+                        }
+                        reorderStart.value = null;
+                      },
                       onReorderItem: (from, to) => ref
                           .read(tabProvider.notifier)
                           .reorder(windowId, from, to),
@@ -411,6 +422,8 @@ class NavigationShellState extends ConsumerState<NavigationShell>
                           selected:
                               tab.id == selectedTabId &&
                               widget.shell.currentIndex == _sessionBranchIndex,
+                          showMenu: menuTabId.value == tab.id,
+                          onMenuShown: () => menuTabId.value = null,
                         );
 
                         if (multiWindow) {
