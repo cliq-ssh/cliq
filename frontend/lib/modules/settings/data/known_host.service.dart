@@ -39,17 +39,11 @@ final class KnownHostService {
     for (final knownHost in knownHosts) {
       if (String.fromCharCodes(knownHost.hostKey) ==
           String.fromCharCodes(hostKey)) {
-        return (
-          KnownHostsCompanion(
-            host: Value(knownHost.host),
-            hostKey: Value(knownHost.hostKey),
-            createdAt: Value(knownHost.createdAt),
-          ),
-          true,
-        );
+        return (knownHost.toCompanion(false), true);
       }
     }
-    return (null, false);
+    // host is known, but the key changed
+    return (knownHosts.first.toCompanion(false), false);
   }
 
   Future<Uint8List?> findKeyForHost(String host) async {
