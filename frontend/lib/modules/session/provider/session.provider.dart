@@ -191,6 +191,26 @@ class SessionNotifier extends Notifier<SessionState> {
     }
   }
 
+  /// Opens another SFTP connection to the host of [session], which the caller disposes
+  Future<SftpWorkerHandle> openSftpWorker(SshSession session) async {
+    final connection = session.connection!;
+    final worker = SftpWorkerHandle();
+    String? error;
+    final ok = await worker.start(
+      await _buildParams(session, connection),
+      // only the known key, the user can't be asked here
+      onHostKey: (r) async {
+        final (_, isKeyMatch) = await ref
+            .read(knownHostServiceProvider)
+            .isHostKnown(connection.addressAndPort, r.fingerprint);
+        return isKeyMatch;
+      },
+      onClosed: (e) => error = e,
+    );
+    if (!ok) throw Exception(error ?? 'Connection closed');
+    return worker;
+  }
+
   /// Accepts the host key for the given [sessionId] and [vaultId], updating the known hosts database accordingly.
   /// This should be called after the user has accepted the fingerprint presented in a [KnownHostError].
   Future<void> acceptFingerprint(

@@ -4,13 +4,13 @@ import 'dart:io';
 import 'package:cliq/modules/connections/provider/connection.provider.dart';
 import 'package:cliq/modules/session/hook/use_ssh_session.dart';
 import 'package:cliq/modules/session/model/session.model.dart';
-import 'package:cliq/modules/session/model/sftp_transfer_params.model.dart';
 import 'package:cliq/modules/session/page/generic_session.page.dart';
 import 'package:cliq/modules/session/provider/session.provider.dart';
 import 'package:cliq/modules/session/worker/file_system_backend.dart';
 import 'package:cliq/modules/session/worker/local_fs_handle.dart';
 import 'package:cliq/shared/data/store.dart';
 import 'package:cliq/shared/hook/use_multi_selection.dart';
+import 'package:cliq/shared/model/file_transfer.state.dart';
 import 'package:cliq/shared/model/tab.model.dart';
 import 'package:cliq/shared/provider/file_transfer.provider.dart';
 import 'package:cliq/shared/provider/store.provider.dart';
@@ -32,6 +32,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart' hide LicensePage, Tab;
 import 'package:open_app_file/open_app_file.dart';
+import 'package:uuid/v7.dart';
 
 enum _SftpColumn {
   name(
@@ -143,8 +144,9 @@ class _SftpDragData {
 
 class _FileData {
   final String path;
+  final bool isDirectory;
 
-  const new({required this.path});
+  const new({required this.path, this.isDirectory = false});
 
   String get fileName => path.split('/').last;
 
@@ -155,7 +157,15 @@ class _FileData {
 class QueuedFileData extends _FileData {
   final SftpTransferType type;
 
-  const new({required super.path, required this.type});
+  /// The id of the file the transfer writes to, see [_FileData.getFileId]
+  final String? destinationId;
+
+  const new({
+    required super.path,
+    required this.type,
+    this.destinationId,
+    super.isDirectory,
+  });
 }
 
 /// Represents a file that has been modified locally and needs to be confirmed before uploading back to the SFTP server.
@@ -163,58 +173,6 @@ class _ModifiedFileData extends _FileData {
   final String tempPath;
 
   const new({required super.path, required this.tempPath});
-}
-
-class FileProgressData {
-  final int currentBytes;
-  final int totalBytes;
-  final String? error;
-  final double? bytesPerSecond;
-
-  const new({
-    required this.currentBytes,
-    required this.totalBytes,
-    this.error,
-    this.bytesPerSecond,
-  });
-
-  int? get estimatedSecondsRemaining {
-    if (bytesPerSecond == null || bytesPerSecond! <= 0) return null;
-    final remainingBytes = totalBytes - currentBytes;
-    return (remainingBytes / bytesPerSecond!).ceil();
-  }
-
-  const new completed({this.totalBytes = 1})
-    : currentBytes = totalBytes,
-      error = null,
-      bytesPerSecond = null;
-
-  const new zero()
-    : currentBytes = 0,
-      totalBytes = 1,
-      error = null,
-      bytesPerSecond = null;
-
-  const new error(this.error)
-    : currentBytes = 0,
-      totalBytes = 1,
-      bytesPerSecond = null;
-
-  double get progress => totalBytes == 0 ? 0 : currentBytes / totalBytes;
-
-  FileProgressData copyWith({
-    int? currentBytes,
-    int? totalBytes,
-    String? error,
-    double? bytesPerSecond,
-  }) {
-    return FileProgressData(
-      currentBytes: currentBytes ?? this.currentBytes,
-      totalBytes: totalBytes ?? this.totalBytes,
-      error: error ?? this.error,
-      bytesPerSecond: bytesPerSecond ?? this.bytesPerSecond,
-    );
-  }
 }
 
 /// Files that should not shown in the file list.
@@ -377,13 +335,31 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
       return null;
     }, [currentDirectory.value]);
 
-    getFileIdFromSftpName(SftpName file) {
-      return '${widget.sessionId}:${[...?currentDirectory.value, file.filename].join('/')}';
-    }
+    fileIdOf(String filename) =>
+        '${widget.sessionId}:${[...?currentDirectory.value, filename].join('/')}';
+
+    getFileIdFromSftpName(SftpName file) => fileIdOf(file.filename);
+
+    // placeholders for files being copied here that aren't listed yet
+    final folderId = fileIdOf('');
+    final listed = {...?currentFiles.value?.map((f) => f.filename)};
+    final files = [
+      ...?currentFiles.value,
+      for (final item in fileTransfers.pending.values)
+        if (item.isInProgress &&
+            item.file.destinationId?.startsWith(folderId) == true)
+          if (item.file.destinationId!.substring(folderId.length)
+              case final name
+              when !name.contains('/') && !listed.contains(name))
+            SftpName(
+              filename: name,
+              longname: '',
+              attr: .new(mode: .value(item.file.isDirectory ? 0x41ED : 0x81A4)),
+            ),
+    ];
 
     getFileByIndex(int index) {
       if (currentFiles.value == null) return null;
-      final files = currentFiles.value!;
       if (index < 0 ||
           index >= files.length + (isCreatingDirectory.value ? 1 : 0)) {
         return null;
@@ -449,6 +425,21 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
 
     reloadDirectory() {
       currentDirectory.value = [...?currentDirectory.value];
+    }
+
+    // errors are shown in the queue, so onDone only runs on success
+    track(
+      String id,
+      Stream<FileProgressData> transfer, {
+      VoidCallback? onDone,
+    }) {
+      final notifier = ref.read(fileTransferProvider.notifier);
+      transfer.listen(
+        (p) => notifier.setProgress(id, p),
+        onError: (Object _) {},
+        onDone: onDone,
+        cancelOnError: true,
+      );
     }
 
     createDirectory() {
@@ -596,15 +587,16 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
 
       final fileTransferNotifier = ref.read(fileTransferProvider.notifier);
 
-      fileTransferNotifier
-          .transferSftp(
-            id,
-            source: session,
-            sourcePath: fullPath,
-            localPath: tempFile.path,
-          )
-          .listen((p) => fileTransferNotifier.setProgress(id, p))
-          .onDone(() async => await attemptOpenAndWatch(tempFile));
+      track(
+        id,
+        fileTransferNotifier.transferSftp(
+          id,
+          source: session,
+          sourcePath: fullPath,
+          localPath: tempFile.path,
+        ),
+        onDone: () => attemptOpenAndWatch(tempFile),
+      );
     }
 
     openSymlink(SftpName file, String id) async {
@@ -653,14 +645,15 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
 
       final fileTransferNotifier = ref.read(fileTransferProvider.notifier);
 
-      fileTransferNotifier
-          .transferSftp(
-            id,
-            source: session,
-            sourcePath: fullPath,
-            localPath: localFilePath,
-          )
-          .listen((p) => fileTransferNotifier.setProgress(id, p));
+      track(
+        id,
+        fileTransferNotifier.transferSftp(
+          id,
+          source: session,
+          sourcePath: fullPath,
+          localPath: localFilePath,
+        ),
+      );
     }
 
     /// Renames a file/directory or creates a new directory if [isCreatingDirectory] is true.
@@ -765,21 +758,22 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
         .new(path: modifiedFile.tempPath, type: .localToRemote),
       );
 
-      fileTransferNotifier
-          .transferSftp(
-            id,
-            localPath: modifiedFiles.value[id]!.tempPath,
-            destination: session,
-            destinationPath: [
-              ...?currentDirectory.value,
-              file.filename,
-            ].join('/'),
-          )
-          .listen((p) => fileTransferNotifier.setProgress(id, p))
-          .onDone(() async {
-            await cleanupModified(file, id);
-            reloadDirectory();
-          });
+      track(
+        id,
+        fileTransferNotifier.transferSftp(
+          id,
+          localPath: modifiedFiles.value[id]!.tempPath,
+          destination: session,
+          destinationPath: [
+            ...?currentDirectory.value,
+            file.filename,
+          ].join('/'),
+        ),
+        onDone: () async {
+          await cleanupModified(file, id);
+          reloadDirectory();
+        },
+      );
     }
 
     isHiddenFile(SftpName file) {
@@ -980,8 +974,9 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                 onWillAcceptWithDetails: (details) =>
                     details.data.sessionId != session.id,
                 onAcceptWithDetails: (details) async {
-                  for (final fileEntry in details.data.files.entries) {
-                    final id = fileEntry.key;
+                  for (final fileEntry in details.data.files.values) {
+                    // the same file can be dropped more than once
+                    final id = const UuidV7().generate();
 
                     final fileTransferNotifier = ref.read(
                       fileTransferProvider.notifier,
@@ -989,31 +984,39 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
 
                     final destinationPath = [
                       ...?currentDirectory.value,
-                      fileEntry.value.fileName,
+                      fileEntry.fileName,
                     ].join('/');
+                    final destinationId = fileIdOf(fileEntry.fileName);
 
-                    transfer() {
+                    transfer() async {
+                      // replace a copy to the same file that is still running
+                      await fileTransferNotifier.cancelIncoming(destinationId);
+
                       fileTransferNotifier.add(
                         id,
-                        .new(path: fileEntry.value.path, type: .remoteToRemote),
+                        .new(
+                          path: fileEntry.path,
+                          type: .remoteToRemote,
+                          destinationId: destinationId,
+                          isDirectory: fileEntry.isDirectory,
+                        ),
                       );
 
                       final sourceSession = ref
                           .read(sessionProvider.notifier)
                           .findById(details.data.sessionId)!;
 
-                      fileTransferNotifier
-                          .transferSftp(
-                            id,
-                            source: sourceSession,
-                            sourcePath: fileEntry.value.path,
-                            destination: session,
-                            destinationPath: destinationPath,
-                          )
-                          .listen(
-                            (p) => fileTransferNotifier.setProgress(id, p),
-                          )
-                          .onDone(reloadDirectory);
+                      track(
+                        id,
+                        fileTransferNotifier.transferSftp(
+                          id,
+                          source: sourceSession,
+                          sourcePath: fileEntry.path,
+                          destination: session,
+                          destinationPath: destinationPath,
+                        ),
+                        onDone: reloadDirectory,
+                      );
                     }
 
                     // check if file exists
@@ -1024,43 +1027,42 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                         children: (context, _, _) => TextUtils.renderText(
                           context,
                           'dialogs.overwrite_body'.tr(
-                            args: [fileEntry.value.fileName],
+                            args: [fileEntry.fileName],
                           ),
                         ),
                         onConfirm: transfer,
                         confirmButtonText: 'dialogs.overwrite_confirm'.tr(),
                       );
                     } on SftpStatusError catch (_) {
-                      transfer();
+                      await transfer();
                     }
                   }
                 },
                 builder: (context, data, _) {
-                  final files = (currentFiles.value ?? [])
-                    ..sort((a, b) {
-                      // directories first
-                      if (a.attr.isDirectory && !b.attr.isDirectory) {
-                        return -1;
-                      }
-                      if (!a.attr.isDirectory && b.attr.isDirectory) return 1;
+                  files.sort((a, b) {
+                    // directories first
+                    if (a.attr.isDirectory && !b.attr.isDirectory) {
+                      return -1;
+                    }
+                    if (!a.attr.isDirectory && b.attr.isDirectory) return 1;
 
-                      if (sortColumn.value != null) {
-                        final col = sortColumn.value!.$1;
-                        final cmp = col.sortableValueBuilder != null
-                            ? col.sortableValueBuilder!(a).compareTo(
-                                col.sortableValueBuilder!(b),
-                              )
-                            : col
-                                  .valueBuilder(context, a)
-                                  .compareTo(col.valueBuilder(context, b));
-                        if (cmp != 0) return sortColumn.value!.$2 ? cmp : -cmp;
-                      }
+                    if (sortColumn.value != null) {
+                      final col = sortColumn.value!.$1;
+                      final cmp = col.sortableValueBuilder != null
+                          ? col.sortableValueBuilder!(a).compareTo(
+                              col.sortableValueBuilder!(b),
+                            )
+                          : col
+                                .valueBuilder(context, a)
+                                .compareTo(col.valueBuilder(context, b));
+                      if (cmp != 0) return sortColumn.value!.$2 ? cmp : -cmp;
+                    }
 
-                      // otherwise just sort by name
-                      return a.filename.toLowerCase().compareTo(
-                        b.filename.toLowerCase(),
-                      );
-                    });
+                    // otherwise just sort by name
+                    return a.filename.toLowerCase().compareTo(
+                      b.filename.toLowerCase(),
+                    );
+                  });
 
                   final fileToIndex = <String, int>{};
                   for (var i = 0; i < files.length; i++) {
@@ -1180,9 +1182,9 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                             style: fileStyle,
                           );
 
-                          final isQueued = ref
-                              .read(fileTransferProvider)
-                              .isPending(id);
+                          final isQueued =
+                              fileTransfers.isPending(id) ||
+                              fileTransfers.isIncoming(id);
                           final isModified = modifiedFiles.value.containsKey(
                             id,
                           );
@@ -1323,6 +1325,8 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
 
                                             selected[id] = _FileData(
                                               path: fullPath,
+                                              isDirectory:
+                                                  file.attr.isDirectory,
                                             );
                                           }
                                         }
