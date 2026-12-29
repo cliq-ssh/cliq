@@ -262,6 +262,26 @@ Future<void> sftpTransferIsolate(SftpTransferParams p) async {
         FileSystemEntity.typeSync(p.sourcePath) ==
         FileSystemEntityType.directory;
 
+    // copying onto itself would truncate the source before it is read
+    if (FileSystemEntity.typeSync(p.destinationPath) !=
+            FileSystemEntityType.notFound &&
+        FileSystemEntity.identicalSync(p.sourcePath, p.destinationPath)) {
+      return;
+    }
+
+    if (isDir) {
+      var ancestor = Directory(p.destinationPath).parent;
+      while (true) {
+        if (ancestor.existsSync() &&
+            FileSystemEntity.identicalSync(p.sourcePath, ancestor.path)) {
+          throw Exception('Cannot copy a folder into itself');
+        }
+        final next = ancestor.parent;
+        if (next.path == ancestor.path) break;
+        ancestor = next;
+      }
+    }
+
     final List<_FileEntry> entries;
     if (isDir) {
       entries = await _listLocalFilesRecursive(p.sourcePath);
