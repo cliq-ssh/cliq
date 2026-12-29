@@ -76,25 +76,28 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
     Stream<(int, int)> copyLocal(String from, String to) {
       final progress = StreamController<(int, int)>();
       var cancelled = false;
-      late final Future<void> copying;
       // wait until the part file is removed
+      late final Future<void> copying;
       progress.onCancel = () {
         cancelled = true;
-        return copying;
+        return copying.catchError((Object _) {});
       };
-      copying =
-          copyLocalFiles(
-            from,
-            to,
-            onProgress: (done, total) => progress.add((done, total)),
-            isCancelled: () => cancelled,
-          ).then(
-            (_) => progress.close(),
-            onError: (Object e) {
-              progress.addError(e);
-              return progress.close();
-            },
-          );
+      copying = copyLocalFiles(
+        from,
+        to,
+        onProgress: (done, total) => progress.add((done, total)),
+        isCancelled: () => cancelled,
+      );
+      // not part of [copying], close() waits for onCancel
+      unawaited(
+        copying.then(
+          (_) => progress.close(),
+          onError: (Object e) {
+            progress.addError(e);
+            return progress.close();
+          },
+        ),
+      );
       return progress.stream;
     }
 

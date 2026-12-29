@@ -556,9 +556,11 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
       }
 
       final fullPath = [...?currentDirectory.value, file.filename].join('/');
-      // own folder, names can repeat across folders
+      // own folder, names can repeat across folders. Gone if temp files were cleared
+      tempDir.createSync(recursive: true);
+      final fileDir = tempDir.createTempSync();
       final fullName =
-          '${(tempDir..createSync(recursive: true)).createTempSync().path}${Platform.pathSeparator}${file.filename}';
+          '${fileDir.path}${Platform.pathSeparator}${file.filename}';
       final File tempFile = File(fullName);
 
       ref
@@ -732,22 +734,21 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
               await sftp!.rmdir(fullPath);
             } else {
               // warn user if enabled
-              bool result = false;
-              if (directoryNotEmptyWarning.value) {
-                result = await Commons.showConfirmationDialog(
-                  title: 'dialogs.directory_not_empty_title'.tr(),
-                  children: (context, _, _) => TextUtils.renderText(
-                    context,
-                    'dialogs.directory_not_empty_body'.tr(
-                      args: [file.filename],
-                    ),
-                  ),
-                  confirmButtonText: 'dialogs.directory_not_empty_confirm'.tr(),
-                );
-              }
-              if (!directoryNotEmptyWarning.value || result) {
-                await sftp!.removeRecursive(fullPath);
-              }
+              final confirmed =
+                  !directoryNotEmptyWarning.value ||
+                  await Commons.showConfirmationDialog<bool>(
+                        title: 'dialogs.directory_not_empty_title'.tr(),
+                        children: (context, _, _) => TextUtils.renderText(
+                          context,
+                          'dialogs.directory_not_empty_body'.tr(
+                            args: [file.filename],
+                          ),
+                        ),
+                        confirmButtonText: 'dialogs.directory_not_empty_confirm'
+                            .tr(),
+                      ) ==
+                      true;
+              if (confirmed) await sftp!.removeRecursive(fullPath);
             }
           }
           await cleanupModified(file, id);
@@ -759,8 +760,11 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
             variant: .destructive,
           );
         } finally {
-          isLoading.value = false;
-          reloadDirectory();
+          // the tab may have been closed meanwhile
+          if (context.mounted) {
+            isLoading.value = false;
+            reloadDirectory();
+          }
         }
       }
 
@@ -1156,12 +1160,22 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
 
                         final id = getFileIdFromSftpName(file);
 
-                        final orderedFileIds = fileToIndex.entries.toList()
-                          ..sort((a, b) => a.value.compareTo(b.value));
+                        // a range only covers rows that are shown and selectable
+                        bool isInRange(SftpName f) =>
+                            !_ignoredSelectableFilenames.contains(f.filename) &&
+                            (showHiddenFiles.value || !isHiddenFile(f));
+                        final orderedFileIds =
+                            (fileToIndex.entries.toList()
+                                  ..sort((a, b) => a.value.compareTo(b.value)))
+                                .where(
+                                  (e) => isInRange(getFileByIndex(e.value)!),
+                                )
+                                .map((e) => e.key)
+                                .toList();
 
                         selectedFilesIds.select(
                           id,
-                          orderedFileIds.map((entry) => entry.key).toList(),
+                          orderedFileIds,
                           extend: HardwareKeyboard.instance.isShiftPressed,
                           toggle:
                               HardwareKeyboard.instance.isMetaPressed ||
@@ -1344,7 +1358,10 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                                         final selected = <String, _FileData>{};
                                         for (final id in dragged) {
                                           final file = getFileFromId(id);
-                                          if (file != null) {
+                                          // .. is never dragged
+                                          if (file != null &&
+                                              !_ignoredSelectableFilenames
+                                                  .contains(file.filename)) {
                                             final fullPath = [
                                               ...?currentDirectory.value,
                                               file.filename,

@@ -10,6 +10,11 @@ const _downloadChunkSize = 64 * 1024;
 const _downloadPendingRequests = 32;
 const _uploadPendingRequests = 128;
 
+final _createMode =
+    SftpFileOpenMode.create |
+    SftpFileOpenMode.write |
+    SftpFileOpenMode.truncate;
+
 /// Bytes [PortFiles] sends before it waits for the receiver to write them
 const _portWindow = 4 * 1024 * 1024;
 
@@ -160,31 +165,51 @@ class LocalFiles implements FileSource, FileTarget {
   @override
   Future<void> write(String path, Stream<Uint8List> data) async {
     // link is written through, file keeps its mode
-    var target = path;
-    if (FileSystemEntity.isLinkSync(path)) {
-      try {
-        target = File(path).resolveSymbolicLinksSync();
-      } on FileSystemException catch (_) {
-        // broken link
-      }
-    }
-    final mode = !Platform.isWindows && File(target).existsSync()
-        ? File(target).statSync().mode & 0xFFF
+    final target = File(_resolveLink(path));
+    final mode = !Platform.isWindows && target.existsSync()
+        ? target.statSync().mode & 0xFFF
         : null;
 
-    final part = File(_partOf(target, Platform.pathSeparator))
+    final part = File(_partOf(target.path, Platform.pathSeparator))
       ..parent.createSync(recursive: true);
+    final RandomAccessFile out;
     try {
-      if (mode != null) {
-        // set while empty, Dart has no chmod
-        part.createSync();
-        await Process.run('chmod', [mode.toRadixString(8), part.path]);
+      out = await part.open(mode: FileMode.write);
+    } on FileSystemException catch (_) {
+      // folder isn't writable, write into the file itself
+      if (!target.existsSync()) rethrow;
+      await data.cast<List<int>>().pipe(target.openWrite());
+      return;
+    }
+
+    try {
+      try {
+        // after opening, so modes like 400 still work, and before writing,
+        // so others never see the content.
+        if (mode != null) {
+          await Process.run('chmod', [mode.toRadixString(8), part.path]);
+        }
+        await for (final chunk in data) {
+          await out.writeFrom(chunk);
+        }
+      } finally {
+        await out.close();
       }
-      await data.cast<List<int>>().pipe(part.openWrite());
-      await part.rename(target);
+      await part.rename(target.path);
     } catch (_) {
       if (part.existsSync()) await part.delete();
       rethrow;
+    }
+  }
+
+  /// The file [path] links to, or [path] itself
+  static String _resolveLink(String path) {
+    if (!FileSystemEntity.isLinkSync(path)) return path;
+    try {
+      return File(path).resolveSymbolicLinksSync();
+    } on FileSystemException catch (_) {
+      // broken link
+      return path;
     }
   }
 
@@ -214,17 +239,12 @@ class SftpFiles(final SftpClient _sftp) implements FileSource, FileTarget {
           entries.add(FileEntry(child, 0, isDirectory: true));
           await walk(child);
         } else if (e.attr.isSymbolicLink) {
-          // skip links to folders and broken links
-          final target = await _sftp
-              .stat(join(path, child))
-              .then<SftpFileAttrs?>((a) => a, onError: (Object _) => null);
-          if (target != null && !target.isDirectory) {
+          // only links to regular files, a pipe would block the copy
+          final target = await _statOrNull(join(path, child));
+          if (target != null && target.isFile) {
             entries.add(FileEntry(child, target.size ?? 0));
           }
-        } else if (!(e.attr.isSocket ||
-            e.attr.isPipe ||
-            e.attr.isCharacterDevice ||
-            e.attr.isBlockDevice)) {
+        } else if (!_isSpecial(e.attr)) {
           entries.add(FileEntry(child, e.attr.size ?? 0));
         }
       }
@@ -291,20 +311,12 @@ class SftpFiles(final SftpClient _sftp) implements FileSource, FileTarget {
         target,
         mode: SftpFileOpenMode.write | SftpFileOpenMode.truncate,
       );
-      try {
-        await direct.write(data, maxPendingRequests: _uploadPendingRequests);
-      } finally {
-        await direct.close();
-      }
+      await _writeAll(direct, data);
       return;
     }
 
     try {
-      try {
-        await file.write(data, maxPendingRequests: _uploadPendingRequests);
-      } finally {
-        await file.close();
-      }
+      await _writeAll(file, data);
       await _replace(part, target);
     } catch (_) {
       await _sftp.remove(part).catchError((_) {});
@@ -316,13 +328,7 @@ class SftpFiles(final SftpClient _sftp) implements FileSource, FileTarget {
   Future<SftpFile?> _openPart(String part, SftpFileAttrs? old) async {
     final SftpFile file;
     try {
-      file = await _sftp.open(
-        part,
-        mode:
-            SftpFileOpenMode.create |
-            SftpFileOpenMode.write |
-            SftpFileOpenMode.truncate,
-      );
+      file = await _sftp.open(part, mode: _createMode);
     } on SftpStatusError catch (_) {
       // folder isn't writable
       if (old == null) rethrow;
@@ -331,15 +337,15 @@ class SftpFiles(final SftpClient _sftp) implements FileSource, FileTarget {
     if (old == null) return file;
 
     try {
-      // set while empty, so others never see the content
-      await _sftp.setStat(part, SftpFileAttrs(mode: old.mode));
-      // chown only works as root
+      // chown first, it clears setuid and setgid. Only works as root
       await _sftp
           .setStat(
             part,
             SftpFileAttrs(userID: old.userID, groupID: old.groupID),
           )
           .catchError((Object _) {});
+      // set while empty, so others never see the content
+      await _sftp.setStat(part, SftpFileAttrs(mode: old.mode));
       final now = await _sftp.stat(part);
       if (now.userID == old.userID && now.groupID == old.groupID) return file;
     } on SftpStatusError catch (_) {
@@ -350,16 +356,23 @@ class SftpFiles(final SftpClient _sftp) implements FileSource, FileTarget {
     return null;
   }
 
+  Future<void> _writeAll(SftpFile file, Stream<Uint8List> data) async {
+    try {
+      await file.write(data, maxPendingRequests: _uploadPendingRequests);
+    } finally {
+      await file.close();
+    }
+  }
+
   /// Renames [from] over [to], which posix-rename does in one step
   Future<void> _replace(String from, String to) async {
     try {
       await _sftp.rename(from, to);
     } on SftpStatusError catch (_) {
       // folder is not replaced by a file
-      final isFolder = await _sftp
-          .stat(to, followLink: false)
-          .then((a) => a.isDirectory, onError: (Object _) => false);
-      if (isFolder) rethrow;
+      if ((await _statOrNull(to, followLink: false))?.isDirectory ?? false) {
+        rethrow;
+      }
 
       // plain SFTP rename fails if [to] exists, move it aside until [from] is in place
       final aside = '$from.old';
@@ -373,6 +386,15 @@ class SftpFiles(final SftpClient _sftp) implements FileSource, FileTarget {
       await _sftp.remove(aside).catchError((Object _) {});
     }
   }
+
+  Future<SftpFileAttrs?> _statOrNull(String path, {bool followLink = true}) =>
+      _sftp
+          .stat(path, followLink: followLink)
+          .then<SftpFileAttrs?>((a) => a, onError: (Object _) => null);
+
+  /// Sockets, pipes and devices, which can't be copied
+  static bool _isSpecial(SftpFileAttrs a) =>
+      a.isSocket || a.isPipe || a.isCharacterDevice || a.isBlockDevice;
 
   @override
   String join(String root, String relativePath) =>
