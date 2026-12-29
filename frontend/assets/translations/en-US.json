@@ -414,6 +414,7 @@
   },
   "sftp": {
     "directory_open": "Open",
+    "failed_to_delete": "Failed to delete: {}",
     "failed_to_open": "Failed to open: {}",
     "failed_to_rename": "Failed to rename: {}",
     "file_already_exists": "A file with that name already exists",

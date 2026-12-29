@@ -558,7 +558,7 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
       final fullPath = [...?currentDirectory.value, file.filename].join('/');
       // own folder, names can repeat across folders
       final fullName =
-          '${tempDir.createTempSync().path}${Platform.pathSeparator}${file.filename}';
+          '${(tempDir..createSync(recursive: true)).createTempSync().path}${Platform.pathSeparator}${file.filename}';
       final File tempFile = File(fullName);
 
       ref
@@ -589,10 +589,10 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
         file.parent
             .watch(events: FileSystemEvent.modify | FileSystemEvent.create)
             .listen((event) async {
-              if (event.path != tempFile.path) return;
+              if (event.path != file.path) return;
               modifiedFiles.value = {
                 ...modifiedFiles.value,
-                id: .new(path: fullPath, tempPath: tempFile.path),
+                id: .new(path: fullPath, tempPath: file.path),
               };
             });
       }
@@ -722,35 +722,46 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
         isLoading.value = true;
         final fullPath = [...?currentDirectory.value, file.filename].join('/');
 
-        if (forceRecursive) {
-          await sftp!.removeRecursive(fullPath);
-        } else if (!file.attr.isDirectory) {
-          await sftp!.remove(fullPath);
-        } else {
-          if (await isDirectoryEmpty(file)) {
-            await sftp!.rmdir(fullPath);
+        try {
+          if (forceRecursive) {
+            await sftp!.removeRecursive(fullPath);
+          } else if (!file.attr.isDirectory) {
+            await sftp!.remove(fullPath);
           } else {
-            // warn user if enabled
-            bool result = false;
-            if (directoryNotEmptyWarning.value) {
-              result = await Commons.showConfirmationDialog(
-                title: 'dialogs.directory_not_empty_title'.tr(),
-                children: (context, _, _) => TextUtils.renderText(
-                  context,
-                  'dialogs.directory_not_empty_body'.tr(args: [file.filename]),
-                ),
-                confirmButtonText: 'dialogs.directory_not_empty_confirm'.tr(),
-              );
-            }
-            if (!directoryNotEmptyWarning.value || result) {
-              await sftp!.removeRecursive(fullPath);
+            if (await isDirectoryEmpty(file)) {
+              await sftp!.rmdir(fullPath);
+            } else {
+              // warn user if enabled
+              bool result = false;
+              if (directoryNotEmptyWarning.value) {
+                result = await Commons.showConfirmationDialog(
+                  title: 'dialogs.directory_not_empty_title'.tr(),
+                  children: (context, _, _) => TextUtils.renderText(
+                    context,
+                    'dialogs.directory_not_empty_body'.tr(
+                      args: [file.filename],
+                    ),
+                  ),
+                  confirmButtonText: 'dialogs.directory_not_empty_confirm'.tr(),
+                );
+              }
+              if (!directoryNotEmptyWarning.value || result) {
+                await sftp!.removeRecursive(fullPath);
+              }
             }
           }
+          await cleanupModified(file, id);
+        } on SftpStatusError catch (e) {
+          if (!context.mounted) return;
+          await Commons.showToast(
+            'sftp.failed_to_delete'.tr(args: [e.message]),
+            prefix: const Icon(LucideIcons.trash),
+            variant: .destructive,
+          );
+        } finally {
+          isLoading.value = false;
+          reloadDirectory();
         }
-
-        isLoading.value = false;
-        await cleanupModified(file, id);
-        reloadDirectory();
       }
 
       await Commons.showDeleteDialog(entity: file.filename, onDelete: delete);
@@ -984,8 +995,12 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                 onWillAcceptWithDetails: (details) =>
                     details.data.sessionId != session.id,
                 onAcceptWithDetails: (details) async {
-                  // folder at drop time
+                  // folder and source at drop time
                   final directory = [...?currentDirectory.value];
+                  final sourceSession = ref
+                      .read(sessionProvider.notifier)
+                      .findById(details.data.sessionId);
+                  if (sourceSession == null) return;
                   for (final fileEntry in details.data.files.values) {
                     // the same file can be dropped more than once
                     final id = const UuidV7().generate();
@@ -1013,10 +1028,6 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                           isDirectory: fileEntry.isDirectory,
                         ),
                       );
-
-                      final sourceSession = ref
-                          .read(sessionProvider.notifier)
-                          .findById(details.data.sessionId)!;
 
                       track(
                         id,
@@ -1352,7 +1363,10 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                                             sessionId: session.id,
                                             files: selected,
                                           ),
-                                          maxSimultaneousDrags: isDesktop
+                                          maxSimultaneousDrags:
+                                              isDesktop &&
+                                                  !_ignoredSelectableFilenames
+                                                      .contains(file.filename)
                                               ? 1
                                               : 0,
                                           onDragStarted: () {
@@ -1377,6 +1391,8 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                       rowWrapper: (context, child, index) {
                         final file = getFileByIndex(index)!;
                         final id = getFileIdFromSftpName(file);
+                        // placeholder of a file still being copied
+                        if (fileTransfers.isIncoming(id)) return child;
 
                         return CustomContextMenu(
                           actions: [

@@ -360,7 +360,16 @@ class SftpWorkerHandle extends WorkerHandle implements FileSystemBackend {
       onCancel: () {
         if (completer.isCompleted) return null;
         send(SftpCancelCommand(id));
-        return completer.future.then<void>((_) {}, onError: (_) {});
+        // kill worker if it doesnt answer
+        return completer.future
+            .timeout(
+              const Duration(seconds: 5),
+              onTimeout: () {
+                dispose();
+                return null;
+              },
+            )
+            .then<void>((_) {}, onError: (_) {});
       },
     );
     _pending[id] = completer;

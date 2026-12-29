@@ -100,8 +100,13 @@ class LocalFsHandle implements FileSystemBackend {
 
   @override
   Future<void> rename(String from, String to) => _guard(() async {
-    // an SFTP server doesn't overwrite, but this machine would
-    await _ensureMissing(to);
+    // a case-only rename is the same file on macOS and Windows
+    final fromOs = toOsPath(from);
+    final toOs = toOsPath(to);
+    if (FileSystemEntity.typeSync(toOs, followLinks: false) == .notFound ||
+        !FileSystemEntity.identicalSync(fromOs, toOs)) {
+      await _ensureMissing(to);
+    }
     await _entity(from).rename(toOsPath(to));
   });
 
