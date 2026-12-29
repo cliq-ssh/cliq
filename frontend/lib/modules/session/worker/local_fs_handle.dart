@@ -72,12 +72,16 @@ class LocalFsHandle implements FileSystemBackend {
     await for (final entity in Directory(
       toOsPath(path),
     ).list(followLinks: false)) {
-      names.add(
-        _name(
-          entity.uri.pathSegments.lastWhere((s) => s.isNotEmpty),
-          await _attrs(entity.path, isLink: entity is Link),
-        ),
-      );
+      try {
+        names.add(
+          _name(
+            entity.uri.pathSegments.lastWhere((s) => s.isNotEmpty),
+            await _attrs(entity.path, isLink: entity is Link),
+          ),
+        );
+      } on SftpStatusError catch (_) {
+        // files in use like C:\pagefile.sys can't be read, skip them
+      }
     }
     return names;
   });

@@ -121,6 +121,7 @@ class const SendOp(final String path, final SendPort receiver)
   @override
   Future<void> run(SftpClient sftp, TransferContext c) async {
     final target = PortFiles(receiver);
+    unawaited(c.cancelled.then((_) => target.stop()));
     try {
       await copyFiles(
         SftpFiles(sftp),
@@ -323,7 +324,24 @@ class SftpWorkerHandle extends WorkerHandle implements FileSystemBackend {
         port.future,
         received.then<SendPort>((_) => throw StateError('SFTP session closed')),
       ]);
-      yield* _transfer(SendOp(path, receiver));
+      late final StreamSubscription<(int, int)> sending;
+      final progress = StreamController<(int, int)>(
+        onCancel: () => sending.cancel(),
+      );
+      sending = _transfer(SendOp(path, receiver)).listen(
+        (p) => progress.isClosed ? null : progress.add(p),
+        onError: (Object e) => progress.isClosed ? null : progress.addError(e),
+        onDone: progress.close,
+      );
+      // otherwise the send waits forever if the target closes
+      unawaited(
+        received.catchError((Object e) {
+          if (progress.isClosed) return;
+          progress.addError(e);
+          unawaited(progress.close());
+        }),
+      );
+      yield* progress.stream;
       await received;
     } finally {
       await receiving.cancel();

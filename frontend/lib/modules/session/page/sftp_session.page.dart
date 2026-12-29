@@ -221,6 +221,8 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
 
     final currentDirectory = useState<List<String>?>([]);
     final currentFiles = useState<List<SftpName>?>(null);
+    // reload requested while loading
+    final reloadAgain = useRef(false);
 
     final selectedFilesIds = useMultiSelection<String>();
     final selectedFiles = useValueListenable(selectedFilesIds);
@@ -300,7 +302,10 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
 
     // fetch files in current directory
     useEffect(() {
-      if (sftp == null || currentDirectory.value == null || isLoading.value) {
+      if (sftp == null || currentDirectory.value == null) return null;
+      if (isLoading.value) {
+        // connecting loads the folder anyway
+        if (currentFiles.value != null) reloadAgain.value = true;
         return null;
       }
 
@@ -328,6 +333,10 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
           }
         } finally {
           isLoading.value = false;
+          if (reloadAgain.value) {
+            reloadAgain.value = false;
+            currentDirectory.value = [...?currentDirectory.value];
+          }
         }
       }
 
@@ -503,7 +512,9 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
       if (!isDesktop ||
           file.attr.isDirectory ||
           file.filename.isEmpty ||
-          _ignoredSelectableFilenames.contains(file.filename)) {
+          _ignoredSelectableFilenames.contains(file.filename) ||
+          // placeholder of a file still being copied
+          ref.read(fileTransferProvider).isIncoming(id)) {
         return;
       }
 
@@ -545,8 +556,9 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
       }
 
       final fullPath = [...?currentDirectory.value, file.filename].join('/');
+      // own folder, names can repeat across folders
       final fullName =
-          '${tempDir.path}${Platform.pathSeparator}${file.filename}';
+          '${tempDir.createTempSync().path}${Platform.pathSeparator}${file.filename}';
       final File tempFile = File(fullName);
 
       ref
@@ -873,10 +885,11 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                       scrollDirection: .horizontal,
                       child: FBreadcrumb(
                         children: [
-                          for (final part in currentDirectory.value!)
+                          for (final (index, part)
+                              in currentDirectory.value!.indexed)
                             // if last part
                             if (isLoading.value &&
-                                part == currentDirectory.value!.last)
+                                index == currentDirectory.value!.length - 1)
                               const Padding(
                                 padding: EdgeInsets.only(left: 4),
                                 child: FCircularProgress(),
@@ -884,9 +897,6 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                             else
                               FBreadcrumbItem(
                                 onPress: onAction(() {
-                                  final index = currentDirectory.value!.indexOf(
-                                    part,
-                                  );
                                   navigateTo(
                                     currentDirectory.value!.sublist(
                                       0,
@@ -974,6 +984,8 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                 onWillAcceptWithDetails: (details) =>
                     details.data.sessionId != session.id,
                 onAcceptWithDetails: (details) async {
+                  // folder at drop time
+                  final directory = [...?currentDirectory.value];
                   for (final fileEntry in details.data.files.values) {
                     // the same file can be dropped more than once
                     final id = const UuidV7().generate();
@@ -983,10 +995,10 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                     );
 
                     final destinationPath = [
-                      ...?currentDirectory.value,
+                      ...directory,
                       fileEntry.fileName,
                     ].join('/');
-                    final destinationId = fileIdOf(fileEntry.fileName);
+                    final destinationId = '${session.id}:$destinationPath';
 
                     transfer() async {
                       // replace a copy to the same file that is still running
@@ -1269,7 +1281,7 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                           return text;
                         }
 
-                        buildDragFeedback() {
+                        buildDragFeedback(Iterable<String> ids) {
                           return SizedBox(
                             width: 200,
                             child: Opacity(
@@ -1278,7 +1290,7 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                                 ignoring: true,
                                 child: FTileGroup(
                                   children: [
-                                    for (final id in selectedFilesIds.value)
+                                    for (final id in ids)
                                       FTile(
                                         title: Text(
                                           getFileFromId(id)?.filename ??
@@ -1313,9 +1325,13 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                                     },
                                     child: Builder(
                                       builder: (context) {
+                                        // row outside the selection is dragged alone
+                                        final dragged =
+                                            selectedFilesIds.value.contains(id)
+                                            ? selectedFilesIds.value
+                                            : {id};
                                         final selected = <String, _FileData>{};
-                                        for (final id
-                                            in selectedFilesIds.value) {
+                                        for (final id in dragged) {
                                           final file = getFileFromId(id);
                                           if (file != null) {
                                             final fullPath = [
@@ -1348,7 +1364,7 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                                               selectedFilesIds.value = {id};
                                             }
                                           },
-                                          feedback: buildDragFeedback(),
+                                          feedback: buildDragFeedback(dragged),
                                           child: buildCell(col),
                                         );
                                       },
@@ -1364,7 +1380,8 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
 
                         return CustomContextMenu(
                           actions: [
-                            if (file.attr.isFile)
+                            // desktop only
+                            if (file.attr.isFile && isDesktop)
                               .new(
                                 label: 'sftp.file_open'.tr(),
                                 icon: LucideIcons.filePen,
@@ -1384,7 +1401,9 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                                 icon: LucideIcons.pencilLine,
                                 onPress: () => renameItemId.value = id,
                               ),
-                              if (session.type != .localFiles)
+                              // no folder picker on iOS
+                              if (session.type != .localFiles &&
+                                  !Platform.isIOS)
                                 .new(
                                   label: 'sftp.file_download'.tr(),
                                   icon: LucideIcons.download,

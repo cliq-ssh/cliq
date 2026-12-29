@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:cliq/modules/session/model/session.model.dart';
 import 'package:cliq/modules/session/page/sftp_session.page.dart';
@@ -16,6 +17,11 @@ final fileTransferProvider = NotifierProvider(FileTransferNotifier.new);
 
 class FileTransferNotifier extends Notifier<FileTransferState> {
   static final Logger _log = Logger('FileTransferNotifier');
+
+  /// Servers refuse too many connections at once
+  static const _maxRunning = 4;
+  var _running = 0;
+  final _waiting = <Completer<void>>[];
 
   @override
   FileTransferState build() => .initial();
@@ -60,7 +66,8 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
       controller.add(
         FileProgressData(
           currentBytes: done,
-          totalBytes: total,
+          // file can grow while copying
+          totalBytes: max(total, done),
           bytesPerSecond: speed,
         ),
       );
@@ -99,14 +106,18 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
       isRemote(source),
       isRemote(destination),
     )) {
-      (true, false) => _withWorker(
-        source!,
-        (from) =>
-            from.download(sourcePath!, localOf(destination, destinationPath)),
+      (true, false) => _queued(
+        () => _withWorker(
+          source!,
+          (from) =>
+              from.download(sourcePath!, localOf(destination, destinationPath)),
+        ),
       ),
-      (false, true) => _withWorker(
-        destination!,
-        (to) => to.upload(localOf(source, sourcePath), destinationPath!),
+      (false, true) => _queued(
+        () => _withWorker(
+          destination!,
+          (to) => to.upload(localOf(source, sourcePath), destinationPath!),
+        ),
       ),
       (false, false) => copyLocal(
         localOf(source, sourcePath),
@@ -114,13 +125,17 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
       ),
       (true, true)
           when source!.connection!.addressAndPort ==
-              destination!.connection!.addressAndPort =>
+                  destination!.connection!.addressAndPort &&
+              source.connection!.effectiveUsername ==
+                  destination.connection!.effectiveUsername =>
         rename(),
-      (true, true) => _withWorker(
-        source!,
-        (from) => _withWorker(
-          destination!,
-          (to) => from.copyTo(sourcePath!, to, destinationPath!),
+      (true, true) => _queued(
+        () => _withWorker(
+          source!,
+          (from) => _withWorker(
+            destination!,
+            (to) => from.copyTo(sourcePath!, to, destinationPath!),
+          ),
         ),
       ),
     };
@@ -134,6 +149,7 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
         return controller.close();
       },
       onDone: () async {
+        complete(id);
         controller.add(const FileProgressData.completed());
         await controller.close();
       },
@@ -142,6 +158,54 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
     controller = StreamController(onCancel: subscription.cancel);
     _modify(id, (item) => item.cancel = subscription.cancel);
     return controller.stream;
+  }
+
+  /// Runs [copy] once a slot is free, cancelling while queued returns immediately
+  Stream<(int, int)> _queued(Stream<(int, int)> Function() copy) {
+    final turn = Completer<void>();
+    StreamSubscription<(int, int)>? running;
+    var cancelled = false;
+    var released = false;
+
+    void release() {
+      if (released) return;
+      released = true;
+      _running--;
+      _startWaiting();
+    }
+
+    late final StreamController<(int, int)> controller;
+    controller = StreamController(
+      onListen: () {
+        _waiting.add(turn);
+        _startWaiting();
+        turn.future.then((_) {
+          if (cancelled) return release();
+          running = copy().listen(
+            controller.add,
+            onError: controller.addError,
+            onDone: () {
+              release();
+              controller.close();
+            },
+          );
+        });
+      },
+      onCancel: () async {
+        cancelled = true;
+        if (_waiting.remove(turn)) return;
+        await running?.cancel();
+        if (running != null) release();
+      },
+    );
+    return controller.stream;
+  }
+
+  void _startWaiting() {
+    while (_running < _maxRunning && _waiting.isNotEmpty) {
+      _running++;
+      _waiting.removeAt(0).complete();
+    }
   }
 
   /// Runs [copy] on a new connection to the host of [session], so browsing stays responsive
@@ -183,11 +247,7 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
       return;
     }
 
-    if (data.progress >= 1) {
-      complete(id);
-      return;
-    }
-
+    // completed in [transferSftp]
     if (!state.pending.containsKey(id)) return;
     _modify(id, (item) => item.progressData = data);
   }

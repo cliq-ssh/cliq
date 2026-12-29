@@ -22,8 +22,12 @@ class CopyCancelled implements Exception {
   String toString() => 'Cancelled';
 }
 
-/// A file to copy. [relativePath] is '' when a single file is copied
-class const FileEntry(final String relativePath, final int size);
+/// A file or folder to copy. [relativePath] is '' when a single file is copied
+class const FileEntry(
+  final String relativePath,
+  final int size, {
+  final bool isDirectory = false,
+});
 
 /// Files that can be copied from
 abstract interface class FileSource {
@@ -56,6 +60,8 @@ Future<void> copyFiles(
 
   final counter = _Counter(entries, onProgress, isCancelled);
   for (final e in entries) {
+    // created by createDirs
+    if (e.isDirectory) continue;
     await target.write(
       target.join(to, e.relativePath),
       source.read(source.join(from, e.relativePath)).map(counter.count),
@@ -115,11 +121,13 @@ class LocalFiles implements FileSource, FileTarget {
     await for (final entity in Directory(
       path,
     ).list(recursive: true, followLinks: false)) {
+      final relative = entity.path
+          .substring(path.length + 1)
+          .replaceAll(Platform.pathSeparator, '/');
       if (entity is File) {
-        final relative = entity.path
-            .substring(path.length + 1)
-            .replaceAll(Platform.pathSeparator, '/');
         entries.add(FileEntry(relative, await entity.length()));
+      } else if (entity is Directory) {
+        entries.add(FileEntry(relative, 0, isDirectory: true));
       }
     }
     return entries;
@@ -131,8 +139,14 @@ class LocalFiles implements FileSource, FileTarget {
       .map((chunk) => chunk is Uint8List ? chunk : Uint8List.fromList(chunk));
 
   @override
-  Future<void> createDirs(String root, List<FileEntry> entries) async =>
-      Directory(root).createSync(recursive: true);
+  Future<void> createDirs(String root, List<FileEntry> entries) async {
+    Directory(root).createSync(recursive: true);
+    for (final e in entries) {
+      if (e.isDirectory) {
+        Directory(join(root, e.relativePath)).createSync(recursive: true);
+      }
+    }
+  }
 
   @override
   Future<void> write(String path, Stream<Uint8List> data) async {
@@ -166,7 +180,16 @@ class SftpFiles(final SftpClient _sftp) implements FileSource, FileTarget {
         if (e.filename == '.' || e.filename == '..') continue;
         final child = relative.isEmpty ? e.filename : '$relative/${e.filename}';
         if (e.attr.isDirectory) {
+          entries.add(FileEntry(child, 0, isDirectory: true));
           await walk(child);
+        } else if (e.attr.isSymbolicLink) {
+          // skip links to folders and broken links
+          final target = await _sftp
+              .stat(join(path, child))
+              .then<SftpFileAttrs?>((a) => a, onError: (Object _) => null);
+          if (target != null && !target.isDirectory) {
+            entries.add(FileEntry(child, target.size ?? 0));
+          }
         } else {
           entries.add(FileEntry(child, e.attr.size ?? 0));
         }
@@ -195,7 +218,8 @@ class SftpFiles(final SftpClient _sftp) implements FileSource, FileTarget {
     final dirs = <String>{};
     for (final e in entries) {
       final parts = e.relativePath.split('/');
-      for (var i = 1; i < parts.length; i++) {
+      final end = e.isDirectory ? parts.length : parts.length - 1;
+      for (var i = 1; i <= end; i++) {
         dirs.add(parts.sublist(0, i).join('/'));
       }
     }
@@ -213,7 +237,19 @@ class SftpFiles(final SftpClient _sftp) implements FileSource, FileTarget {
 
   @override
   Future<void> write(String path, Stream<Uint8List> data) async {
-    final part = _partOf(path, '/');
+    // link is written through, file keeps its mode and owner
+    var target = path;
+    SftpFileAttrs? old;
+    try {
+      if ((await _sftp.stat(path, followLink: false)).isSymbolicLink) {
+        target = await _sftp.absolute(path);
+      }
+      old = await _sftp.stat(target);
+    } on SftpStatusError catch (_) {
+      // new file
+    }
+
+    final part = _partOf(target, '/');
     try {
       final file = await _sftp.open(
         part,
@@ -227,7 +263,19 @@ class SftpFiles(final SftpClient _sftp) implements FileSource, FileTarget {
       } finally {
         await file.close();
       }
-      await _replace(part, path);
+      if (old != null) {
+        await _sftp
+            .setStat(part, SftpFileAttrs(mode: old.mode))
+            .catchError((Object _) {});
+        // chown only works as root
+        await _sftp
+            .setStat(
+              part,
+              SftpFileAttrs(userID: old.userID, groupID: old.groupID),
+            )
+            .catchError((Object _) {});
+      }
+      await _replace(part, target);
     } catch (_) {
       await _sftp.remove(part).catchError((_) {});
       rethrow;
@@ -239,9 +287,16 @@ class SftpFiles(final SftpClient _sftp) implements FileSource, FileTarget {
     try {
       await _sftp.rename(from, to);
     } on SftpStatusError catch (_) {
-      // plain SFTP rename fails if [to] exists
-      await _sftp.remove(to);
-      await _sftp.rename(from, to);
+      // plain SFTP rename fails if [to] exists, move it aside until [from] is in place
+      final aside = '$from.old';
+      await _sftp.rename(to, aside);
+      try {
+        await _sftp.rename(from, to);
+      } catch (_) {
+        await _sftp.rename(aside, to);
+        rethrow;
+      }
+      await _sftp.remove(aside).catchError((Object _) {});
     }
   }
 
@@ -294,6 +349,13 @@ class PortFiles implements FileTarget {
 
   @override
   String join(String root, String relativePath) => relativePath;
+
+  /// Fails a [write] waiting for the receiver
+  void stop() {
+    _error ??= 'Cancelled';
+    _waiting?.complete();
+    _waiting = null;
+  }
 
   /// Tells the receiver that all files were sent, or that the copy [failed]
   void close({bool failed = false}) {

@@ -106,7 +106,14 @@ class _QueuePopover extends ConsumerWidget {
     // latest transfer on top
     final items = state.pending.entries.toList()
       ..sort((a, b) => b.value.startTime.compareTo(a.value.startTime));
-    final hasFinished = items.any((e) => !e.value.isInProgress);
+    // keep opened files and failed uploads of edits
+    final clearable = [
+      for (final MapEntry(key: id, value: item) in items)
+        if (!item.isInProgress &&
+            item.tempFile == null &&
+            !(item.error != null && item.file.type == .localToRemote))
+          id,
+    ];
     final divider = SizedBox(
       height: context.theme.style.borderWidth,
       child: ColoredBox(color: context.theme.colors.border),
@@ -132,14 +139,12 @@ class _QueuePopover extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  if (hasFinished)
+                  if (clearable.isNotEmpty)
                     FButton(
                       variant: .ghost,
                       size: .sm,
-                      onPress: () => Future.wait([
-                        for (final e in items)
-                          if (!e.value.isInProgress) notifier.remove(e.key),
-                      ]),
+                      onPress: () =>
+                          Future.wait(clearable.map(notifier.remove)),
                       child: Text('sftp.queue.clear_finished'.tr()),
                     ),
                 ],
