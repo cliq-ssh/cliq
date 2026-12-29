@@ -296,7 +296,8 @@ class const TabPill({
                           padding: .only(right: 4),
                           child: Icon(LucideIcons.pin, size: 16),
                         )
-                      else if (!isRenaming.value && (selected || isHovered))
+                      else if (!isRenaming.value &&
+                          (selected || isHovered || PlatformUtils.isMobile))
                         FButton.icon(
                           size: .xs,
                           variant: .ghost,
