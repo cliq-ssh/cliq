@@ -70,6 +70,7 @@ void main() async {
       path: 'assets/translations',
       supportedLocales: Constants.supportedLocales.values.toList(),
       fallbackLocale: Constants.supportedLocales.values.first,
+      useFallbackTranslations: true,
       child: UncontrolledProviderScope(container: container, child: child),
     );
 

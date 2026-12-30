@@ -1,14 +1,17 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:cliq/modules/session/model/session.model.dart';
 import 'package:cliq/modules/session/page/sftp_session.page.dart';
 import 'package:cliq/modules/session/provider/session.provider.dart';
 import 'package:cliq/modules/session/worker/file_copy.dart';
+import 'package:cliq/modules/session/worker/file_system_backend.dart';
 import 'package:cliq/modules/session/worker/local_fs_handle.dart';
 import 'package:cliq/modules/session/worker/sftp_worker.dart';
 import 'package:cliq/shared/model/file_transfer.state.dart';
 import 'package:cliq/shared/utils/constants.dart';
+import 'package:dartssh2/dartssh2.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:logging/logging.dart';
 
@@ -17,11 +20,24 @@ final fileTransferProvider = NotifierProvider(FileTransferNotifier.new);
 class FileTransferNotifier extends Notifier<FileTransferState> {
   static final Logger _log = Logger('FileTransferNotifier');
 
+  /// Servers refuse too many connections at once
+  static const _maxRunning = 4;
+  var _running = 0;
+  final _waiting = <Completer<void>>[];
+
   @override
   FileTransferState build() => .initial();
 
+  /// Whether [a] and [b] are the same user on the same server, so files can be renamed between them
+  static bool isSameServer(SshSession a, SshSession b) =>
+      a.connection != null &&
+      b.connection != null &&
+      a.connection!.addressAndPort == b.connection!.addressAndPort &&
+      a.connection!.effectiveUsername == b.connection!.effectiveUsername;
+
   /// Transfers a file or folder between remote and local, remote and remote or local and local.
   /// A [SessionType.localFiles] session is read and written directly, like [localPath].
+  /// With [move] the source is removed afterwards, or renamed if both are on the same server.
   ///
   /// Returns a stream of [FileProgressData] to track the progress of the transfer.
   Stream<FileProgressData> transferSftp(
@@ -31,6 +47,7 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
     String? sourcePath,
     String? destinationPath,
     String? localPath,
+    bool move = false,
   }) {
     assert(source != null || localPath != null);
     assert(destination != null || localPath != null);
@@ -60,7 +77,8 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
       controller.add(
         FileProgressData(
           currentBytes: done,
-          totalBytes: total,
+          // file can grow while copying
+          totalBytes: max(total, done),
           bytesPerSecond: speed,
         ),
       );
@@ -69,63 +87,103 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
     Stream<(int, int)> copyLocal(String from, String to) {
       final progress = StreamController<(int, int)>();
       var cancelled = false;
-      progress.onCancel = () => cancelled = true;
-      copyLocalFiles(
+      // wait until a cut off file is removed
+      late final Future<void> copying;
+      progress.onCancel = () {
+        cancelled = true;
+        return copying.catchError((Object _) {});
+      };
+      copying = copyLocalFiles(
         from,
         to,
         onProgress: (done, total) => progress.add((done, total)),
         isCancelled: () => cancelled,
-      ).then(
-        (_) => progress.close(),
-        onError: (Object e) {
-          progress.addError(e);
-          return progress.close();
-        },
+      );
+      // not part of [copying], close() waits for onCancel
+      unawaited(
+        copying.then(
+          (_) => progress.close(),
+          onError: (Object e) {
+            progress.addError(e);
+            return progress.close();
+          },
+        ),
       );
       return progress.stream;
     }
 
-    Stream<(int, int)> rename() async* {
-      final sftp = ref
-          .read(sessionProvider.notifier)
-          .findById(source!.id)
-          ?.resources
-          ?.sftp;
-      if (sftp == null) throw StateError('Session closed');
-      await sftp.rename(sourcePath!, destinationPath!);
-    }
-
-    Stream<(int, int)> copy() => switch ((
-      isRemote(source),
-      isRemote(destination),
-    )) {
-      (true, false) => _withWorker(
-        source!,
-        (from) =>
-            from.download(sourcePath!, localOf(destination, destinationPath)),
-      ),
-      (false, true) => _withWorker(
-        destination!,
-        (to) => to.upload(localOf(source, sourcePath), destinationPath!),
-      ),
-      (false, false) => copyLocal(
-        localOf(source, sourcePath),
-        localOf(destination, destinationPath),
-      ),
-      (true, true)
-          when source!.connection!.addressAndPort ==
-              destination!.connection!.addressAndPort =>
-        rename(),
-      (true, true) => _withWorker(
+    Stream<(int, int)> copyBetween() => _queued(
+      () => _withWorker(
         source!,
         (from) => _withWorker(
           destination!,
           (to) => from.copyTo(sourcePath!, to, destinationPath!),
         ),
       ),
+    );
+
+    Stream<(int, int)> copy() => switch ((
+      isRemote(source),
+      isRemote(destination),
+    )) {
+      (true, false) => _queued(
+        () => _withWorker(
+          source!,
+          (from) =>
+              from.download(sourcePath!, localOf(destination, destinationPath)),
+        ),
+      ),
+      (false, true) => _queued(
+        () => _withWorker(
+          destination!,
+          (to) => to.upload(localOf(source, sourcePath), destinationPath!),
+        ),
+      ),
+      (false, false) => copyLocal(
+        localOf(source, sourcePath),
+        localOf(destination, destinationPath),
+      ),
+      (true, true) => copyBetween(),
     };
 
-    final subscription = copy().listen(
+    // the browsing connection of the source, for renaming and removing
+    FileSystemBackend sourceFiles() {
+      final files = ref
+          .read(sessionProvider.notifier)
+          .findById(source!.id)
+          ?.resources
+          ?.files;
+      if (files == null) throw StateError('Session closed');
+      return files;
+    }
+
+    Stream<(int, int)> copyAndRemove() async* {
+      final copied = await _listCopied(sourceFiles(), sourcePath!);
+      yield* copy();
+      await _removeCopied(sourceFiles(), copied);
+    }
+
+    Stream<(int, int)> rename() async* {
+      try {
+        await sourceFiles().rename(sourcePath!, destinationPath!);
+      } on SftpStatusError catch (_) {
+        // e.g. another disk
+        yield* copyAndRemove();
+      }
+    }
+
+    final canRename =
+        source != null &&
+        destination != null &&
+        (isSameServer(source, destination) ||
+            (!isRemote(source) && !isRemote(destination)));
+    final transfer = !move
+        ? copy()
+        : canRename
+        ? rename()
+        : copyAndRemove();
+
+    final subscription = transfer.listen(
       report,
       onError: (Object e) {
         _log.warning('File transfer $id failed: $e');
@@ -134,6 +192,7 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
         return controller.close();
       },
       onDone: () async {
+        complete(id);
         controller.add(const FileProgressData.completed());
         await controller.close();
       },
@@ -142,6 +201,54 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
     controller = StreamController(onCancel: subscription.cancel);
     _modify(id, (item) => item.cancel = subscription.cancel);
     return controller.stream;
+  }
+
+  /// Runs [copy] once a slot is free, cancelling while queued returns immediately
+  Stream<(int, int)> _queued(Stream<(int, int)> Function() copy) {
+    final turn = Completer<void>();
+    StreamSubscription<(int, int)>? running;
+    var cancelled = false;
+    var released = false;
+
+    void release() {
+      if (released) return;
+      released = true;
+      _running--;
+      _startWaiting();
+    }
+
+    late final StreamController<(int, int)> controller;
+    controller = StreamController(
+      onListen: () {
+        _waiting.add(turn);
+        _startWaiting();
+        turn.future.then((_) {
+          if (cancelled) return release();
+          running = copy().listen(
+            controller.add,
+            onError: controller.addError,
+            onDone: () {
+              release();
+              controller.close();
+            },
+          );
+        });
+      },
+      onCancel: () async {
+        cancelled = true;
+        if (_waiting.remove(turn)) return;
+        await running?.cancel();
+        if (running != null) release();
+      },
+    );
+    return controller.stream;
+  }
+
+  void _startWaiting() {
+    while (_running < _maxRunning && _waiting.isNotEmpty) {
+      _running++;
+      _waiting.removeAt(0).complete();
+    }
   }
 
   /// Runs [copy] on a new connection to the host of [session], so browsing stays responsive
@@ -183,11 +290,7 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
       return;
     }
 
-    if (data.progress >= 1) {
-      complete(id);
-      return;
-    }
-
+    // completed in [transferSftp]
     if (!state.pending.containsKey(id)) return;
     _modify(id, (item) => item.progressData = data);
   }
@@ -273,6 +376,62 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
     final item = state.pending[id]!;
     modify(item);
     state = state.copyWith(pending: {...state.pending, id: item});
+  }
+}
+
+/// What copying [path] takes along: files, links to files and the folders holding them.
+/// Looked at before copying, so a move doesn't remove files added meanwhile
+Future<({List<String> files, List<String> folders})> _listCopied(
+  FileSystemBackend files,
+  String path,
+) async {
+  final copied = (files: <String>[], folders: <String>[]);
+
+  // a link to a folder is removed as a link, its content stays
+  final i = path.lastIndexOf('/');
+  final name = path.substring(i + 1);
+  final parent = await files.listdir(i <= 0 ? '/' : path.substring(0, i));
+  if (!parent.any((e) => e.filename == name && e.attr.isDirectory)) {
+    copied.files.add(path);
+    return copied;
+  }
+
+  Future<void> walk(String folder) async {
+    copied.folders.add(folder);
+    for (final e in await files.listdir(folder)) {
+      if (e.filename == '.' || e.filename == '..') continue;
+      final child = '$folder/${e.filename}';
+      if (e.attr.isDirectory) {
+        await walk(child);
+      } else if (e.attr.isFile ||
+          (e.attr.isSymbolicLink &&
+              await files
+                  .stat(child)
+                  .then((a) => a.isFile, onError: (_) => false))) {
+        copied.files.add(child);
+      }
+    }
+  }
+
+  await walk(path);
+  return copied;
+}
+
+/// Removes what [_listCopied] found, a move keeps what it couldn't copy:
+/// links to folders, broken links, sockets, pipes and the folders holding them
+Future<void> _removeCopied(
+  FileSystemBackend files,
+  ({List<String> files, List<String> folders}) copied,
+) async {
+  for (final file in copied.files) {
+    await files.remove(file);
+  }
+  for (final folder in copied.folders.reversed) {
+    try {
+      await files.rmdir(folder);
+    } on SftpStatusError catch (_) {
+      // keeps what wasn't copied
+    }
   }
 }
 

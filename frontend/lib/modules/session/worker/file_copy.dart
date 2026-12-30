@@ -22,8 +22,23 @@ class CopyCancelled implements Exception {
   String toString() => 'Cancelled';
 }
 
-/// A file to copy. [relativePath] is '' when a single file is copied
-class const FileEntry(final String relativePath, final int size);
+/// A file or folder to copy. [relativePath] is '' when a single file is copied.
+/// [mode] holds the permission bits, if known
+class const FileEntry(
+  final String relativePath,
+  final int size, {
+  final bool isDirectory = false,
+  final int? mode,
+});
+
+/// [mode] without the umask of the target, like OpenSSH gives a new file.
+/// [createdMode] is the mode a new file got, 0666 without the umask
+int _withoutUmask(int mode, int createdMode) {
+  var umask = ~createdMode & 0x1B6; // 0666
+  // a umask without read hides execute as well
+  umask |= (umask & 0x124) >> 2;
+  return mode & 0x1FF & ~umask;
+}
 
 /// Files that can be copied from
 abstract interface class FileSource {
@@ -37,7 +52,9 @@ abstract interface class FileSource {
 abstract interface class FileTarget {
   /// Creates [root] and the folders of [entries] below it
   Future<void> createDirs(String root, List<FileEntry> entries);
-  Future<void> write(String path, Stream<Uint8List> data);
+
+  /// [mode] is the source's mode, used if [path] doesn't exist yet
+  Future<void> write(String path, Stream<Uint8List> data, {int? mode});
   String join(String root, String relativePath);
 }
 
@@ -56,9 +73,12 @@ Future<void> copyFiles(
 
   final counter = _Counter(entries, onProgress, isCancelled);
   for (final e in entries) {
+    // created by createDirs
+    if (e.isDirectory) continue;
     await target.write(
       target.join(to, e.relativePath),
       source.read(source.join(from, e.relativePath)).map(counter.count),
+      mode: e.mode,
     );
   }
   counter.done();
@@ -109,17 +129,36 @@ class LocalFiles implements FileSource, FileTarget {
   @override
   Future<List<FileEntry>> list(String path) async {
     if (!FileSystemEntity.isDirectorySync(path)) {
-      return [FileEntry('', await File(path).length())];
+      final stat = File(path).statSync();
+      return [FileEntry('', stat.size, mode: _modeOf(stat))];
     }
     final entries = <FileEntry>[];
+    // a drive root like D:\ already ends with the separator
+    final prefix = path.endsWith(Platform.pathSeparator)
+        ? path.length
+        : path.length + 1;
     await for (final entity in Directory(
       path,
     ).list(recursive: true, followLinks: false)) {
+      final relative = entity.path
+          .substring(prefix)
+          .replaceAll(Platform.pathSeparator, '/');
       if (entity is File) {
-        final relative = entity.path
-            .substring(path.length + 1)
-            .replaceAll(Platform.pathSeparator, '/');
-        entries.add(FileEntry(relative, await entity.length()));
+        // sockets and pipes are listed as files too
+        if (FileSystemEntity.typeSync(entity.path, followLinks: false) !=
+            .file) {
+          continue;
+        }
+        final stat = entity.statSync();
+        entries.add(FileEntry(relative, stat.size, mode: _modeOf(stat)));
+      } else if (entity is Link) {
+        // like SFTP, only links to files are copied, as files
+        if (FileSystemEntity.isFileSync(entity.path)) {
+          final stat = File(entity.path).statSync();
+          entries.add(FileEntry(relative, stat.size, mode: _modeOf(stat)));
+        }
+      } else if (entity is Directory) {
+        entries.add(FileEntry(relative, 0, isDirectory: true));
       }
     }
     return entries;
@@ -131,26 +170,66 @@ class LocalFiles implements FileSource, FileTarget {
       .map((chunk) => chunk is Uint8List ? chunk : Uint8List.fromList(chunk));
 
   @override
-  Future<void> createDirs(String root, List<FileEntry> entries) async =>
-      Directory(root).createSync(recursive: true);
-
-  @override
-  Future<void> write(String path, Stream<Uint8List> data) async {
-    final part = File(_partOf(path, Platform.pathSeparator))
-      ..parent.createSync(recursive: true);
-    try {
-      await data.cast<List<int>>().pipe(part.openWrite());
-      await part.rename(path);
-    } catch (_) {
-      if (part.existsSync()) await part.delete();
-      rethrow;
+  Future<void> createDirs(String root, List<FileEntry> entries) async {
+    Directory(root).createSync(recursive: true);
+    for (final e in entries) {
+      if (e.isDirectory) {
+        Directory(join(root, e.relativePath)).createSync(recursive: true);
+      }
     }
   }
 
   @override
-  String join(String root, String relativePath) => relativePath.isEmpty
-      ? root
-      : '$root${Platform.pathSeparator}${relativePath.replaceAll('/', Platform.pathSeparator)}';
+  Future<void> write(String path, Stream<Uint8List> data, {int? mode}) async {
+    // like OpenSSH, an existing file is overwritten in place and keeps its mode
+    final file = File(path);
+    final created = _createNew(file);
+    // shortened after all is written, so a failed copy doesn't empty it
+    final out = await file.open(mode: .writeOnlyAppend);
+    try {
+      try {
+        // with write access for the owner, like OpenSSH downloads
+        if (created && mode != null && !Platform.isWindows) {
+          final newMode = _withoutUmask(mode | 0x80, file.statSync().mode);
+          await Process.run('chmod', [newMode.toRadixString(8), path]);
+        }
+        await out.setPosition(0);
+        await for (final chunk in data) {
+          await out.writeFrom(chunk);
+        }
+        await out.truncate(await out.position());
+      } finally {
+        await out.close();
+      }
+    } catch (_) {
+      // a new file isn't left half written
+      if (created) await file.delete();
+      rethrow;
+    }
+  }
+
+  /// Creates [file], false if it already exists
+  static bool _createNew(File file) {
+    try {
+      file.createSync(exclusive: true);
+      return true;
+    } on FileSystemException catch (_) {
+      return false;
+    }
+  }
+
+  /// The permission bits of [stat], none on Windows
+  static int? _modeOf(FileStat stat) =>
+      Platform.isWindows ? null : stat.mode & 0x1FF;
+
+  @override
+  String join(String root, String relativePath) {
+    if (relativePath.isEmpty) return root;
+    final separator = root.endsWith(Platform.pathSeparator)
+        ? ''
+        : Platform.pathSeparator;
+    return '$root$separator${relativePath.replaceAll('/', Platform.pathSeparator)}';
+  }
 }
 
 /// The files of an SFTP server
@@ -158,7 +237,9 @@ class SftpFiles(final SftpClient _sftp) implements FileSource, FileTarget {
   @override
   Future<List<FileEntry>> list(String path) async {
     final stat = await _sftp.stat(path);
-    if (!stat.isDirectory) return [FileEntry('', stat.size ?? 0)];
+    if (!stat.isDirectory) {
+      return [FileEntry('', stat.size ?? 0, mode: stat.mode?.value)];
+    }
 
     final entries = <FileEntry>[];
     Future<void> walk(String relative) async {
@@ -166,9 +247,20 @@ class SftpFiles(final SftpClient _sftp) implements FileSource, FileTarget {
         if (e.filename == '.' || e.filename == '..') continue;
         final child = relative.isEmpty ? e.filename : '$relative/${e.filename}';
         if (e.attr.isDirectory) {
+          entries.add(FileEntry(child, 0, isDirectory: true));
           await walk(child);
-        } else {
-          entries.add(FileEntry(child, e.attr.size ?? 0));
+        } else if (e.attr.isSymbolicLink) {
+          // only links to regular files, a pipe would block the copy
+          final target = await _statOrNull(join(path, child));
+          if (target != null && target.isFile) {
+            entries.add(
+              FileEntry(child, target.size ?? 0, mode: target.mode?.value),
+            );
+          }
+        } else if (!_isSpecial(e.attr)) {
+          entries.add(
+            FileEntry(child, e.attr.size ?? 0, mode: e.attr.mode?.value),
+          );
         }
       }
     }
@@ -195,7 +287,8 @@ class SftpFiles(final SftpClient _sftp) implements FileSource, FileTarget {
     final dirs = <String>{};
     for (final e in entries) {
       final parts = e.relativePath.split('/');
-      for (var i = 1; i < parts.length; i++) {
+      final end = e.isDirectory ? parts.length : parts.length - 1;
+      for (var i = 1; i <= end; i++) {
         dirs.add(parts.sublist(0, i).join('/'));
       }
     }
@@ -212,38 +305,64 @@ class SftpFiles(final SftpClient _sftp) implements FileSource, FileTarget {
   }
 
   @override
-  Future<void> write(String path, Stream<Uint8List> data) async {
-    final part = _partOf(path, '/');
+  Future<void> write(String path, Stream<Uint8List> data, {int? mode}) async {
+    // like OpenSSH, an existing file is overwritten in place and keeps its mode
+    final (file, created) = await _open(path);
     try {
-      final file = await _sftp.open(
-        part,
-        mode:
-            SftpFileOpenMode.create |
-            SftpFileOpenMode.write |
-            SftpFileOpenMode.truncate,
-      );
       try {
-        await file.write(data, maxPendingRequests: _uploadPendingRequests);
+        if (created && mode != null) {
+          final createdMode = (await file.stat()).mode?.value;
+          if (createdMode != null) {
+            await file
+                .setStat(
+                  SftpFileAttrs(mode: .value(_withoutUmask(mode, createdMode))),
+                )
+                .catchError((Object _) {});
+          }
+        }
+        var written = 0;
+        await file.write(
+          data.map((chunk) {
+            written += chunk.length;
+            return chunk;
+          }),
+          maxPendingRequests: _uploadPendingRequests,
+        );
+        // shortened after all is written, so a failed copy doesn't empty it
+        if (!created) await file.setStat(SftpFileAttrs(size: written));
       } finally {
         await file.close();
       }
-      await _replace(part, path);
     } catch (_) {
-      await _sftp.remove(part).catchError((_) {});
+      // a new file isn't left half written
+      if (created) await _sftp.remove(path).catchError((Object _) {});
       rethrow;
     }
   }
 
-  /// Renames [from] over [to], which posix-rename does in one step
-  Future<void> _replace(String from, String to) async {
+  /// Opens [path] for writing, and whether it was created
+  Future<(SftpFile, bool)> _open(String path) async {
     try {
-      await _sftp.rename(from, to);
+      final file = await _sftp.open(
+        path,
+        mode:
+            SftpFileOpenMode.create |
+            SftpFileOpenMode.write |
+            SftpFileOpenMode.exclusive,
+      );
+      return (file, true);
     } on SftpStatusError catch (_) {
-      // plain SFTP rename fails if [to] exists
-      await _sftp.remove(to);
-      await _sftp.rename(from, to);
+      return (await _sftp.open(path, mode: SftpFileOpenMode.write), false);
     }
   }
+
+  Future<SftpFileAttrs?> _statOrNull(String path) => _sftp
+      .stat(path)
+      .then<SftpFileAttrs?>((a) => a, onError: (Object _) => null);
+
+  /// Sockets, pipes and devices, which can't be copied
+  static bool _isSpecial(SftpFileAttrs a) =>
+      a.isSocket || a.isPipe || a.isCharacterDevice || a.isBlockDevice;
 
   @override
   String join(String root, String relativePath) =>
@@ -279,8 +398,8 @@ class PortFiles implements FileTarget {
       _receiver.send(_Dirs(entries));
 
   @override
-  Future<void> write(String path, Stream<Uint8List> data) async {
-    _receiver.send(_FileStart(path));
+  Future<void> write(String path, Stream<Uint8List> data, {int? mode}) async {
+    _receiver.send(_FileStart(path, mode));
     await for (final chunk in data) {
       while (_inFlight >= _portWindow && _error == null) {
         await (_waiting ??= Completer()).future;
@@ -294,6 +413,13 @@ class PortFiles implements FileTarget {
 
   @override
   String join(String root, String relativePath) => relativePath;
+
+  /// Fails a [write] waiting for the receiver
+  void stop() {
+    _error ??= 'Cancelled';
+    _waiting?.complete();
+    _waiting = null;
+  }
 
   /// Tells the receiver that all files were sent, or that the copy [failed]
   void close({bool failed = false}) {
@@ -329,7 +455,7 @@ Future<void> receiveFiles(
           acks = sendPort;
         case _Dirs(:final entries):
           await target.createDirs(root, entries);
-        case _FileStart(:final path):
+        case _FileStart(:final path, :final mode):
           file = StreamController();
           final write = writing = target.write(
             target.join(root, path),
@@ -337,6 +463,7 @@ Future<void> receiveFiles(
               acks?.send(chunk.length);
               return chunk;
             }),
+            mode: mode,
           );
           // stop receiving, the sender waits for acks that won't come
           unawaited(
@@ -367,15 +494,9 @@ Future<void> receiveFiles(
   }
 }
 
-/// The hidden file next to [path] that is written until it is complete
-String _partOf(String path, String separator) {
-  final i = path.lastIndexOf(separator) + 1;
-  return '${path.substring(0, i)}.${path.substring(i)}.cliq-part';
-}
-
 class const _Dirs(final List<FileEntry> entries);
 
-class const _FileStart(final String path);
+class const _FileStart(final String path, final int? mode);
 
 class const _FileEnd();
 

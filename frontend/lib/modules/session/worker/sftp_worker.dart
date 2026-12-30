@@ -35,6 +35,22 @@ class const MkdirOp(super.path) extends SftpOp {
   Future<Object?> run(SftpClient s) => s.mkdir(path);
 }
 
+/// Creates an empty file, fails if it exists
+class const CreateFileOp(super.path) extends SftpOp {
+  @override
+  Future<Object?> run(SftpClient s) async {
+    final file = await s.open(
+      path,
+      mode:
+          SftpFileOpenMode.create |
+          SftpFileOpenMode.write |
+          SftpFileOpenMode.exclusive,
+    );
+    await file.close();
+    return null;
+  }
+}
+
 /// See [SftpClient.rename]
 class const RenameOp(super.path, final String to) extends SftpOp {
   @override
@@ -121,6 +137,7 @@ class const SendOp(final String path, final SendPort receiver)
   @override
   Future<void> run(SftpClient sftp, TransferContext c) async {
     final target = PortFiles(receiver);
+    unawaited(c.cancelled.then((_) => target.stop()));
     try {
       await copyFiles(
         SftpFiles(sftp),
@@ -287,6 +304,8 @@ class SftpWorkerHandle extends WorkerHandle implements FileSystemBackend {
   @override
   Future<void> mkdir(String path) => _request<void>(MkdirOp(path));
   @override
+  Future<void> createFile(String path) => _request<void>(CreateFileOp(path));
+  @override
   Future<void> rename(String from, String to) =>
       _request<void>(RenameOp(from, to));
   @override
@@ -323,7 +342,24 @@ class SftpWorkerHandle extends WorkerHandle implements FileSystemBackend {
         port.future,
         received.then<SendPort>((_) => throw StateError('SFTP session closed')),
       ]);
-      yield* _transfer(SendOp(path, receiver));
+      late final StreamSubscription<(int, int)> sending;
+      final progress = StreamController<(int, int)>(
+        onCancel: () => sending.cancel(),
+      );
+      sending = _transfer(SendOp(path, receiver)).listen(
+        (p) => progress.isClosed ? null : progress.add(p),
+        onError: (Object e) => progress.isClosed ? null : progress.addError(e),
+        onDone: progress.close,
+      );
+      // otherwise the send waits forever if the target closes
+      unawaited(
+        received.catchError((Object e) {
+          if (progress.isClosed) return;
+          progress.addError(e);
+          unawaited(progress.close());
+        }),
+      );
+      yield* progress.stream;
       await received;
     } finally {
       await receiving.cancel();
@@ -342,7 +378,16 @@ class SftpWorkerHandle extends WorkerHandle implements FileSystemBackend {
       onCancel: () {
         if (completer.isCompleted) return null;
         send(SftpCancelCommand(id));
-        return completer.future.then<void>((_) {}, onError: (_) {});
+        // kill worker if it doesnt answer
+        return completer.future
+            .timeout(
+              const Duration(seconds: 5),
+              onTimeout: () {
+                dispose();
+                return null;
+              },
+            )
+            .then<void>((_) {}, onError: (_) {});
       },
     );
     _pending[id] = completer;

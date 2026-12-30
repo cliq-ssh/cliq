@@ -313,7 +313,6 @@ class KeyValueStore {
       throw StateError('Store has already been initialized!');
     }
     _instance._preferences = await SharedPreferences.getInstance();
-    // print file
     _instance._secureStorage = _buildFlutterSecureStorage();
     _instance._initialized = true;
     for (StoreKey key in StoreKey.values) {
@@ -347,7 +346,9 @@ class KeyValueStore {
     // yield updates
     await for (final StoreChange change in changes) {
       if (change.key == key.key) {
-        yield change.value ?? (key.defaultValue ?? key.defaultFactory!.call())!;
+        // null after a delete, for keys without a default too
+        yield (change.value ?? key.defaultValue ?? key.defaultFactory?.call())
+            as T;
       }
     }
   }

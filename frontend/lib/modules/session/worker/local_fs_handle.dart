@@ -72,12 +72,16 @@ class LocalFsHandle implements FileSystemBackend {
     await for (final entity in Directory(
       toOsPath(path),
     ).list(followLinks: false)) {
-      names.add(
-        _name(
-          entity.uri.pathSegments.lastWhere((s) => s.isNotEmpty),
-          await _attrs(entity.path, isLink: entity is Link),
-        ),
-      );
+      try {
+        names.add(
+          _name(
+            entity.uri.pathSegments.lastWhere((s) => s.isNotEmpty),
+            await _attrs(entity.path, isLink: entity is Link),
+          ),
+        );
+      } on SftpStatusError catch (_) {
+        // files in use like C:\pagefile.sys can't be read, skip them
+      }
     }
     return names;
   });
@@ -95,9 +99,20 @@ class LocalFsHandle implements FileSystemBackend {
   });
 
   @override
+  Future<void> createFile(String path) => _guard(() async {
+    await _ensureMissing(path);
+    await File(toOsPath(path)).create(exclusive: true);
+  });
+
+  @override
   Future<void> rename(String from, String to) => _guard(() async {
-    // an SFTP server doesn't overwrite, but this machine would
-    await _ensureMissing(to);
+    // a case-only rename is the same file on macOS and Windows
+    final toOs = toOsPath(to);
+    final isCaseOnly =
+        from.toLowerCase() == to.toLowerCase() &&
+        FileSystemEntity.typeSync(toOs, followLinks: false) != .notFound &&
+        FileSystemEntity.identicalSync(toOsPath(from), toOs);
+    if (!isCaseOnly) await _ensureMissing(to);
     await _entity(from).rename(toOsPath(to));
   });
 
