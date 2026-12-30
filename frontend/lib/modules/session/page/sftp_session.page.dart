@@ -192,6 +192,22 @@ class _ClipboardNotifier extends Notifier<_Clipboard?> {
   void set(_Clipboard? clipboard) => state = clipboard;
 }
 
+/// Runs [onFiles] for an edit shortcut in the file list. A text field like the
+/// rename field asks this action first, it keeps its own copy and paste
+class _FileAction<T extends Intent>(final void Function(T intent) onFiles)
+    extends ContextAction<T> {
+  @override
+  Object? invoke(T intent, [BuildContext? context]) {
+    final textAction = callingAction;
+    if (textAction is ContextAction<T>) {
+      return textAction.invoke(intent, context);
+    }
+    if (textAction != null) return textAction.invoke(intent);
+    onFiles(intent);
+    return null;
+  }
+}
+
 /// What is being created in the file list, it is named like a rename
 enum _Creating { folder, file }
 
@@ -952,31 +968,55 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
           source.id == destination.id ||
           FileTransferNotifier.isSameServer(source, destination) ||
           (source.type == .localFiles && destination.type == .localFiles);
+      // another connection can lead to the same server too, e.g. by its IP
+      final mayBeSameFiles =
+          isSameFiles ||
+          (source.type != .localFiles && destination.type != .localFiles);
 
       // the same files, the destination can resolve them if the source is gone
-      final sourceFiles = source.resources?.files ?? sftp!;
+      final sourceFiles =
+          source.resources?.files ?? (isSameFiles ? sftp : null);
       final folder = await realFolderOf(sftp!, directory.join('/'));
+
+      // whether [path] is the same file on both connections, by its attributes
+      Future<bool> isSameFile(String path) async {
+        if (isSameFiles) return true;
+        try {
+          final a = await sourceFiles!.stat(path);
+          final b = await sftp.stat(path);
+          return a.size == b.size &&
+              a.modifyTime == b.modifyTime &&
+              a.mode?.value == b.mode?.value &&
+              a.userID == b.userID &&
+              a.groupID == b.groupID;
+        } on SftpStatusError catch (_) {
+          return false;
+        }
+      }
 
       for (final fileEntry in files) {
         var name = fileEntry.fileName;
-        if (isSameFiles) {
+        if (mayBeSameFiles && sourceFiles != null) {
           final parent = fileEntry.path.substring(
             0,
             fileEntry.path.lastIndexOf('/'),
           );
           final from =
               '${await realFolderOf(sourceFiles, parent)}/${fileEntry.fileName}';
-          if ('$folder/$name' == from) {
+          final isOnto = '$folder/$name' == from;
+          final isInto = '$folder/'.startsWith('$from/');
+          if ((isOnto || isInto) && await isSameFile(from)) {
+            if (isInto) {
+              await Commons.showToast(
+                'sftp.paste_into_itself'.tr(args: [name]),
+                prefix: const Icon(LucideIcons.folderX),
+                variant: .destructive,
+              );
+              continue;
+            }
             // already there
             if (move) continue;
             name = await freeNameIn(directory, fileEntry);
-          } else if ('$folder/'.startsWith('$from/')) {
-            await Commons.showToast(
-              'sftp.paste_into_itself'.tr(args: [name]),
-              prefix: const Icon(LucideIcons.folderX),
-              variant: .destructive,
-            );
-            continue;
           }
         }
 
@@ -1342,17 +1382,17 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                   return Actions(
                     actions: {
                       CopySelectionTextIntent:
-                          CallbackAction<CopySelectionTextIntent>(
-                            onInvoke: (intent) => copyToClipboard(
+                          _FileAction<CopySelectionTextIntent>(
+                            (intent) => copyToClipboard(
                               selectedTargets(),
                               cut: intent.collapseSelection,
                             ),
                           ),
-                      PasteTextIntent: CallbackAction<PasteTextIntent>(
-                        onInvoke: (_) => paste([...?currentDirectory.value]),
+                      PasteTextIntent: _FileAction<PasteTextIntent>(
+                        (_) => paste([...?currentDirectory.value]),
                       ),
-                      SelectAllTextIntent: CallbackAction<SelectAllTextIntent>(
-                        onInvoke: (_) => selectAll(),
+                      SelectAllTextIntent: _FileAction<SelectAllTextIntent>(
+                        (_) => selectAll(),
                       ),
                     },
                     child: Focus(

@@ -158,8 +158,9 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
     }
 
     Stream<(int, int)> copyAndRemove() async* {
+      final copied = await _listCopied(sourceFiles(), sourcePath!);
       yield* copy();
-      await _removeCopied(sourceFiles(), sourcePath!);
+      await _removeCopied(sourceFiles(), copied);
     }
 
     Stream<(int, int)> rename() async* {
@@ -378,21 +379,25 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
   }
 }
 
-/// Removes what copying [path] took along, a move keeps what it couldn't copy:
-/// links to folders, broken links, sockets, pipes and the folders holding them
-Future<void> _removeCopied(FileSystemBackend files, String path) async {
-  try {
-    // a file, or a link of which the content was copied
-    return await files.remove(path);
-  } on SftpStatusError catch (_) {
-    // a folder
+/// What copying [path] takes along: files, links to files and the folders holding them.
+/// Looked at before copying, so a move doesn't remove files added meanwhile
+Future<({List<String> files, List<String> folders})> _listCopied(
+  FileSystemBackend files,
+  String path,
+) async {
+  final copied = (files: <String>[], folders: <String>[]);
+
+  // a link to a folder is removed as a link, its content stays
+  final i = path.lastIndexOf('/');
+  final name = path.substring(i + 1);
+  final parent = await files.listdir(i <= 0 ? '/' : path.substring(0, i));
+  if (!parent.any((e) => e.filename == name && e.attr.isDirectory)) {
+    copied.files.add(path);
+    return copied;
   }
 
-  // all is looked at before removing, a link can lead to a file that is removed
-  final folders = <String>[];
-  final copied = <String>[];
   Future<void> walk(String folder) async {
-    folders.add(folder);
+    copied.folders.add(folder);
     for (final e in await files.listdir(folder)) {
       if (e.filename == '.' || e.filename == '..') continue;
       final child = '$folder/${e.filename}';
@@ -403,16 +408,25 @@ Future<void> _removeCopied(FileSystemBackend files, String path) async {
               await files
                   .stat(child)
                   .then((a) => a.isFile, onError: (_) => false))) {
-        copied.add(child);
+        copied.files.add(child);
       }
     }
   }
 
   await walk(path);
-  for (final file in copied) {
+  return copied;
+}
+
+/// Removes what [_listCopied] found, a move keeps what it couldn't copy:
+/// links to folders, broken links, sockets, pipes and the folders holding them
+Future<void> _removeCopied(
+  FileSystemBackend files,
+  ({List<String> files, List<String> folders}) copied,
+) async {
+  for (final file in copied.files) {
     await files.remove(file);
   }
-  for (final folder in folders.reversed) {
+  for (final folder in copied.folders.reversed) {
     try {
       await files.rmdir(folder);
     } on SftpStatusError catch (_) {

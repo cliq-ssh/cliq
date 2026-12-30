@@ -184,7 +184,8 @@ class LocalFiles implements FileSource, FileTarget {
     // like OpenSSH, an existing file is overwritten in place and keeps its mode
     final file = File(path);
     final created = _createNew(file);
-    final out = await file.open(mode: .writeOnly);
+    // shortened after all is written, so a failed copy doesn't empty it
+    final out = await file.open(mode: .writeOnlyAppend);
     try {
       try {
         // with write access for the owner, like OpenSSH downloads
@@ -192,9 +193,11 @@ class LocalFiles implements FileSource, FileTarget {
           final newMode = _withoutUmask(mode | 0x80, file.statSync().mode);
           await Process.run('chmod', [newMode.toRadixString(8), path]);
         }
+        await out.setPosition(0);
         await for (final chunk in data) {
           await out.writeFrom(chunk);
         }
+        await out.truncate(await out.position());
       } finally {
         await out.close();
       }
@@ -317,7 +320,16 @@ class SftpFiles(final SftpClient _sftp) implements FileSource, FileTarget {
                 .catchError((Object _) {});
           }
         }
-        await file.write(data, maxPendingRequests: _uploadPendingRequests);
+        var written = 0;
+        await file.write(
+          data.map((chunk) {
+            written += chunk.length;
+            return chunk;
+          }),
+          maxPendingRequests: _uploadPendingRequests,
+        );
+        // shortened after all is written, so a failed copy doesn't empty it
+        if (!created) await file.setStat(SftpFileAttrs(size: written));
       } finally {
         await file.close();
       }
@@ -336,17 +348,11 @@ class SftpFiles(final SftpClient _sftp) implements FileSource, FileTarget {
         mode:
             SftpFileOpenMode.create |
             SftpFileOpenMode.write |
-            // for servers that ignore exclusive
-            SftpFileOpenMode.truncate |
             SftpFileOpenMode.exclusive,
       );
       return (file, true);
     } on SftpStatusError catch (_) {
-      final file = await _sftp.open(
-        path,
-        mode: SftpFileOpenMode.write | SftpFileOpenMode.truncate,
-      );
-      return (file, false);
+      return (await _sftp.open(path, mode: SftpFileOpenMode.write), false);
     }
   }
 
