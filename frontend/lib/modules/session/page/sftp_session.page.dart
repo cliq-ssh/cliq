@@ -1003,7 +1003,9 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
           );
           final from =
               '${await realFolderOf(sourceFiles, parent)}/${fileEntry.fileName}';
-          final isOnto = '$folder/$name' == from;
+          // a link pasted onto the file it points to
+          final target = await realFolderOf(sourceFiles, fileEntry.path);
+          final isOnto = '$folder/$name' == from || '$folder/$name' == target;
           final isInto = '$folder/'.startsWith('$from/');
           if ((isOnto || isInto) && await isSameFile(from)) {
             if (isInto) {
