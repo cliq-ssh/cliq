@@ -31,7 +31,7 @@ defaults:
 
 env:
   FASTFORGE_VERSION: 0.7.6
-  ZIG_VERSION: 0.17.0
+  ZIG_VERSION: 0.17.1
 
 # Limits the permissions for the actions
 permissions:
