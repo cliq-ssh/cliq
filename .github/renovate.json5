@@ -27,7 +27,7 @@
         {
             "customType": "regex",
             "managerFilePatterns": [
-                "/^\\.github/workflows/frontend-(build|checks)\\.yaml$/"
+                "/^\\.github/actions/frontend-setup/action\\.yaml$/"
             ],
             "matchStrings": [
                 "ZIG_VERSION: (?<currentValue>[^\\s]+)"
