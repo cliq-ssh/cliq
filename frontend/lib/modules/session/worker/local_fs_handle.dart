@@ -55,7 +55,17 @@ class LocalFsHandle implements FileSystemBackend {
         parts.add(part);
       }
     }
-    return '/${parts.join('/')}';
+    final normalized = '/${parts.join('/')}';
+    if (_isDrives(normalized)) return normalized;
+
+    // follows links (like realpath)
+    try {
+      return fromOsPath(
+        await File(toOsPath(normalized)).resolveSymbolicLinks(),
+      );
+    } on FileSystemException catch (_) {
+      return normalized;
+    }
   }
 
   @override
