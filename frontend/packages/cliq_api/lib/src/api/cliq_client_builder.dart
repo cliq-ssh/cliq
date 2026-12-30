@@ -39,7 +39,7 @@ class CliqClientBuilder({required final RouteOptions routeOptions}) {
     return (apiImpl, JwtDecoder.getExpirationDate(tokens.accessToken));
   }
 
-  Future<CliqClient> login({
+  Future<(CliqClient, DateTime)> login({
     required String email,
     required Uint8List password,
     required String sessionName,
@@ -147,7 +147,7 @@ class CliqClientBuilder({required final RouteOptions routeOptions}) {
     apiImpl.accessToken = tokens.accessToken;
     apiImpl.selfUser = await apiImpl.retrieveSelfUser();
 
-    return apiImpl;
+    return (apiImpl, JwtDecoder.getExpirationDate(tokens.accessToken));
   }
 
   Future<User> createUser({

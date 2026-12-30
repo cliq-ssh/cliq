@@ -1,0 +1,19 @@
+name: cliq_split_view
+description: "Resizable split view with drag and drop, like the editor groups of an IDE"
+version: 0.0.1
+homepage:
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0-0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

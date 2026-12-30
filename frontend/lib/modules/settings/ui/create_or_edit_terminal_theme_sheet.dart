@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:cliq/modules/settings/provider/terminal_theme_service.provider.dart';
+import 'package:cliq/modules/settings/provider/custom_terminal_theme_service.provider.dart';
 import 'package:cliq/shared/data/database.dart';
 import 'package:cliq/shared/extension/color.extension.dart';
 import 'package:cliq/shared/ui/create_or_edit_entity_view.dart';
@@ -11,7 +11,6 @@ import 'package:drift/drift.dart' hide Column;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart' hide Key;
@@ -186,7 +185,7 @@ class CreateOrEditTerminalThemeSheet extends HookConsumerWidget {
 
       if (doesExist) {
         await Commons.showToast(
-          'terminal_themes_already_exist'.tr(),
+          'settings.terminal.theme.already_exists'.tr(),
           prefix: const Icon(LucideIcons.fileExclamationPoint),
         );
         return;
@@ -224,7 +223,7 @@ class CreateOrEditTerminalThemeSheet extends HookConsumerWidget {
           : await terminalThemeService.createCustomTerminalTheme(toInsert);
 
       if (!context.mounted) return;
-      context.pop(themeId);
+      Navigator.of(context).pop(themeId);
     }
 
     buildHexColorField(String labelKey, TextEditingController controller) {
@@ -261,9 +260,9 @@ class CreateOrEditTerminalThemeSheet extends HookConsumerWidget {
                           onChange: (_) => setState(() {}),
                         ),
                         label: Text(
-                          'terminal_themes_theme_colors.$labelKey'.tr(),
+                          'settings.terminal.theme.colors.$labelKey'.tr(),
                         ),
-                        hint: 'terminal_themes_theme_add_color_placeholder'
+                        hint: 'settings.terminal.theme.add_color_placeholder'
                             .tr(),
                         validator: (value) => Validators.chain(context, [
                           Validators.nonEmpty,
@@ -294,8 +293,8 @@ class CreateOrEditTerminalThemeSheet extends HookConsumerWidget {
           children: [
             FTextFormField(
               control: .managed(controller: nameCtrl),
-              label: Text('terminal_themes_theme_add_label'.tr()),
-              hint: 'terminal_themes_theme_add_label_placeholder'.tr(),
+              label: Text('settings.terminal.theme.add_label'.tr()),
+              hint: 'settings.terminal.theme.add_label_placeholder'.tr(),
               validator: (s) => Validators.nonEmpty(context, s),
             ),
             Wrap(

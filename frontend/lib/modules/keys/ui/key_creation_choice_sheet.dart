@@ -15,7 +15,6 @@ class const KeyCreationChoiceSheet({super.key}) extends HookConsumerWidget {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         await Commons.showResponsiveSheet(
           (_) => const CreateOrEditKeySheet.create(),
-          context: context,
         );
       });
     }
@@ -23,10 +22,7 @@ class const KeyCreationChoiceSheet({super.key}) extends HookConsumerWidget {
     openGenerate() {
       Navigator.of(context).pop();
       WidgetsBinding.instance.addPostFrameCallback((_) async {
-        await Commons.showResponsiveSheet(
-          (_) => const GenerateKeyView(),
-          context: context,
-        );
+        await Commons.showResponsiveSheet((_) => const GenerateKeyView());
       });
     }
 
@@ -50,27 +46,27 @@ class const KeyCreationChoiceSheet({super.key}) extends HookConsumerWidget {
                     spacing: 16,
                     children: [
                       Text(
-                        'keys_add'.tr(),
+                        'keys.add.title'.tr(),
                         style: context.theme.typography.body.xl2,
                       ),
-                      Text('keys_add_subtitle'.tr(), style: mutedStyle),
+                      Text('keys.add.subtitle'.tr(), style: mutedStyle),
                       FButton(
                         variant: .outline,
                         prefix: const Icon(LucideIcons.folderOpen),
                         onPress: openImport,
-                        child: Text('keys_import_existing'.tr()),
+                        child: Text('keys.import_existing'.tr()),
                       ),
                       FButton(
                         prefix: const Icon(LucideIcons.rotateCcwKey),
                         onPress: openGenerate,
-                        child: Text('keys_generate_new'.tr()),
+                        child: Text('keys.generate_new'.tr()),
                       ),
                       Align(
                         alignment: Alignment.centerRight,
                         child: FButton(
                           variant: .ghost,
                           onPress: () => Navigator.of(context).pop(),
-                          child: Text('cancel'.tr()),
+                          child: Text('common.cancel'.tr()),
                         ),
                       ),
                     ],

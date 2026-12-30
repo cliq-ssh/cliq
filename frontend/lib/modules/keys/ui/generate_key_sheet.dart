@@ -90,7 +90,7 @@ class const GenerateKeyView({super.key}) extends HookConsumerWidget {
       isEdit: false,
       initialVaultId: selectedVaultId.value,
       onVaultSelected: (vaultId) => selectedVaultId.value = vaultId,
-      createLabel: 'keys_generate'.tr(),
+      createLabel: 'keys.generate'.tr(),
       isCreateLoading: isLoading.value,
       child: Form(
         key: formKey,
@@ -100,14 +100,14 @@ class const GenerateKeyView({super.key}) extends HookConsumerWidget {
           children: [
             FTextFormField(
               control: .managed(controller: labelCtrl),
-              label: Text('keys_generate_label'.tr()),
-              hint: 'keys_generate_label_placeholder'.tr(),
+              label: Text('keys.generate_label'.tr()),
+              hint: 'keys.generate_label_placeholder'.tr(),
               validator: (s) => Validators.nonEmpty(context, s),
               enabled: !isLoading.value,
             ),
             FTextFormField.password(
               control: .managed(controller: passCtrl),
-              label: Text('keys_generate_passphrase'.tr()),
+              label: Text('keys.generate_passphrase'.tr()),
               enabled: !isLoading.value,
             ),
             Column(
@@ -122,7 +122,7 @@ class const GenerateKeyView({super.key}) extends HookConsumerWidget {
                       }
                     },
                   ),
-                  label: Text('keys_generate_type'.tr()),
+                  label: Text('keys.generate_type'.tr()),
                   children: [
                     for (final algorithm in SshKeyAlgorithm.values)
                       FSelectGroupItemMixin.radio(
@@ -148,7 +148,7 @@ class const GenerateKeyView({super.key}) extends HookConsumerWidget {
                         }
                       },
                     ),
-                    label: Text('keys_generate_ecdsa_size'.tr()),
+                    label: Text('keys.generate_ecdsa_size'.tr()),
                     children: [
                       for (final size in [
                         SshEcdsaCurveSize.bits521,
@@ -176,7 +176,7 @@ class const GenerateKeyView({super.key}) extends HookConsumerWidget {
                         }
                       },
                     ),
-                    label: Text('keys_generate_rsa_size'.tr()),
+                    label: Text('keys.generate_rsa_size'.tr()),
                     children: [
                       for (final size in [
                         SshRsaKeySize.bits4096,

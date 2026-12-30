@@ -11,7 +11,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:forui_hooks/forui_hooks.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 
@@ -77,7 +76,7 @@ class CreateOrEditEntityView extends HookConsumerWidget {
     buildVaultSelector() {
       if (isEdit && onOpenVaultTransferDialog != null) {
         return CliqTooltip(
-          text: Text('entity_edit_vault'.tr()),
+          text: Text('vaults.transfer.title'.tr()),
           child: FButton.icon(
             variant: .outline,
             onPress: onOpenVaultTransferDialog,
@@ -133,7 +132,7 @@ class CreateOrEditEntityView extends HookConsumerWidget {
                   if (withVaultSelector) buildVaultSelector(),
                   FButton.icon(
                     variant: .outline,
-                    onPress: () => context.pop(),
+                    onPress: () => Navigator.of(context).pop(),
                     child: const Icon(LucideIcons.x),
                   ),
                 ],
@@ -147,8 +146,8 @@ class CreateOrEditEntityView extends HookConsumerWidget {
               child: Builder(
                 builder: (_) {
                   final label = isEdit
-                      ? (editLabel ?? 'edit'.tr())
-                      : (createLabel ?? 'save'.tr());
+                      ? (editLabel ?? 'common.edit'.tr())
+                      : (createLabel ?? 'common.save'.tr());
                   final isLoading = isEdit ? isEditLoading : isCreateLoading;
                   final currentLabel = isEdit
                       ? (editLoadingLabel ?? label)

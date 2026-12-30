@@ -63,7 +63,7 @@ class VaultTransferDialog extends HookConsumerWidget {
     return HorizontalDialog(
       style: style,
       animation: animation,
-      title: Text('dialog_vault_transfer'.tr()),
+      title: Text('dialogs.vault_transfer'.tr()),
       body: Form(
         key: formKey,
         child: Column(
@@ -76,8 +76,8 @@ class VaultTransferDialog extends HookConsumerWidget {
                 children: TextUtils.renderText(
                   context,
                   (hasRelations
-                          ? 'dialog_vault_transfer_dependencies_body'
-                          : 'dialog_vault_transfer_body')
+                          ? 'dialogs.vault_transfer_dependencies_body'
+                          : 'dialogs.vault_transfer_body')
                       .tr(args: [entityName]),
                 ),
               ),
@@ -112,7 +112,7 @@ class VaultTransferDialog extends HookConsumerWidget {
       actions: [
         FButton(
           variant: .outline,
-          child: Text('cancel'.tr()),
+          child: Text('common.cancel'.tr()),
           onPress: () => Navigator.of(context).pop(),
         ),
         ValueListenableBuilder<DbId?>(
@@ -144,8 +144,8 @@ class VaultTransferDialog extends HookConsumerWidget {
                   ? const FCircularProgress()
                   : Text(
                       selectedVault == null
-                          ? 'transfer'.tr()
-                          : 'transfer_to'.tr(
+                          ? 'vaults.transfer.button'.tr()
+                          : 'vaults.transfer.to'.tr(
                               args: [selectedVault.getDisplayName(context)],
                             ),
                     ),

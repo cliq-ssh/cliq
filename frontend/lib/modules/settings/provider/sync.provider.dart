@@ -10,8 +10,8 @@ import 'package:cliq/modules/settings/model/settings_importer/app_settings.model
 import 'package:cliq/modules/settings/model/settings_importer/cliq_settings_importer.dart';
 import 'package:cliq/modules/settings/model/settings_importer/settings_importer.dart';
 import 'package:cliq/modules/settings/model/sync.state.dart';
+import 'package:cliq/modules/settings/provider/custom_terminal_theme_service.provider.dart';
 import 'package:cliq/modules/settings/provider/known_host_service.provider.dart';
-import 'package:cliq/modules/settings/provider/terminal_theme_service.provider.dart';
 import 'package:cliq/modules/vaults/provider/vault.provider.dart';
 import 'package:cliq/modules/vaults/provider/vault_service.provider.dart';
 import 'package:cliq/shared/data/database.dart';
@@ -63,11 +63,13 @@ class SyncProviderNotifier extends Notifier<SyncState> {
   Future<void> attemptRecovery() async {
     // create local vault if not exists
     await ref.read(vaultProvider.notifier).findOrCreateVault();
+    state = state.copyWith(isRecovering: true);
 
     final routeOptions = await StoreKey.syncHost.readAsync();
     if (routeOptions == null ||
         (await StoreKey.syncRefreshToken.readAsync()) == null) {
       // we cannot recover due to missing route options or refresh token
+      state = state.copyWith(isRecovering: false);
       await deleteNonLocalVaults();
       return;
     }
@@ -85,22 +87,9 @@ class SyncProviderNotifier extends Notifier<SyncState> {
                 StoreKey.syncRefreshToken.write(token),
           );
 
-      final durationTillRefresh = expiresAt.difference(DateTime.now());
-      final refreshIn = durationTillRefresh - const Duration(seconds: 10);
-      _log.info(
-        'Successfully refreshed session, refreshing in ${durationTillRefresh.inSeconds} seconds',
-      );
-
-      state.refreshTimer?.cancel();
-      // Schedule a timer to refresh the session 10 seconds before the refresh token expires
-      final refreshTimer = Timer(refreshIn, () async {
-        _log.info('Refresh token expired, attempting to refresh session...');
-        await attemptRecovery();
-      });
-
       state = state.copyWith(
         api: api,
-        refreshTimer: refreshTimer,
+        refreshTimer: _scheduleRefresh(expiresAt),
         error: () => null,
       );
       await pullAllVaults();
@@ -108,7 +97,39 @@ class SyncProviderNotifier extends Notifier<SyncState> {
     } on CliqException catch (e) {
       await Commons.showCliqException(e);
       state = state.copyWith(error: () => e.description);
+    } catch (e, st) {
+      // e.g. the server is unreachable, so try again later
+      _log.warning('Failed to recover session: $e', e, st);
+      state.refreshTimer?.cancel();
+      state = state.copyWith(
+        refreshTimer: Timer(
+          const Duration(seconds: kPullIntervalSeconds),
+          attemptRecovery,
+        ),
+        error: () => e.toString(),
+      );
+    } finally {
+      state = state.copyWith(isRecovering: false);
     }
+  }
+
+  /// Schedules a timer to refresh the session 10 seconds before the access token expires
+  Timer _scheduleRefresh(DateTime expiresAt) {
+    final durationTillRefresh = expiresAt.difference(DateTime.now());
+    Duration refreshIn = durationTillRefresh - const Duration(seconds: 10);
+    // don't refresh in a tight loop for short-lived tokens or a skewed clock
+    if (refreshIn < const Duration(seconds: 5)) {
+      refreshIn = const Duration(seconds: 5);
+    }
+    _log.info(
+      'Successfully authenticated, refreshing in ${refreshIn.inSeconds} seconds',
+    );
+
+    state.refreshTimer?.cancel();
+    return Timer(refreshIn, () async {
+      _log.info('Access token expires soon, attempting to refresh session...');
+      await attemptRecovery();
+    });
   }
 
   Future<void> login(
@@ -116,7 +137,7 @@ class SyncProviderNotifier extends Notifier<SyncState> {
     required String email,
     required Uint8List password,
   }) async {
-    final api = await _getDefaultClientBuilder(routeOptions).login(
+    final (api, expiresAt) = await _getDefaultClientBuilder(routeOptions).login(
       email: email,
       password: password,
       sessionName: 'cliq-client',
@@ -129,7 +150,11 @@ class SyncProviderNotifier extends Notifier<SyncState> {
     );
 
     StoreKey.syncHost.write(routeOptions);
-    state = state.copyWith(api: api, error: () => null);
+    state = state.copyWith(
+      api: api,
+      refreshTimer: _scheduleRefresh(expiresAt),
+      error: () => null,
+    );
     await pullAllVaults();
     _startPullTimer();
   }
@@ -153,6 +178,7 @@ class SyncProviderNotifier extends Notifier<SyncState> {
     await StoreKey.syncDataEncryptionKey.delete();
     await StoreKey.syncRefreshToken.delete();
     state.refreshTimer?.cancel();
+    state.pullTimer?.cancel();
 
     await deleteNonLocalVaults();
 
@@ -302,7 +328,7 @@ class SyncProviderNotifier extends Notifier<SyncState> {
     );
     if (parser == null) {
       throw const LocalizedException(
-        'settings_import_error.unrecognized_format',
+        'settings.import_error.unrecognized_format',
       );
     }
 
@@ -314,7 +340,7 @@ class SyncProviderNotifier extends Notifier<SyncState> {
     }
 
     if (settings == null) {
-      throw const LocalizedException('settings_import_error.parsing_failed');
+      throw const LocalizedException('settings.import_error.parsing_failed');
     }
     return settings;
   }
@@ -622,7 +648,8 @@ class SyncProviderNotifier extends Notifier<SyncState> {
 
     final vaultService = ref.read(vaultServiceProvider);
 
-    await vaultService.updateLastSyncedById(id, DateTime.now());
+    // use the server's timestamp, our clock may be skewed
+    await vaultService.updateLastSyncedById(id, vault.updatedAt);
 
     return true;
   }

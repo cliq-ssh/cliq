@@ -46,7 +46,7 @@ platform :mac do
 
         build_app(
             workspace: "Runner.xcworkspace",
-            scheme: "Runner",
+            scheme: "sandboxed",
             export_method: "app-store",
             export_team_id: ENV['APPLE_TEAM_ID']
         )
@@ -79,7 +79,7 @@ platform :mac do
         )
         build_app(
             workspace: "Runner.xcworkspace",
-            scheme: "Runner",
+            scheme: "sandboxed",
             export_method: "app-store",
             export_team_id: ENV['APPLE_TEAM_ID']
         )

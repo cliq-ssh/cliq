@@ -26,7 +26,7 @@ final class Validators {
       return nonEmptyError;
     }
     if (value is! String) {
-      return 'validator_error_invalid_address'.tr(context: context);
+      return 'validation.errors.invalid_address'.tr(context: context);
     }
     final String input = value;
 
@@ -35,14 +35,15 @@ final class Validators {
     }
 
     final hostnameRegex = RegExp(
-      r'^(?=.{1,253}$)(?!-)([A-Za-z0-9-]{1,63}(?<!-)\.)+[A-Za-z]{2,63}$',
+      r'^(?=.{1,253}$)((?!-)[A-Za-z0-9-]{1,63}(?<!-)\.)*'
+      r'(?!-)(?=[0-9-]*[A-Za-z])[A-Za-z0-9-]{1,63}(?<!-)$',
     );
 
     if (hostnameRegex.hasMatch(input)) {
       return null;
     }
 
-    return 'validator_error_invalid_address'.tr(context: context);
+    return 'validation.errors.invalid_address'.tr(context: context);
   }
 
   static String? username(BuildContext context, Object? value) {
@@ -51,14 +52,14 @@ final class Validators {
       return nonEmptyError;
     }
     if (value is! String) {
-      return 'validator_error_invalid_username'.tr(context: context);
+      return 'validation.errors.invalid_username'.tr(context: context);
     }
     final String input = value;
 
     final usernameRegex = RegExp(r'^[a-zA-Z0-9._-]{3,20}$');
 
     if (!usernameRegex.hasMatch(input)) {
-      return 'validator_error_invalid_username'.tr(context: context);
+      return 'validation.errors.invalid_username'.tr(context: context);
     }
 
     return null;
@@ -70,14 +71,14 @@ final class Validators {
       return nonEmptyError;
     }
     if (value is! String) {
-      return 'validator_error_invalid_email'.tr(context: context);
+      return 'validation.errors.invalid_email'.tr(context: context);
     }
     final String input = value;
 
-    final emailRegex = RegExp(r'^[\w-]+(\.[\w-]+)*@([\w-]+\.)+[a-zA-Z]{2,7}$');
+    final emailRegex = RegExp(r'^[\w+-]+(\.[\w+-]+)*@([\w-]+\.)+[a-zA-Z]{2,}$');
 
     if (!emailRegex.hasMatch(input)) {
-      return 'validator_error_invalid_email'.tr(context: context);
+      return 'validation.errors.invalid_email'.tr(context: context);
     }
 
     return null;
@@ -93,12 +94,12 @@ final class Validators {
       return nonEmptyError;
     }
     if (value is! String) {
-      return 'validator_error_invalid_password_confirm'.tr(context: context);
+      return 'validation.errors.invalid_password_confirm'.tr(context: context);
     }
     final String input = value;
 
     if (input != password) {
-      return 'validator_error_invalid_password_confirm'.tr(context: context);
+      return 'validation.errors.invalid_password_confirm'.tr(context: context);
     }
 
     return null;
@@ -110,12 +111,12 @@ final class Validators {
       return nonEmptyError;
     }
     if (value is! String) {
-      return 'validator_error_invalid_sync_server_url'.tr(context: context);
+      return 'validation.errors.invalid_sync_server_url'.tr(context: context);
     }
     final String input = value;
 
     if (!input.startsWith('http://') && !input.startsWith('https://')) {
-      return 'validator_error_invalid_sync_server_url_missing_schema'.tr(
+      return 'validation.errors.invalid_sync_server_url_missing_schema'.tr(
         context: context,
       );
     }
@@ -132,13 +133,14 @@ final class Validators {
     final pemRegex = RegExp(
       r'-----BEGIN (RSA|EC|DSA|OPENSSH|ED25519) PRIVATE KEY-----\s+'
       r'([A-Za-z0-9+/=\s]+)'
-      r'-----END (RSA|EC|DSA|OPENSSH|ED25519) PRIVATE KEY-----',
+      // the footer has to name the same key type as the header
+      r'-----END \1 PRIVATE KEY-----',
       multiLine: true,
     );
 
     final match = pemRegex.firstMatch(value! as String);
     if (match == null) {
-      return 'validator_error_invalid_pem_private_key'.tr(context: context);
+      return 'validation.errors.invalid_pem_private_key'.tr(context: context);
     }
 
     return null;
@@ -149,9 +151,9 @@ final class Validators {
     if (integerError != null) {
       return integerError;
     }
-    final int port = int.parse(value! as String);
+    final int port = value is int ? value : int.parse(value! as String);
     if (port < 1 || port > 65535) {
-      return 'validator_error_invalid_port'.tr(context: context);
+      return 'validation.errors.invalid_port'.tr(context: context);
     }
     return null;
   }
@@ -164,10 +166,10 @@ final class Validators {
     if (value is String) {
       final int? parsed = int.tryParse(value);
       if (parsed == null) {
-        return 'validator_error_invalid_integer'.tr(context: context);
+        return 'validation.errors.invalid_integer'.tr(context: context);
       }
-    } else if (value! is int) {
-      return 'validator_error_invalid_integer'.tr(context: context);
+    } else if (value is! int) {
+      return 'validation.errors.invalid_integer'.tr(context: context);
     }
     return null;
   }
@@ -180,10 +182,10 @@ final class Validators {
 
       final hexColorRegex = RegExp(r'^#?([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$');
       if (!hexColorRegex.hasMatch(value)) {
-        return 'validator_error_invalid_hex_color'.tr(context: context);
+        return 'validation.errors.invalid_hex_color'.tr(context: context);
       }
     } else {
-      return 'validator_error_invalid_hex_color'.tr(context: context);
+      return 'validation.errors.invalid_hex_color'.tr(context: context);
     }
     return null;
   }
@@ -194,14 +196,14 @@ final class Validators {
       return nonNullError;
     }
     if (value is String && value.isEmpty) {
-      return 'validator_error_empty'.tr(context: context);
+      return 'validation.errors.empty'.tr(context: context);
     }
     return null;
   }
 
   static String? nonNull(BuildContext context, Object? value) {
     if (value == null) {
-      return 'validator_error_null'.tr(context: context);
+      return 'validation.errors.null'.tr(context: context);
     }
     return null;
   }
