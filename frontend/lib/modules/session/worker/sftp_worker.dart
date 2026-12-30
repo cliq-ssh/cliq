@@ -35,6 +35,22 @@ class const MkdirOp(super.path) extends SftpOp {
   Future<Object?> run(SftpClient s) => s.mkdir(path);
 }
 
+/// Creates an empty file, fails if it exists
+class const CreateFileOp(super.path) extends SftpOp {
+  @override
+  Future<Object?> run(SftpClient s) async {
+    final file = await s.open(
+      path,
+      mode:
+          SftpFileOpenMode.create |
+          SftpFileOpenMode.write |
+          SftpFileOpenMode.exclusive,
+    );
+    await file.close();
+    return null;
+  }
+}
+
 /// See [SftpClient.rename]
 class const RenameOp(super.path, final String to) extends SftpOp {
   @override
@@ -287,6 +303,8 @@ class SftpWorkerHandle extends WorkerHandle implements FileSystemBackend {
   Future<String> absolute(String path) => _request(AbsoluteOp(path));
   @override
   Future<void> mkdir(String path) => _request<void>(MkdirOp(path));
+  @override
+  Future<void> createFile(String path) => _request<void>(CreateFileOp(path));
   @override
   Future<void> rename(String from, String to) =>
       _request<void>(RenameOp(from, to));

@@ -19,6 +19,13 @@ G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 // Implements GApplication::activate.
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
+
+  // A second launch activates this instance, show the open window instead
+  if (GList* windows = gtk_application_get_windows(GTK_APPLICATION(application))) {
+    gtk_window_present(GTK_WINDOW(windows->data));
+    return;
+  }
+
   multiview_desktop_linux_runner_install(GTK_APPLICATION(application));
 
   GtkWindow* window =

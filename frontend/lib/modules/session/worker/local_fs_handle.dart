@@ -99,6 +99,12 @@ class LocalFsHandle implements FileSystemBackend {
   });
 
   @override
+  Future<void> createFile(String path) => _guard(() async {
+    await _ensureMissing(path);
+    await File(toOsPath(path)).create(exclusive: true);
+  });
+
+  @override
   Future<void> rename(String from, String to) => _guard(() async {
     // a case-only rename is the same file on macOS and Windows
     final toOs = toOsPath(to);

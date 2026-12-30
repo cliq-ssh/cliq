@@ -413,6 +413,9 @@
     "title": "Settings"
   },
   "sftp": {
+    "copy": "Copy",
+    "copy_path": "Copy Path",
+    "cut": "Cut",
     "directory_open": "Open",
     "failed_to_delete": "Failed to delete: {}",
     "failed_to_open": "Failed to open: {}",
@@ -424,6 +427,10 @@
     "file_rename": "Rename",
     "file_unknown": "Unknown File",
     "hidden_files": "Hidden Files",
+    "items": {
+      "one": "{} item",
+      "other": "{} items"
+    },
     "kind": {
       "directory": "Folder",
       "file": "File",
@@ -431,7 +438,12 @@
     },
     "navigate_back": "Navigate Back",
     "navigate_forward": "Navigate Forward",
+    "new_file": "New File",
     "new_folder": "New Folder",
+    "paste": "Paste",
+    "paste_into": "Paste into Folder",
+    "paste_into_itself": "Cannot paste {} into itself",
+    "paste_source_closed": "The copied files are gone, their tab was closed",
     "queue": {
       "clear_finished": "Clear finished",
       "completed_in": "Completed in {}",
@@ -446,6 +458,7 @@
       "permissions": "Permissions",
       "size": "Size"
     },
+    "select_all": "Select All",
     "title": "SFTP"
   },
   "shortcuts": {

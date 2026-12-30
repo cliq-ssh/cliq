@@ -7,6 +7,9 @@ abstract interface class FileSystemBackend {
   Future<SftpFileAttrs> stat(String path);
   Future<String> absolute(String path);
   Future<void> mkdir(String path);
+
+  /// Creates an empty file, fails if [path] exists
+  Future<void> createFile(String path);
   Future<void> rename(String from, String to);
   Future<void> remove(String path);
   Future<void> rmdir(String path);

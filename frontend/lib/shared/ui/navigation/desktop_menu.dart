@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:cliq/main.dart';
+import 'package:cliq/modules/session/page/sftp_session.page.dart';
 import 'package:cliq/modules/session/provider/terminal_zoom.provider.dart';
 import 'package:cliq/modules/settings/model/keyboard_shortcuts.model.dart';
 import 'package:cliq/shared/hook/use_feature.dart';
@@ -276,7 +277,9 @@ class DesktopMenuState extends ConsumerState<DesktopMenu> {
     final ctx = node?.context;
     if (ctx?.findAncestorWidgetOfExactType<TerminalView>() != null) {
       _lastTerminalFocus = node;
-    } else if (ctx?.findAncestorStateOfType<EditableTextState>() != null) {
+    } else if (ctx?.findAncestorStateOfType<EditableTextState>() != null ||
+        // the file list copies and pastes files
+        ctx?.findAncestorWidgetOfExactType<SftpSessionPage>() != null) {
       _lastEditableFocus = node;
       _lastTerminalFocus = null;
     }

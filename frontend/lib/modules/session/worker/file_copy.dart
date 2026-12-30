@@ -10,11 +10,6 @@ const _downloadChunkSize = 64 * 1024;
 const _downloadPendingRequests = 32;
 const _uploadPendingRequests = 128;
 
-final _createMode =
-    SftpFileOpenMode.create |
-    SftpFileOpenMode.write |
-    SftpFileOpenMode.truncate;
-
 /// Bytes [PortFiles] sends before it waits for the receiver to write them
 const _portWindow = 4 * 1024 * 1024;
 
@@ -36,8 +31,14 @@ class const FileEntry(
   final int? mode,
 });
 
-int? _newFileMode(int? mode) =>
-    mode == null ? null : (mode & 0x1ED) | 0x180; // & 0755 | 0600
+/// [mode] without the umask of the target, like OpenSSH gives a new file.
+/// [createdMode] is the mode a new file got, 0666 without the umask
+int _withoutUmask(int mode, int createdMode) {
+  var umask = ~createdMode & 0x1B6; // 0666
+  // a umask without read hides execute as well
+  umask |= (umask & 0x124) >> 2;
+  return mode & 0x1FF & ~umask;
+}
 
 /// Files that can be copied from
 abstract interface class FileSource {
@@ -150,6 +151,12 @@ class LocalFiles implements FileSource, FileTarget {
         }
         final stat = entity.statSync();
         entries.add(FileEntry(relative, stat.size, mode: _modeOf(stat)));
+      } else if (entity is Link) {
+        // like SFTP, only links to files are copied, as files
+        if (FileSystemEntity.isFileSync(entity.path)) {
+          final stat = File(entity.path).statSync();
+          entries.add(FileEntry(relative, stat.size, mode: _modeOf(stat)));
+        }
       } else if (entity is Directory) {
         entries.add(FileEntry(relative, 0, isDirectory: true));
       }
@@ -174,32 +181,16 @@ class LocalFiles implements FileSource, FileTarget {
 
   @override
   Future<void> write(String path, Stream<Uint8List> data, {int? mode}) async {
-    // link is written through, an existing file keeps its mode
-    final target = File(_resolveLink(path));
-    final fileMode = Platform.isWindows
-        ? null
-        : target.existsSync()
-        ? target.statSync().mode & 0xFFF
-        : _newFileMode(mode);
-
-    final part = File(_partOf(target.path, Platform.pathSeparator))
-      ..parent.createSync(recursive: true);
-    final RandomAccessFile out;
-    try {
-      out = await part.open(mode: FileMode.write);
-    } on FileSystemException catch (_) {
-      // folder isn't writable, write into the file itself
-      if (!target.existsSync()) rethrow;
-      await data.cast<List<int>>().pipe(target.openWrite());
-      return;
-    }
-
+    // like OpenSSH, an existing file is overwritten in place and keeps its mode
+    final file = File(path);
+    final created = _createNew(file);
+    final out = await file.open(mode: .writeOnly);
     try {
       try {
-        // after opening, so modes like 400 still work, and before writing,
-        // so others never see the content.
-        if (fileMode != null) {
-          await Process.run('chmod', [fileMode.toRadixString(8), part.path]);
+        // with write access for the owner, like OpenSSH downloads
+        if (created && mode != null && !Platform.isWindows) {
+          final newMode = _withoutUmask(mode | 0x80, file.statSync().mode);
+          await Process.run('chmod', [newMode.toRadixString(8), path]);
         }
         await for (final chunk in data) {
           await out.writeFrom(chunk);
@@ -207,27 +198,26 @@ class LocalFiles implements FileSource, FileTarget {
       } finally {
         await out.close();
       }
-      await part.rename(target.path);
     } catch (_) {
-      if (part.existsSync()) await part.delete();
+      // a new file isn't left half written
+      if (created) await file.delete();
       rethrow;
+    }
+  }
+
+  /// Creates [file], false if it already exists
+  static bool _createNew(File file) {
+    try {
+      file.createSync(exclusive: true);
+      return true;
+    } on FileSystemException catch (_) {
+      return false;
     }
   }
 
   /// The permission bits of [stat], none on Windows
   static int? _modeOf(FileStat stat) =>
       Platform.isWindows ? null : stat.mode & 0x1FF;
-
-  /// The file [path] links to, or [path] itself
-  static String _resolveLink(String path) {
-    if (!FileSystemEntity.isLinkSync(path)) return path;
-    try {
-      return File(path).resolveSymbolicLinksSync();
-    } on FileSystemException catch (_) {
-      // broken link
-      return path;
-    }
-  }
 
   @override
   String join(String root, String relativePath) {
@@ -313,118 +303,56 @@ class SftpFiles(final SftpClient _sftp) implements FileSource, FileTarget {
 
   @override
   Future<void> write(String path, Stream<Uint8List> data, {int? mode}) async {
-    // link is written through, file keeps its mode and owner
-    var target = path;
-    SftpFileAttrs? old;
+    // like OpenSSH, an existing file is overwritten in place and keeps its mode
+    final (file, created) = await _open(path);
     try {
-      if ((await _sftp.stat(path, followLink: false)).isSymbolicLink) {
-        target = await _sftp.absolute(path);
+      try {
+        if (created && mode != null) {
+          final createdMode = (await file.stat()).mode?.value;
+          if (createdMode != null) {
+            await file
+                .setStat(
+                  SftpFileAttrs(mode: .value(_withoutUmask(mode, createdMode))),
+                )
+                .catchError((Object _) {});
+          }
+        }
+        await file.write(data, maxPendingRequests: _uploadPendingRequests);
+      } finally {
+        await file.close();
       }
-      old = await _sftp.stat(target);
-    } on SftpStatusError catch (_) {
-      // new file
-    }
-
-    final part = _partOf(target, '/');
-    final file = await _openPart(part, old, mode);
-    if (file == null) {
-      // owner can't be kept or folder isn't writable, write into the file itself
-      final direct = await _sftp.open(
-        target,
-        mode: SftpFileOpenMode.write | SftpFileOpenMode.truncate,
-      );
-      await _writeAll(direct, data);
-      return;
-    }
-
-    try {
-      await _writeAll(file, data);
-      await _replace(part, target);
     } catch (_) {
-      await _sftp.remove(part).catchError((_) {});
+      // a new file isn't left half written
+      if (created) await _sftp.remove(path).catchError((Object _) {});
       rethrow;
     }
   }
 
-  /// Opens [part] with the mode and owner of [old], null if that isn't possible.
-  /// A new file gets [mode], the mode of its source
-  Future<SftpFile?> _openPart(
-    String part,
-    SftpFileAttrs? old,
-    int? mode,
-  ) async {
-    final SftpFile file;
+  /// Opens [path] for writing, and whether it was created
+  Future<(SftpFile, bool)> _open(String path) async {
     try {
-      file = await _sftp.open(part, mode: _createMode);
+      final file = await _sftp.open(
+        path,
+        mode:
+            SftpFileOpenMode.create |
+            SftpFileOpenMode.write |
+            // for servers that ignore exclusive
+            SftpFileOpenMode.truncate |
+            SftpFileOpenMode.exclusive,
+      );
+      return (file, true);
     } on SftpStatusError catch (_) {
-      // folder isn't writable
-      if (old == null) rethrow;
-      return null;
-    }
-    if (old == null) {
-      if (_newFileMode(mode) case final newMode?) {
-        await _sftp
-            .setStat(part, SftpFileAttrs(mode: SftpFileMode.value(newMode)))
-            .catchError((Object _) {});
-      }
-      return file;
-    }
-
-    try {
-      // chown first, it clears setuid and setgid. Only works as root
-      await _sftp
-          .setStat(
-            part,
-            SftpFileAttrs(userID: old.userID, groupID: old.groupID),
-          )
-          .catchError((Object _) {});
-      // set while empty, so others never see the content
-      await _sftp.setStat(part, SftpFileAttrs(mode: old.mode));
-      final now = await _sftp.stat(part);
-      if (now.userID == old.userID && now.groupID == old.groupID) return file;
-    } on SftpStatusError catch (_) {
-      // falls back below
-    }
-    await file.close();
-    await _sftp.remove(part).catchError((Object _) {});
-    return null;
-  }
-
-  Future<void> _writeAll(SftpFile file, Stream<Uint8List> data) async {
-    try {
-      await file.write(data, maxPendingRequests: _uploadPendingRequests);
-    } finally {
-      await file.close();
+      final file = await _sftp.open(
+        path,
+        mode: SftpFileOpenMode.write | SftpFileOpenMode.truncate,
+      );
+      return (file, false);
     }
   }
 
-  /// Renames [from] over [to], which posix-rename does in one step
-  Future<void> _replace(String from, String to) async {
-    try {
-      await _sftp.rename(from, to);
-    } on SftpStatusError catch (_) {
-      // folder is not replaced by a file
-      if ((await _statOrNull(to, followLink: false))?.isDirectory ?? false) {
-        rethrow;
-      }
-
-      // plain SFTP rename fails if [to] exists, move it aside until [from] is in place
-      final aside = '$from.old';
-      await _sftp.rename(to, aside);
-      try {
-        await _sftp.rename(from, to);
-      } catch (_) {
-        await _sftp.rename(aside, to);
-        rethrow;
-      }
-      await _sftp.remove(aside).catchError((Object _) {});
-    }
-  }
-
-  Future<SftpFileAttrs?> _statOrNull(String path, {bool followLink = true}) =>
-      _sftp
-          .stat(path, followLink: followLink)
-          .then<SftpFileAttrs?>((a) => a, onError: (Object _) => null);
+  Future<SftpFileAttrs?> _statOrNull(String path) => _sftp
+      .stat(path)
+      .then<SftpFileAttrs?>((a) => a, onError: (Object _) => null);
 
   /// Sockets, pipes and devices, which can't be copied
   static bool _isSpecial(SftpFileAttrs a) =>
@@ -558,12 +486,6 @@ Future<void> receiveFiles(
     port.close();
     dropCutOff();
   }
-}
-
-/// The hidden file next to [path] that is written until it is complete
-String _partOf(String path, String separator) {
-  final i = path.lastIndexOf(separator) + 1;
-  return '${path.substring(0, i)}.${path.substring(i)}.cliq-part';
 }
 
 class const _Dirs(final List<FileEntry> entries);

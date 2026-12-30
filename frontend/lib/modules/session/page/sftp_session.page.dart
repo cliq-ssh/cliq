@@ -8,6 +8,7 @@ import 'package:cliq/modules/session/page/generic_session.page.dart';
 import 'package:cliq/modules/session/provider/session.provider.dart';
 import 'package:cliq/modules/session/worker/file_system_backend.dart';
 import 'package:cliq/modules/session/worker/local_fs_handle.dart';
+import 'package:cliq/modules/settings/model/keyboard_shortcuts.model.dart';
 import 'package:cliq/shared/data/store.dart';
 import 'package:cliq/shared/hook/use_multi_selection.dart';
 import 'package:cliq/shared/model/file_transfer.state.dart';
@@ -175,6 +176,25 @@ class _ModifiedFileData extends _FileData {
   const new({required super.path, required this.tempPath});
 }
 
+/// Files that were copied or cut in an SFTP view, every SFTP view can paste them
+class const _Clipboard(
+  final String sessionId,
+  final List<_FileData> files, {
+  final bool cut = false,
+});
+
+final _clipboardProvider = NotifierProvider(_ClipboardNotifier.new);
+
+class _ClipboardNotifier extends Notifier<_Clipboard?> {
+  @override
+  _Clipboard? build() => null;
+
+  void set(_Clipboard? clipboard) => state = clipboard;
+}
+
+/// What is being created in the file list, it is named like a rename
+enum _Creating { folder, file }
+
 /// Files that should not shown in the file list.
 const _ignoredFilenames = {'.'};
 
@@ -184,8 +204,8 @@ const _ignoredSelectableFilenames = {'.', '..'};
 /// Splits an absolute [path] into its parts, the root being `['']`
 List<String> _splitPath(String path) => path == '/' ? [''] : path.split('/');
 
-/// A special file name (and thus id) used to represent a new folder being created in the file list.
-const _createFolderFileName = '@new-folder';
+/// A special file name (and thus id) used to represent a new file or folder being created in the file list.
+const _newItemFileName = '@new';
 
 class const SftpSessionPage({
   super.key,
@@ -247,7 +267,16 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
     });
     final sortColumn = useState<(_SftpColumn, bool)?>(null);
     final showHiddenFiles = useStore(.sftpShowHiddenFiles);
-    final isCreatingDirectory = useState(false);
+    final creating = useState<_Creating?>(null);
+
+    final clipboard = ref.watch(_clipboardProvider);
+    final listFocus = useFocusNode();
+    final shortcuts = useStore(.shortcuts);
+    // unset shortcuts fall back to the platform defaults
+    final editShortcuts = KeyboardShortcuts.merge(
+      .platformDefaults,
+      shortcuts.value,
+    ).shortcuts;
 
     final isDesktop = PlatformUtils.isDesktop;
 
@@ -369,22 +398,20 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
 
     getFileByIndex(int index) {
       if (currentFiles.value == null) return null;
-      if (index < 0 ||
-          index >= files.length + (isCreatingDirectory.value ? 1 : 0)) {
+      final isCreating = creating.value != null;
+      if (index < 0 || index >= files.length + (isCreating ? 1 : 0)) {
         return null;
       }
 
-      if (isCreatingDirectory.value) {
-        if (index == 0) {
-          return SftpName(
-            filename: _createFolderFileName,
-            longname: '', // we don't use the longname anyway
-            attr: .new(mode: const .value(0x41FF)),
-          );
-        }
+      if (isCreating && index == 0) {
+        return SftpName(
+          filename: _newItemFileName,
+          longname: '', // we don't use the longname anyway
+          attr: .new(mode: .value(creating.value == .folder ? 0x41FF : 0x81B6)),
+        );
       }
 
-      return files[isCreatingDirectory.value ? index - 1 : index];
+      return files[isCreating ? index - 1 : index];
     }
 
     useEffect(() {
@@ -448,14 +475,14 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
       );
     }
 
-    createDirectory() {
-      isCreatingDirectory.value = true;
+    startCreating(_Creating kind) {
+      creating.value = kind;
       renameItemId.value = getFileIdFromSftpName(getFileByIndex(0)!);
     }
 
     resetRename() {
       renameItemId.value = null;
-      isCreatingDirectory.value = false;
+      creating.value = null;
     }
 
     navigateTo(List<String> path) {
@@ -677,12 +704,8 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
       );
     }
 
-    /// Renames a file/directory or creates a new directory if [isCreatingDirectory] is true.
-    renameItemOrCreateDirectory(
-      SftpName file,
-      String id,
-      String newFileName,
-    ) async {
+    /// Renames a file/directory or creates the file or directory of [creating].
+    renameOrCreate(SftpName file, String id, String newFileName) async {
       if (_ignoredSelectableFilenames.contains(file.filename)) {
         return;
       }
@@ -697,10 +720,13 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
       final newPath = [...?currentDirectory.value, trimmed].join('/');
 
       try {
-        if (isCreatingDirectory.value) {
-          await sftp!.mkdir(newPath);
-        } else {
-          await sftp!.rename(oldPath, newPath);
+        switch (creating.value) {
+          case .folder:
+            await sftp!.mkdir(newPath);
+          case .file:
+            await sftp!.createFile(newPath);
+          case null:
+            await sftp!.rename(oldPath, newPath);
         }
         resetRename();
         reloadDirectory();
@@ -720,64 +746,6 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
 
         resetRename();
       }
-    }
-
-    deleteItem(SftpName file, String id, {bool forceRecursive = false}) async {
-      if (_ignoredSelectableFilenames.contains(file.filename)) {
-        return;
-      }
-
-      delete() async {
-        isLoading.value = true;
-        final fullPath = [...?currentDirectory.value, file.filename].join('/');
-
-        try {
-          if (forceRecursive) {
-            await sftp!.removeRecursive(fullPath);
-          } else if (!file.attr.isDirectory) {
-            await sftp!.remove(fullPath);
-          } else {
-            if (await isDirectoryEmpty(file)) {
-              await sftp!.rmdir(fullPath);
-            } else {
-              // warn user if enabled
-              final confirmed =
-                  !directoryNotEmptyWarning.value ||
-                  await Commons.showConfirmationDialog<bool>(
-                        title: 'dialogs.directory_not_empty_title'.tr(),
-                        children: (context, _, _) => TextUtils.renderText(
-                          context,
-                          'dialogs.directory_not_empty_body'.tr(
-                            args: [file.filename],
-                          ),
-                        ),
-                        confirmButtonText: 'dialogs.directory_not_empty_confirm'
-                            .tr(),
-                      ) ==
-                      true;
-              // declined, keeps the folder and its transfers
-              if (!confirmed) return;
-              await sftp!.removeRecursive(fullPath);
-            }
-          }
-          await cleanupModified(file, id);
-        } on SftpStatusError catch (e) {
-          if (!context.mounted) return;
-          await Commons.showToast(
-            'sftp.failed_to_delete'.tr(args: [e.message]),
-            prefix: const Icon(LucideIcons.trash),
-            variant: .destructive,
-          );
-        } finally {
-          // the tab may have been closed meanwhile
-          if (context.mounted) {
-            isLoading.value = false;
-            reloadDirectory();
-          }
-        }
-      }
-
-      await Commons.showDeleteDialog(entity: file.filename, onDelete: delete);
     }
 
     uploadModified(SftpName file, String id) {
@@ -822,6 +790,278 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
       if (file.filename.isEmpty || file.filename == '..') return false;
       return file.filename.startsWith('.');
     }
+
+    pathOf(String filename) => [...?currentDirectory.value, filename].join('/');
+
+    isSelectable(SftpName file) =>
+        !_ignoredSelectableFilenames.contains(file.filename) &&
+        (showHiddenFiles.value || !isHiddenFile(file));
+
+    List<SftpName> selectedTargets() => [
+      for (final file in files)
+        if (selectedFilesIds.value.contains(getFileIdFromSftpName(file)) &&
+            isSelectable(file))
+          file,
+    ];
+
+    selectAll() => selectedFilesIds.value = {
+      for (final file in files)
+        if (isSelectable(file)) getFileIdFromSftpName(file),
+    };
+
+    deleteFiles(List<SftpName> targets) async {
+      delete() async {
+        isLoading.value = true;
+        try {
+          final notEmpty = [
+            if (directoryNotEmptyWarning.value)
+              for (final file in targets)
+                if (file.attr.isDirectory && !await isDirectoryEmpty(file))
+                  file.filename,
+          ];
+          if (notEmpty.isNotEmpty) {
+            final confirmed =
+                await Commons.showConfirmationDialog<bool>(
+                  title: 'dialogs.directory_not_empty_title'.tr(),
+                  children: (context, _, _) => TextUtils.renderText(
+                    context,
+                    'dialogs.directory_not_empty_body'.tr(
+                      args: [notEmpty.join(', ')],
+                    ),
+                  ),
+                  confirmButtonText: 'dialogs.directory_not_empty_confirm'.tr(),
+                ) ==
+                true;
+            // declined, keeps the folders and their transfers
+            if (!confirmed) return;
+          }
+
+          for (final file in targets) {
+            if (file.attr.isDirectory) {
+              await sftp!.removeRecursive(pathOf(file.filename));
+            } else {
+              await sftp!.remove(pathOf(file.filename));
+            }
+            await cleanupModified(file, getFileIdFromSftpName(file));
+          }
+        } on SftpStatusError catch (e) {
+          if (!context.mounted) return;
+          await Commons.showToast(
+            'sftp.failed_to_delete'.tr(args: [e.message]),
+            prefix: const Icon(LucideIcons.trash),
+            variant: .destructive,
+          );
+        } finally {
+          // the tab may have been closed meanwhile
+          if (context.mounted) {
+            isLoading.value = false;
+            reloadDirectory();
+          }
+        }
+      }
+
+      await Commons.showDeleteDialog(
+        entity: targets.length == 1
+            ? targets.single.filename
+            : 'sftp.items'.plural(targets.length),
+        onDelete: delete,
+      );
+    }
+
+    downloadFiles(List<SftpName> targets) async {
+      final location = await getDirectoryPath();
+      if (location == null) return;
+      for (final file in targets) {
+        await download(file, getFileIdFromSftpName(file), location);
+      }
+    }
+
+    copyToClipboard(List<SftpName> targets, {bool cut = false}) {
+      if (targets.isEmpty) return;
+      ref
+          .read(_clipboardProvider.notifier)
+          .set(
+            _Clipboard(widget.sessionId, [
+              for (final file in targets)
+                _FileData(
+                  path: pathOf(file.filename),
+                  isDirectory: file.attr.isDirectory,
+                ),
+            ], cut: cut),
+          );
+    }
+
+    copyPaths(List<SftpName> targets) => Clipboard.setData(
+      ClipboardData(
+        text: targets
+            .map((file) => pathOf(file.filename))
+            .map(
+              (path) => session!.type == .localFiles
+                  ? LocalFsHandle.toOsPath(path)
+                  : path,
+            )
+            .join('\n'),
+      ),
+    );
+
+    // "name (1).ext", "name (2).ext", ... the first that is free in [directory]
+    Future<String> freeNameIn(List<String> directory, _FileData file) async {
+      final name = file.fileName;
+      final dot = file.isDirectory ? -1 : name.lastIndexOf('.');
+      final (base, extension) = dot > 0
+          ? (name.substring(0, dot), name.substring(dot))
+          : (name, '');
+      for (var i = 1; ; i++) {
+        final candidate = '$base ($i)$extension';
+        final path = [...directory, candidate].join('/');
+        // a copy that is still running takes the name too
+        if (ref
+            .read(fileTransferProvider)
+            .isIncoming('${widget.sessionId}:$path')) {
+          continue;
+        }
+        try {
+          await sftp!.stat(path);
+        } on SftpStatusError catch (_) {
+          return candidate;
+        }
+      }
+    }
+
+    // the real path of the folder [path], '' for the root. Links can lead to the same files
+    Future<String> realFolderOf(FileSystemBackend files, String path) async {
+      final real =
+          (await files
+                  .absolute(path.isEmpty ? '/' : path)
+                  .catchError((Object _) => path))
+              .trim();
+      return real == '/' ? '' : real;
+    }
+
+    /// Copies [files] of [source] to [directory], or moves them with [move]
+    pasteFiles(
+      SshSession source,
+      Iterable<_FileData> files,
+      List<String> directory, {
+      required bool move,
+    }) async {
+      final destination = session!;
+      final fileTransferNotifier = ref.read(fileTransferProvider.notifier);
+      // a file can be pasted onto itself
+      final isSameFiles =
+          source.id == destination.id ||
+          FileTransferNotifier.isSameServer(source, destination) ||
+          (source.type == .localFiles && destination.type == .localFiles);
+
+      // the same files, the destination can resolve them if the source is gone
+      final sourceFiles = source.resources?.files ?? sftp!;
+      final folder = await realFolderOf(sftp!, directory.join('/'));
+
+      for (final fileEntry in files) {
+        var name = fileEntry.fileName;
+        if (isSameFiles) {
+          final parent = fileEntry.path.substring(
+            0,
+            fileEntry.path.lastIndexOf('/'),
+          );
+          final from =
+              '${await realFolderOf(sourceFiles, parent)}/${fileEntry.fileName}';
+          if ('$folder/$name' == from) {
+            // already there
+            if (move) continue;
+            name = await freeNameIn(directory, fileEntry);
+          } else if ('$folder/'.startsWith('$from/')) {
+            await Commons.showToast(
+              'sftp.paste_into_itself'.tr(args: [name]),
+              prefix: const Icon(LucideIcons.folderX),
+              variant: .destructive,
+            );
+            continue;
+          }
+        }
+
+        // the same file can be pasted more than once
+        final id = const UuidV7().generate();
+        final destinationPath = [...directory, name].join('/');
+        final destinationId = '${destination.id}:$destinationPath';
+
+        transfer() async {
+          // replace a copy to the same file that is still running
+          await fileTransferNotifier.cancelIncoming(destinationId);
+
+          fileTransferNotifier.add(
+            id,
+            .new(
+              path: fileEntry.path,
+              type: .remoteToRemote,
+              destinationId: destinationId,
+              isDirectory: fileEntry.isDirectory,
+            ),
+          );
+
+          track(
+            id,
+            fileTransferNotifier.transferSftp(
+              id,
+              source: source,
+              sourcePath: fileEntry.path,
+              destination: destination,
+              destinationPath: destinationPath,
+              move: move,
+            ),
+            onDone: reloadDirectory,
+          );
+        }
+
+        // check if file exists
+        try {
+          await sftp.stat(destinationPath);
+          await Commons.showConfirmationDialog(
+            title: 'dialogs.overwrite_title'.tr(),
+            children: (context, _, _) => TextUtils.renderText(
+              context,
+              'dialogs.overwrite_body'.tr(args: [name]),
+            ),
+            onConfirm: transfer,
+            confirmButtonText: 'dialogs.overwrite_confirm'.tr(),
+          );
+        } on SftpStatusError catch (_) {
+          await transfer();
+        }
+      }
+    }
+
+    paste(List<String> directory) async {
+      final clip = ref.read(_clipboardProvider);
+      if (clip == null) return;
+      final source = ref
+          .read(sessionProvider.notifier)
+          .findById(clip.sessionId);
+      // cut files can only be pasted once
+      if (source == null || clip.cut) {
+        ref.read(_clipboardProvider.notifier).set(null);
+      }
+      if (source == null) {
+        await Commons.showToast(
+          'sftp.paste_source_closed'.tr(),
+          prefix: const Icon(LucideIcons.clipboardX),
+          variant: .destructive,
+        );
+        return;
+      }
+      await pasteFiles(source, clip.files, directory, move: clip.cut);
+    }
+
+    // shown in the menus, only desktop has shortcuts
+    shortcutOf(KeyboardShortcutType type) =>
+        isDesktop ? editShortcuts[type] : null;
+
+    // cut files are shown muted until they are pasted
+    final cutIds = {
+      if (clipboard case _Clipboard(cut: true, :final sessionId, :final files)
+          when sessionId == widget.sessionId)
+        for (final file in files) file.getFileId(sessionId),
+    };
 
     buildTableHeader(_SftpColumn col) {
       final isSorted = sortColumn.value?.$1 == col;
@@ -956,8 +1196,33 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                               .item(
                                 title: Text('sftp.new_folder'.tr()),
                                 prefix: const Icon(LucideIcons.folderPlus),
-                                onPress: onAction(createDirectory),
+                                onPress: onAction(() => startCreating(.folder)),
                               ),
+                              .item(
+                                title: Text('sftp.new_file'.tr()),
+                                prefix: const Icon(LucideIcons.filePlus),
+                                onPress: onAction(() => startCreating(.file)),
+                              ),
+                            ],
+                          ),
+                          .group(
+                            children: [
+                              .item(
+                                title: Text('sftp.paste'.tr()),
+                                prefix: const Icon(LucideIcons.clipboardPaste),
+                                onPress: clipboard == null
+                                    ? null
+                                    : onAction(
+                                        () =>
+                                            paste([...?currentDirectory.value]),
+                                      ),
+                              ),
+                              if (isDesktop)
+                                .item(
+                                  title: Text('sftp.select_all'.tr()),
+                                  prefix: const Icon(LucideIcons.listChecks),
+                                  onPress: selectAll,
+                                ),
                             ],
                           ),
                           .group(
@@ -1014,71 +1279,14 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                 onWillAcceptWithDetails: (details) =>
                     details.data.sessionId != session.id,
                 onAcceptWithDetails: (details) async {
-                  // folder and source at drop time
-                  final directory = [...?currentDirectory.value];
-                  final sourceSession = ref
+                  final source = ref
                       .read(sessionProvider.notifier)
                       .findById(details.data.sessionId);
-                  if (sourceSession == null) return;
-                  for (final fileEntry in details.data.files.values) {
-                    // the same file can be dropped more than once
-                    final id = const UuidV7().generate();
-
-                    final fileTransferNotifier = ref.read(
-                      fileTransferProvider.notifier,
-                    );
-
-                    final destinationPath = [
-                      ...directory,
-                      fileEntry.fileName,
-                    ].join('/');
-                    final destinationId = '${session.id}:$destinationPath';
-
-                    transfer() async {
-                      // replace a copy to the same file that is still running
-                      await fileTransferNotifier.cancelIncoming(destinationId);
-
-                      fileTransferNotifier.add(
-                        id,
-                        .new(
-                          path: fileEntry.path,
-                          type: .remoteToRemote,
-                          destinationId: destinationId,
-                          isDirectory: fileEntry.isDirectory,
-                        ),
-                      );
-
-                      track(
-                        id,
-                        fileTransferNotifier.transferSftp(
-                          id,
-                          source: sourceSession,
-                          sourcePath: fileEntry.path,
-                          destination: session,
-                          destinationPath: destinationPath,
-                        ),
-                        onDone: reloadDirectory,
-                      );
-                    }
-
-                    // check if file exists
-                    try {
-                      await sftp!.stat(destinationPath);
-                      await Commons.showConfirmationDialog(
-                        title: 'dialogs.overwrite_title'.tr(),
-                        children: (context, _, _) => TextUtils.renderText(
-                          context,
-                          'dialogs.overwrite_body'.tr(
-                            args: [fileEntry.fileName],
-                          ),
-                        ),
-                        onConfirm: transfer,
-                        confirmButtonText: 'dialogs.overwrite_confirm'.tr(),
-                      );
-                    } on SftpStatusError catch (_) {
-                      await transfer();
-                    }
-                  }
+                  if (source == null) return;
+                  // moved on the same server, copied to another
+                  await pasteFiles(source, details.data.files.values, [
+                    ...?currentDirectory.value,
+                  ], move: FileTransferNotifier.isSameServer(source, session));
                 },
                 builder: (context, data, _) {
                   files.sort((a, b) {
@@ -1117,361 +1325,465 @@ class _SftpSessionPageState extends ConsumerState<SftpSessionPage>
                     return getFileByIndex(index);
                   }
 
+                  // an action on a selected file applies to the whole selection
+                  final selection = selectedTargets();
+                  targetsOf(SftpName file) =>
+                      selectedFilesIds.value.contains(
+                        getFileIdFromSftpName(file),
+                      )
+                      ? selection
+                      : [file];
+
                   final visibleCols = _SftpColumn.values
                       .where((c) => visibleColumns.value.contains(c))
                       .toList();
 
-                  return Padding(
-                    padding: EdgeInsets.all(isDesktop ? 16 : 4),
-                    child: TableView.builder(
-                      key: ValueKey(currentDirectory.value),
-                      actions: [
-                        .new(
-                          label: 'sftp.refresh'.tr(),
-                          icon: LucideIcons.refreshCw,
-                          onPress: reloadDirectory,
-                        ),
-                        .new(
-                          label: 'sftp.new_folder'.tr(),
-                          icon: LucideIcons.folderPlus,
-                          onPress: createDirectory,
-                        ),
-                      ],
-                      columns: _SftpColumn.values
-                          .where((c) => visibleColumns.value.contains(c))
-                          .map((c) => buildTableHeader(c))
-                          .toList(),
-                      onColumnTap: (index) {
-                        if (sortColumn.value == null ||
-                            sortColumn.value!.$1 != visibleCols[index]) {
-                          sortColumn.value = (visibleCols[index], true);
-                        } else {
-                          sortColumn.value = (
-                            visibleCols[index],
-                            !sortColumn.value!.$2,
-                          );
-                        }
-                        selectedFilesIds.value = {};
-                      },
-                      rowCount:
-                          files.length + (isCreatingDirectory.value ? 1 : 0),
-                      selectedRows: selectedFiles
-                          .map((id) => fileToIndex[id])
-                          .whereType<int>()
-                          .toList(growable: false),
-                      onRowTap: (index) {
-                        if (!isDesktop) return;
-                        final file = getFileByIndex(index)!;
-
-                        // ignore non-selectable files
-                        if (file.filename.isEmpty ||
-                            (_ignoredSelectableFilenames.contains(
-                                  file.filename,
-                                ) &&
-                                files.length > 1)) {
-                          selectedFilesIds.value = {};
-                          return;
-                        }
-
-                        final id = getFileIdFromSftpName(file);
-
-                        // a range only covers rows that are shown and selectable
-                        bool isInRange(SftpName f) =>
-                            !_ignoredSelectableFilenames.contains(f.filename) &&
-                            (showHiddenFiles.value || !isHiddenFile(f));
-                        final orderedFileIds =
-                            (fileToIndex.entries.toList()
-                                  ..sort((a, b) => a.value.compareTo(b.value)))
-                                .where(
-                                  (e) => isInRange(getFileByIndex(e.value)!),
-                                )
-                                .map((e) => e.key)
-                                .toList();
-
-                        selectedFilesIds.select(
-                          id,
-                          orderedFileIds,
-                          extend: HardwareKeyboard.instance.isShiftPressed,
-                          toggle:
-                              HardwareKeyboard.instance.isMetaPressed ||
-                              HardwareKeyboard.instance.isControlPressed,
-                        );
-                      },
-                      onRowDoubleTap: (index) {
-                        final file = getFileByIndex(index)!;
-                        final id = getFileIdFromSftpName(file);
-                        if (isDesktop) {
-                          selectedFilesIds.value = {if (file.attr.isFile) id};
-                        }
-                        final _ = switch (file.attr.type) {
-                          .directory => openFolder(file),
-                          .regularFile => openFile(file, id),
-                          .symbolicLink => openSymlink(file, id),
-                          _ => null,
-                        };
-                      },
-                      rowBuilder: (context, index) {
-                        final file = getFileByIndex(index)!;
-                        final id = getFileIdFromSftpName(file);
-
-                        final isHidden = isHiddenFile(file);
-                        if (isHidden && !showHiddenFiles.value) {
-                          return null;
-                        }
-
-                        final fileStyle = context.theme.typography.body.sm
-                            .copyWith(
-                              color: isHidden
-                                  ? context.theme.colors.mutedForeground
-                                  : null,
-                            );
-
-                        buildCell(_SftpColumn col) {
-                          final text = Text(
-                            col.valueBuilder.call(context, file),
-                            overflow: .fade,
-                            softWrap: false,
-                            style: fileStyle,
-                          );
-
-                          final isQueued =
-                              fileTransfers.isPending(id) ||
-                              fileTransfers.isIncoming(id);
-                          final isModified = modifiedFiles.value.containsKey(
-                            id,
-                          );
-                          final isRename =
-                              renameItemId.value == id && col == .name;
-
-                          if (isRename) {
-                            return CallbackShortcuts(
-                              bindings: {
-                                const SingleActivator(.escape): resetRename,
-                              },
-                              child: FTextField(
-                                control: .managed(controller: renameController),
-                                autofocus: true,
-                                onSubmit: (value) =>
-                                    renameItemOrCreateDirectory(
-                                      file,
-                                      id,
-                                      value,
-                                    ),
-                                onTapOutside: (_) =>
-                                    renameItemOrCreateDirectory(
-                                      file,
-                                      id,
-                                      renameController.text,
-                                    ),
-                              ),
-                            );
-                          } else if (col.prefixBuilder != null) {
-                            return Row(
-                              spacing: 4,
-                              children: [
-                                isQueued
-                                    ? const SizedBox(
-                                        width: 16,
-                                        height: 16,
-                                        child: FCircularProgress(),
-                                      )
-                                    : col.prefixBuilder!.call(file),
-                                Expanded(child: text),
-                                if (isModified && !isQueued) ...[
-                                  FButton.icon(
-                                    onPress: () => uploadModified(file, id),
-                                    variant: .primary,
-                                    child: const Icon(LucideIcons.upload),
-                                  ),
-                                  FButton.icon(
-                                    onPress: () => cleanupModified(file, id),
-                                    variant: .destructive,
-                                    child: const Icon(LucideIcons.trash),
-                                  ),
-                                ],
-                              ],
-                            );
-                          }
-
-                          if (col == .size && isModified) {
-                            return FutureBuilder(
-                              future: File(modifiedFiles.value[id]!.tempPath)
-                                  .length(),
-                              builder: (_, snap) => Text.rich(
-                                TextSpan(
-                                  text: col.valueBuilder.call(context, file),
-                                  children: [
-                                    if (snap.hasData)
-                                      TextSpan(
-                                        text:
-                                            ' (${TextUtils.formatBytes(snap.data)})',
-                                        style: TextStyle(
-                                          color: context.theme.colors.primary,
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                                overflow: .fade,
-                                softWrap: false,
-                                style: fileStyle,
-                              ),
-                            );
-                          }
-
-                          return text;
-                        }
-
-                        buildDragFeedback(Iterable<String> ids) {
-                          return SizedBox(
-                            width: 200,
-                            child: Opacity(
-                              opacity: 0.7,
-                              child: IgnorePointer(
-                                ignoring: true,
-                                child: FTileGroup(
-                                  children: [
-                                    for (final id in ids)
-                                      FTile(
-                                        title: Text(
-                                          getFileFromId(id)?.filename ??
-                                              'sftp.file_unknown'.tr(),
-                                        ),
-                                        prefix: getFileFromId(id) == null
-                                            ? null
-                                            : _SftpColumn.name.prefixBuilder!
-                                                  .call(getFileFromId(id)!),
-                                      ),
-                                  ],
-                                ),
-                              ),
+                  // the shortcuts of the edit menu copy and paste files
+                  return Actions(
+                    actions: {
+                      CopySelectionTextIntent:
+                          CallbackAction<CopySelectionTextIntent>(
+                            onInvoke: (intent) => copyToClipboard(
+                              selectedTargets(),
+                              cut: intent.collapseSelection,
                             ),
-                          );
-                        }
-
-                        return TableViewRow(
-                          cells: [
-                            for (final col in _SftpColumn.values)
-                              if (visibleColumns.value.contains(col))
+                          ),
+                      PasteTextIntent: CallbackAction<PasteTextIntent>(
+                        onInvoke: (_) => paste([...?currentDirectory.value]),
+                      ),
+                      SelectAllTextIntent: CallbackAction<SelectAllTextIntent>(
+                        onInvoke: (_) => selectAll(),
+                      ),
+                    },
+                    child: Focus(
+                      focusNode: listFocus,
+                      child: Listener(
+                        // keeps the focus of the rename field
+                        onPointerDown: (_) {
+                          if (!listFocus.hasFocus) listFocus.requestFocus();
+                        },
+                        child: Padding(
+                          padding: EdgeInsets.all(isDesktop ? 16 : 4),
+                          child: TableView.builder(
+                            key: ValueKey(currentDirectory.value),
+                            actions: [
+                              .new(
+                                label: 'sftp.paste'.tr(),
+                                icon: LucideIcons.clipboardPaste,
+                                shortcut: shortcutOf(.paste),
+                                onPress: clipboard == null
+                                    ? null
+                                    : () => paste([...?currentDirectory.value]),
+                              ),
+                              .new(
+                                label: 'sftp.new_folder'.tr(),
+                                icon: LucideIcons.folderPlus,
+                                onPress: () => startCreating(.folder),
+                              ),
+                              .new(
+                                label: 'sftp.new_file'.tr(),
+                                icon: LucideIcons.filePlus,
+                                onPress: () => startCreating(.file),
+                              ),
+                              if (isDesktop)
                                 .new(
-                                  child: Listener(
-                                    onPointerDown: (event) {
-                                      if (event.buttons !=
-                                              kPrimaryMouseButton &&
-                                          !selectedFilesIds.value.contains(
-                                            id,
-                                          )) {
-                                        selectedFilesIds.value = {id};
-                                      }
+                                  label: 'sftp.select_all'.tr(),
+                                  icon: LucideIcons.listChecks,
+                                  shortcut: shortcutOf(.selectAll),
+                                  onPress: selectAll,
+                                ),
+                              .new(
+                                label: 'sftp.refresh'.tr(),
+                                icon: LucideIcons.refreshCw,
+                                onPress: reloadDirectory,
+                              ),
+                            ],
+                            columns: _SftpColumn.values
+                                .where((c) => visibleColumns.value.contains(c))
+                                .map((c) => buildTableHeader(c))
+                                .toList(),
+                            onColumnTap: (index) {
+                              if (sortColumn.value == null ||
+                                  sortColumn.value!.$1 != visibleCols[index]) {
+                                sortColumn.value = (visibleCols[index], true);
+                              } else {
+                                sortColumn.value = (
+                                  visibleCols[index],
+                                  !sortColumn.value!.$2,
+                                );
+                              }
+                              selectedFilesIds.value = {};
+                            },
+                            rowCount:
+                                files.length + (creating.value != null ? 1 : 0),
+                            selectedRows: selectedFiles
+                                .map((id) => fileToIndex[id])
+                                .whereType<int>()
+                                .toList(growable: false),
+                            onRowTap: (index) {
+                              if (!isDesktop) return;
+                              final file = getFileByIndex(index)!;
+
+                              // ignore non-selectable files
+                              if (file.filename.isEmpty ||
+                                  (_ignoredSelectableFilenames.contains(
+                                        file.filename,
+                                      ) &&
+                                      files.length > 1)) {
+                                selectedFilesIds.value = {};
+                                return;
+                              }
+
+                              final id = getFileIdFromSftpName(file);
+
+                              // a range only covers rows that are shown and selectable
+                              final orderedFileIds =
+                                  (fileToIndex.entries.toList()..sort(
+                                        (a, b) => a.value.compareTo(b.value),
+                                      ))
+                                      .where(
+                                        (e) => isSelectable(
+                                          getFileByIndex(e.value)!,
+                                        ),
+                                      )
+                                      .map((e) => e.key)
+                                      .toList();
+
+                              selectedFilesIds.select(
+                                id,
+                                orderedFileIds,
+                                extend:
+                                    HardwareKeyboard.instance.isShiftPressed,
+                                toggle:
+                                    HardwareKeyboard.instance.isMetaPressed ||
+                                    HardwareKeyboard.instance.isControlPressed,
+                              );
+                            },
+                            onRowDoubleTap: (index) {
+                              final file = getFileByIndex(index)!;
+                              final id = getFileIdFromSftpName(file);
+                              if (isDesktop) {
+                                selectedFilesIds.value = {
+                                  if (file.attr.isFile) id,
+                                };
+                              }
+                              final _ = switch (file.attr.type) {
+                                .directory => openFolder(file),
+                                .regularFile => openFile(file, id),
+                                .symbolicLink => openSymlink(file, id),
+                                _ => null,
+                              };
+                            },
+                            rowBuilder: (context, index) {
+                              final file = getFileByIndex(index)!;
+                              final id = getFileIdFromSftpName(file);
+
+                              final isHidden = isHiddenFile(file);
+                              if (isHidden && !showHiddenFiles.value) {
+                                return null;
+                              }
+
+                              final fileStyle = context.theme.typography.body.sm
+                                  .copyWith(
+                                    color: isHidden || cutIds.contains(id)
+                                        ? context.theme.colors.mutedForeground
+                                        : null,
+                                  );
+
+                              buildCell(_SftpColumn col) {
+                                final text = Text(
+                                  col.valueBuilder.call(context, file),
+                                  overflow: .fade,
+                                  softWrap: false,
+                                  style: fileStyle,
+                                );
+
+                                final isQueued =
+                                    fileTransfers.isPending(id) ||
+                                    fileTransfers.isIncoming(id);
+                                final isModified = modifiedFiles.value
+                                    .containsKey(id);
+                                final isRename =
+                                    renameItemId.value == id && col == .name;
+
+                                if (isRename) {
+                                  return CallbackShortcuts(
+                                    bindings: {
+                                      const SingleActivator(.escape):
+                                          resetRename,
                                     },
-                                    child: Builder(
-                                      builder: (context) {
-                                        // row outside the selection is dragged alone
-                                        final dragged =
-                                            selectedFilesIds.value.contains(id)
-                                            ? selectedFilesIds.value
-                                            : {id};
-                                        final selected = <String, _FileData>{};
-                                        for (final id in dragged) {
-                                          final file = getFileFromId(id);
-                                          // .. is never dragged
-                                          if (file != null &&
-                                              !_ignoredSelectableFilenames
-                                                  .contains(file.filename)) {
-                                            final fullPath = [
-                                              ...?currentDirectory.value,
-                                              file.filename,
-                                            ].join('/');
+                                    child: FTextField(
+                                      control: .managed(
+                                        controller: renameController,
+                                      ),
+                                      autofocus: true,
+                                      onSubmit: (value) =>
+                                          renameOrCreate(file, id, value),
+                                      onTapOutside: (_) => renameOrCreate(
+                                        file,
+                                        id,
+                                        renameController.text,
+                                      ),
+                                    ),
+                                  );
+                                } else if (col.prefixBuilder != null) {
+                                  return Row(
+                                    spacing: 4,
+                                    children: [
+                                      isQueued
+                                          ? const SizedBox(
+                                              width: 16,
+                                              height: 16,
+                                              child: FCircularProgress(),
+                                            )
+                                          : col.prefixBuilder!.call(file),
+                                      Expanded(child: text),
+                                      if (isModified && !isQueued) ...[
+                                        FButton.icon(
+                                          onPress: () =>
+                                              uploadModified(file, id),
+                                          variant: .primary,
+                                          child: const Icon(LucideIcons.upload),
+                                        ),
+                                        FButton.icon(
+                                          onPress: () =>
+                                              cleanupModified(file, id),
+                                          variant: .destructive,
+                                          child: const Icon(LucideIcons.trash),
+                                        ),
+                                      ],
+                                    ],
+                                  );
+                                }
 
-                                            selected[id] = _FileData(
-                                              path: fullPath,
-                                              isDirectory:
-                                                  file.attr.isDirectory,
-                                            );
-                                          }
-                                        }
+                                if (col == .size && isModified) {
+                                  return FutureBuilder(
+                                    future: File(
+                                      modifiedFiles.value[id]!.tempPath,
+                                    ).length(),
+                                    builder: (_, snap) => Text.rich(
+                                      TextSpan(
+                                        text: col.valueBuilder.call(
+                                          context,
+                                          file,
+                                        ),
+                                        children: [
+                                          if (snap.hasData)
+                                            TextSpan(
+                                              text:
+                                                  ' (${TextUtils.formatBytes(snap.data)})',
+                                              style: TextStyle(
+                                                color: context
+                                                    .theme
+                                                    .colors
+                                                    .primary,
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                      overflow: .fade,
+                                      softWrap: false,
+                                      style: fileStyle,
+                                    ),
+                                  );
+                                }
 
-                                        return Draggable<_SftpDragData>(
-                                          data: _SftpDragData(
-                                            sessionId: session.id,
-                                            files: selected,
-                                          ),
-                                          maxSimultaneousDrags:
-                                              isDesktop &&
-                                                  !_ignoredSelectableFilenames
-                                                      .contains(file.filename)
-                                              ? 1
-                                              : 0,
-                                          onDragStarted: () {
-                                            final isPartOfSelection =
-                                                selectedFilesIds.value.contains(
-                                                  id,
-                                                );
-                                            if (!isPartOfSelection) {
+                                return text;
+                              }
+
+                              buildDragFeedback(Iterable<String> ids) {
+                                return SizedBox(
+                                  width: 200,
+                                  child: Opacity(
+                                    opacity: 0.7,
+                                    child: IgnorePointer(
+                                      ignoring: true,
+                                      child: FTileGroup(
+                                        children: [
+                                          for (final id in ids)
+                                            FTile(
+                                              title: Text(
+                                                getFileFromId(id)?.filename ??
+                                                    'sftp.file_unknown'.tr(),
+                                              ),
+                                              prefix: getFileFromId(id) == null
+                                                  ? null
+                                                  : _SftpColumn
+                                                        .name
+                                                        .prefixBuilder!
+                                                        .call(
+                                                          getFileFromId(id)!,
+                                                        ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }
+
+                              return TableViewRow(
+                                cells: [
+                                  for (final col in _SftpColumn.values)
+                                    if (visibleColumns.value.contains(col))
+                                      .new(
+                                        child: Listener(
+                                          onPointerDown: (event) {
+                                            if (event.buttons !=
+                                                    kPrimaryMouseButton &&
+                                                !selectedFilesIds.value
+                                                    .contains(id)) {
                                               selectedFilesIds.value = {id};
                                             }
                                           },
-                                          feedback: buildDragFeedback(dragged),
-                                          child: buildCell(col),
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                ),
-                          ],
-                        );
-                      },
-                      rowWrapper: (context, child, index) {
-                        final file = getFileByIndex(index)!;
-                        final id = getFileIdFromSftpName(file);
-                        // placeholder of a file still being copied
-                        if (fileTransfers.isIncoming(id)) return child;
+                                          child: Builder(
+                                            builder: (context) {
+                                              // row outside the selection is dragged alone
+                                              final dragged =
+                                                  selectedFilesIds.value
+                                                      .contains(id)
+                                                  ? selectedFilesIds.value
+                                                  : {id};
+                                              final selected =
+                                                  <String, _FileData>{};
+                                              for (final id in dragged) {
+                                                final file = getFileFromId(id);
+                                                // .. is never dragged
+                                                if (file != null &&
+                                                    !_ignoredSelectableFilenames
+                                                        .contains(
+                                                          file.filename,
+                                                        )) {
+                                                  final fullPath = [
+                                                    ...?currentDirectory.value,
+                                                    file.filename,
+                                                  ].join('/');
 
-                        return CustomContextMenu(
-                          actions: [
-                            // desktop only
-                            if (file.attr.isFile && isDesktop)
-                              .new(
-                                label: 'sftp.file_open'.tr(),
-                                icon: LucideIcons.filePen,
-                                onPress: () => openFile(file, id),
-                              ),
-                            if (file.attr.isDirectory)
-                              .new(
-                                label: 'sftp.directory_open'.tr(),
-                                icon: LucideIcons.folderOpen,
-                                onPress: () => openFolder(file),
-                              ),
-                            if (!_ignoredSelectableFilenames.contains(
-                              file.filename,
-                            )) ...[
-                              .new(
-                                label: 'sftp.file_rename'.tr(),
-                                icon: LucideIcons.pencilLine,
-                                onPress: () => renameItemId.value = id,
-                              ),
-                              // no folder picker on iOS
-                              if (session.type != .localFiles &&
-                                  !Platform.isIOS)
-                                .new(
-                                  label: 'sftp.file_download'.tr(),
-                                  icon: LucideIcons.download,
-                                  onPress: () async {
-                                    final location = await getDirectoryPath();
-                                    if (location == null) return;
-                                    await download(file, id, location);
-                                  },
-                                ),
-                              .new(
-                                label: 'sftp.file_delete'.tr(),
-                                icon: LucideIcons.trash,
-                                variant: .destructive,
-                                onPress: () => deleteItem(file, id),
-                              ),
-                            ],
-                          ],
-                          builder: (_) => child,
-                        );
-                      },
+                                                  selected[id] = _FileData(
+                                                    path: fullPath,
+                                                    isDirectory:
+                                                        file.attr.isDirectory,
+                                                  );
+                                                }
+                                              }
+
+                                              return Draggable<_SftpDragData>(
+                                                data: _SftpDragData(
+                                                  sessionId: session.id,
+                                                  files: selected,
+                                                ),
+                                                maxSimultaneousDrags:
+                                                    isDesktop &&
+                                                        !_ignoredSelectableFilenames
+                                                            .contains(
+                                                              file.filename,
+                                                            )
+                                                    ? 1
+                                                    : 0,
+                                                onDragStarted: () {
+                                                  final isPartOfSelection =
+                                                      selectedFilesIds.value
+                                                          .contains(id);
+                                                  if (!isPartOfSelection) {
+                                                    selectedFilesIds.value = {
+                                                      id,
+                                                    };
+                                                  }
+                                                },
+                                                feedback: buildDragFeedback(
+                                                  dragged,
+                                                ),
+                                                child: buildCell(col),
+                                              );
+                                            },
+                                          ),
+                                        ),
+                                      ),
+                                ],
+                              );
+                            },
+                            rowWrapper: (context, child, index) {
+                              final file = getFileByIndex(index)!;
+                              final id = getFileIdFromSftpName(file);
+                              // placeholder of a file still being copied
+                              if (fileTransfers.isIncoming(id)) return child;
+
+                              final targets = targetsOf(file);
+                              final isFileSelectable =
+                                  !_ignoredSelectableFilenames.contains(
+                                    file.filename,
+                                  );
+
+                              return CustomContextMenu(
+                                actions: [
+                                  // desktop only
+                                  if (file.attr.isFile && isDesktop)
+                                    .new(
+                                      label: 'sftp.file_open'.tr(),
+                                      icon: LucideIcons.filePen,
+                                      onPress: () => openFile(file, id),
+                                    ),
+                                  if (file.attr.isDirectory)
+                                    .new(
+                                      label: 'sftp.directory_open'.tr(),
+                                      icon: LucideIcons.folderOpen,
+                                      onPress: () => openFolder(file),
+                                    ),
+                                  if (isFileSelectable) ...[
+                                    .new(
+                                      label: 'sftp.copy'.tr(),
+                                      icon: LucideIcons.copy,
+                                      onPress: () => copyToClipboard(targets),
+                                    ),
+                                    .new(
+                                      label: 'sftp.cut'.tr(),
+                                      icon: LucideIcons.scissors,
+                                      onPress: () =>
+                                          copyToClipboard(targets, cut: true),
+                                    ),
+                                    if (file.attr.isDirectory &&
+                                        clipboard != null)
+                                      .new(
+                                        label: 'sftp.paste_into'.tr(),
+                                        icon: LucideIcons.clipboardPaste,
+                                        onPress: () => paste([
+                                          ...?currentDirectory.value,
+                                          file.filename,
+                                        ]),
+                                      ),
+                                    .new(
+                                      label: 'sftp.copy_path'.tr(),
+                                      icon: LucideIcons.link,
+                                      onPress: () => copyPaths(targets),
+                                    ),
+                                    if (targets.length == 1)
+                                      .new(
+                                        label: 'sftp.file_rename'.tr(),
+                                        icon: LucideIcons.pencilLine,
+                                        onPress: () => renameItemId.value = id,
+                                      ),
+                                    // no folder picker on iOS
+                                    if (session.type != .localFiles &&
+                                        !Platform.isIOS)
+                                      .new(
+                                        label: 'sftp.file_download'.tr(),
+                                        icon: LucideIcons.download,
+                                        onPress: () => downloadFiles(targets),
+                                      ),
+                                    .new(
+                                      label: 'sftp.file_delete'.tr(),
+                                      icon: LucideIcons.trash,
+                                      variant: .destructive,
+                                      onPress: () => deleteFiles(targets),
+                                    ),
+                                  ],
+                                ],
+                                builder: (_) => child,
+                              );
+                            },
+                          ),
+                        ),
+                      ),
                     ),
                   );
                 },

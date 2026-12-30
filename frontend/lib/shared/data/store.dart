@@ -313,7 +313,6 @@ class KeyValueStore {
       throw StateError('Store has already been initialized!');
     }
     _instance._preferences = await SharedPreferences.getInstance();
-    // print file
     _instance._secureStorage = _buildFlutterSecureStorage();
     _instance._initialized = true;
     for (StoreKey key in StoreKey.values) {

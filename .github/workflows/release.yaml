@@ -203,6 +203,12 @@ jobs:
           channel: stable
           cache: true
 
+      # libghostty compiles its native library with Zig (see frontend/pubspec.yaml)
+      - name: Setup Zig
+        uses: mlugg/setup-zig@v2.2.1
+        with:
+          version: "0.17.0"
+
       - name: Get dependencies
         working-directory: frontend
         run: flutter pub get
@@ -266,6 +272,12 @@ jobs:
           channel: stable
           cache: true
 
+      # libghostty compiles its native library with Zig (see frontend/pubspec.yaml)
+      - name: Setup Zig
+        uses: mlugg/setup-zig@v2.2.1
+        with:
+          version: "0.17.0"
+
       - name: Get dependencies
         working-directory: frontend
         run: flutter pub get
@@ -308,7 +320,7 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           cd ..
-          flutter build macos --release --dart-define-from-file=build_metadata.json
+          flutter build macos --release --flavor sandboxed --dart-define-from-file=build_metadata.json
           cd macos
           bundle exec fastlane mac ${{ inputs.release-channel == 'prod' && 'prod' || 'edge' }}
 

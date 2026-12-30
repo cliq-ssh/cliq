@@ -6,6 +6,7 @@ import 'package:cliq/modules/session/model/session.model.dart';
 import 'package:cliq/modules/session/page/sftp_session.page.dart';
 import 'package:cliq/modules/session/provider/session.provider.dart';
 import 'package:cliq/modules/session/worker/file_copy.dart';
+import 'package:cliq/modules/session/worker/file_system_backend.dart';
 import 'package:cliq/modules/session/worker/local_fs_handle.dart';
 import 'package:cliq/modules/session/worker/sftp_worker.dart';
 import 'package:cliq/shared/model/file_transfer.state.dart';
@@ -27,8 +28,16 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
   @override
   FileTransferState build() => .initial();
 
+  /// Whether [a] and [b] are the same user on the same server, so files can be renamed between them
+  static bool isSameServer(SshSession a, SshSession b) =>
+      a.connection != null &&
+      b.connection != null &&
+      a.connection!.addressAndPort == b.connection!.addressAndPort &&
+      a.connection!.effectiveUsername == b.connection!.effectiveUsername;
+
   /// Transfers a file or folder between remote and local, remote and remote or local and local.
   /// A [SessionType.localFiles] session is read and written directly, like [localPath].
+  /// With [move] the source is removed afterwards, or renamed if both are on the same server.
   ///
   /// Returns a stream of [FileProgressData] to track the progress of the transfer.
   Stream<FileProgressData> transferSftp(
@@ -38,6 +47,7 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
     String? sourcePath,
     String? destinationPath,
     String? localPath,
+    bool move = false,
   }) {
     assert(source != null || localPath != null);
     assert(destination != null || localPath != null);
@@ -77,7 +87,7 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
     Stream<(int, int)> copyLocal(String from, String to) {
       final progress = StreamController<(int, int)>();
       var cancelled = false;
-      // wait until the part file is removed
+      // wait until a cut off file is removed
       late final Future<void> copying;
       progress.onCancel = () {
         cancelled = true;
@@ -112,21 +122,6 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
       ),
     );
 
-    Stream<(int, int)> rename() async* {
-      final sftp = ref
-          .read(sessionProvider.notifier)
-          .findById(source!.id)
-          ?.resources
-          ?.sftp;
-      if (sftp == null) throw StateError('Session closed');
-      try {
-        await sftp.rename(sourcePath!, destinationPath!);
-      } on SftpStatusError catch (_) {
-        // e.g. another disk, copy and keep the original
-        yield* copyBetween();
-      }
-    }
-
     Stream<(int, int)> copy() => switch ((
       isRemote(source),
       isRemote(destination),
@@ -148,16 +143,46 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
         localOf(source, sourcePath),
         localOf(destination, destinationPath),
       ),
-      (true, true)
-          when source!.connection!.addressAndPort ==
-                  destination!.connection!.addressAndPort &&
-              source.connection!.effectiveUsername ==
-                  destination.connection!.effectiveUsername =>
-        rename(),
       (true, true) => copyBetween(),
     };
 
-    final subscription = copy().listen(
+    // the browsing connection of the source, for renaming and removing
+    FileSystemBackend sourceFiles() {
+      final files = ref
+          .read(sessionProvider.notifier)
+          .findById(source!.id)
+          ?.resources
+          ?.files;
+      if (files == null) throw StateError('Session closed');
+      return files;
+    }
+
+    Stream<(int, int)> copyAndRemove() async* {
+      yield* copy();
+      await _removeCopied(sourceFiles(), sourcePath!);
+    }
+
+    Stream<(int, int)> rename() async* {
+      try {
+        await sourceFiles().rename(sourcePath!, destinationPath!);
+      } on SftpStatusError catch (_) {
+        // e.g. another disk
+        yield* copyAndRemove();
+      }
+    }
+
+    final canRename =
+        source != null &&
+        destination != null &&
+        (isSameServer(source, destination) ||
+            (!isRemote(source) && !isRemote(destination)));
+    final transfer = !move
+        ? copy()
+        : canRename
+        ? rename()
+        : copyAndRemove();
+
+    final subscription = transfer.listen(
       report,
       onError: (Object e) {
         _log.warning('File transfer $id failed: $e');
@@ -350,6 +375,49 @@ class FileTransferNotifier extends Notifier<FileTransferState> {
     final item = state.pending[id]!;
     modify(item);
     state = state.copyWith(pending: {...state.pending, id: item});
+  }
+}
+
+/// Removes what copying [path] took along, a move keeps what it couldn't copy:
+/// links to folders, broken links, sockets, pipes and the folders holding them
+Future<void> _removeCopied(FileSystemBackend files, String path) async {
+  try {
+    // a file, or a link of which the content was copied
+    return await files.remove(path);
+  } on SftpStatusError catch (_) {
+    // a folder
+  }
+
+  // all is looked at before removing, a link can lead to a file that is removed
+  final folders = <String>[];
+  final copied = <String>[];
+  Future<void> walk(String folder) async {
+    folders.add(folder);
+    for (final e in await files.listdir(folder)) {
+      if (e.filename == '.' || e.filename == '..') continue;
+      final child = '$folder/${e.filename}';
+      if (e.attr.isDirectory) {
+        await walk(child);
+      } else if (e.attr.isFile ||
+          (e.attr.isSymbolicLink &&
+              await files
+                  .stat(child)
+                  .then((a) => a.isFile, onError: (_) => false))) {
+        copied.add(child);
+      }
+    }
+  }
+
+  await walk(path);
+  for (final file in copied) {
+    await files.remove(file);
+  }
+  for (final folder in folders.reversed) {
+    try {
+      await files.rmdir(folder);
+    } on SftpStatusError catch (_) {
+      // keeps what wasn't copied
+    }
   }
 }
 
