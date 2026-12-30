@@ -14,7 +14,7 @@ on:
   workflow_call: ~
 
 env:
-  ZIG_VERSION: 0.17.0
+  ZIG_VERSION: 0.17.1
 
 # Sets a default working directory
 defaults:
