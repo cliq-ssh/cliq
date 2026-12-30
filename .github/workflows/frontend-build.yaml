@@ -31,6 +31,7 @@ defaults:
 
 env:
   FASTFORGE_VERSION: 0.7.6
+  ZIG_VERSION: 0.17.0
 
 # Limits the permissions for the actions
 permissions:
@@ -79,7 +80,7 @@ jobs:
         name: Setup Zig
         uses: mlugg/setup-zig@v2.2.1
         with:
-          version: "0.17.0"
+          version: ${{ env.ZIG_VERSION }}
 
       - &get-flutter-dependencies
         name: Get dependencies

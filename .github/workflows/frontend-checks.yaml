@@ -13,6 +13,9 @@ on:
   workflow_dispatch: ~
   workflow_call: ~
 
+env:
+  ZIG_VERSION: 0.17.0
+
 # Sets a default working directory
 defaults:
   run:
@@ -49,7 +52,7 @@ jobs:
       - name: Setup Zig
         uses: mlugg/setup-zig@v2.2.1
         with:
-          version: "0.17.0"
+          version: ${{ env.ZIG_VERSION }}
 
       - name: Get dependencies
         run: |

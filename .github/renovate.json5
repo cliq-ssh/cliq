@@ -22,6 +22,20 @@
             "datasourceTemplate": "github-releases",
             "versioningTemplate": "semver",
             "extractVersionTemplate": "^v(?<version>.*)$"
+        },
+        // Update ZIG_VERSION from Zig tags on Codeberg
+        {
+            "customType": "regex",
+            "managerFilePatterns": [
+                "/^\\.github/workflows/frontend-(build|checks)\\.yaml$/"
+            ],
+            "matchStrings": [
+                "ZIG_VERSION: (?<currentValue>[^\\s]+)"
+            ],
+            "depNameTemplate": "ziglang/zig",
+            "packageNameTemplate": "https://codeberg.org/ziglang/zig",
+            "datasourceTemplate": "git-tags",
+            "versioningTemplate": "semver"
         }
     ],
     "packageRules": [
