@@ -197,21 +197,8 @@ jobs:
         with:
           ref: ${{ needs.bump-version.outputs.sha || github.sha }}
 
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-
-      # libghostty compiles its native library with Zig (see frontend/pubspec.yaml)
-      - name: Setup Zig
-        uses: mlugg/setup-zig@v2.2.1
-        with:
-          version: "0.17.0"
-
-      - name: Get dependencies
-        working-directory: frontend
-        run: flutter pub get
+      - name: Setup frontend
+        uses: ./.github/actions/frontend-setup
 
       - name: Write build metadata
         working-directory: frontend
@@ -266,21 +253,8 @@ jobs:
         with:
           ref: ${{ needs.bump-version.outputs.sha || github.sha }}
 
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-
-      # libghostty compiles its native library with Zig (see frontend/pubspec.yaml)
-      - name: Setup Zig
-        uses: mlugg/setup-zig@v2.2.1
-        with:
-          version: "0.17.0"
-
-      - name: Get dependencies
-        working-directory: frontend
-        run: flutter pub get
+      - name: Setup frontend
+        uses: ./.github/actions/frontend-setup
 
       - name: Write build metadata
         working-directory: frontend

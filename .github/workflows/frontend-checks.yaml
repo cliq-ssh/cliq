@@ -5,6 +5,8 @@ on:
       - main
     paths:
       - 'frontend/**'
+      - '.github/actions/frontend-setup/**'
+      - '.github/workflows/frontend-checks.yaml'
   pull_request:
     branches:
       - main
@@ -12,9 +14,6 @@ on:
       - 'frontend/**'
   workflow_dispatch: ~
   workflow_call: ~
-
-env:
-  ZIG_VERSION: 0.17.1
 
 # Sets a default working directory
 defaults:
@@ -40,24 +39,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-      - name: Set up Dart
-        uses: dart-lang/setup-dart@v1
-      - name: Set up Flutter (optional, kept for flutter deps)
-        uses: subosito/flutter-action@v2
+      - name: Setup frontend
+        uses: ./.github/actions/frontend-setup
         with:
-          channel: stable
-          cache: true
-
-      # libghostty compiles its native library with Zig (see frontend/pubspec.yaml)
-      - name: Setup Zig
-        uses: mlugg/setup-zig@v2.2.1
-        with:
-          version: ${{ env.ZIG_VERSION }}
-
-      - name: Get dependencies
-        run: |
-          cd ${{ matrix.package }}
-          flutter pub get
+          package-directory: ${{ matrix.package }}
 
       - name: Run tests
         run: |
@@ -81,15 +66,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-      - name: Set up Dart
-        uses: dart-lang/setup-dart@v1
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-      - name: Install dependencies
-        run: flutter pub get
+      - name: Setup frontend
+        uses: ./.github/actions/frontend-setup
       - name: Verify formatting
         run: dart format --output=none --set-exit-if-changed .
 
@@ -101,14 +79,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-      - name: Set up Dart
-        uses: dart-lang/setup-dart@v1
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-      - name: Install dependencies
-        run: flutter pub get
+      - name: Setup frontend
+        uses: ./.github/actions/frontend-setup
       - name: Analyze (lint)
         run: flutter analyze --fatal-warnings
