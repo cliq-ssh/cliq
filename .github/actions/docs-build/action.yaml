@@ -13,6 +13,16 @@ runs:
       working-directory: docs
       shell: bash
 
+    - name: Check formatting
+      run: bash dev/just format-check
+      working-directory: docs
+      shell: bash
+
+    - name: Typecheck
+      run: bash dev/just typecheck
+      working-directory: docs
+      shell: bash
+
     - name: Lint
       run: bash dev/just lint
       working-directory: docs

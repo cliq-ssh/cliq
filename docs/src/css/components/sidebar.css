@@ -1,0 +1,40 @@
+.menu__link {
+  border-radius: var(--cliq-radius-sm);
+  font-size: 0.875rem;
+  color: var(--cliq-muted-foreground);
+}
+
+.menu__link:hover {
+  color: var(--cliq-foreground);
+}
+
+.menu__link--active,
+.menu__link--active:hover {
+  color: var(--cliq-foreground);
+}
+
+.menu__link--active:not(.menu__link--sublist) {
+  background: var(--cliq-muted);
+  font-weight: 500;
+}
+
+.menu__list-item-collapsible {
+  border-radius: var(--cliq-radius-sm);
+}
+
+.menu__list-item-collapsible > .menu__link--sublist,
+.theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible > .menu__link {
+  color: var(--cliq-foreground);
+  font-weight: 500;
+}
+
+.menu__caret::before,
+.menu__link--sublist-caret::after {
+  background-size: 1rem 1rem;
+}
+
+/* Docusaurus drops the menu's right padding and relies on the scrollbar
+   gutter, which is 0 wide with overlay scrollbars (macOS) */
+.theme-doc-sidebar-menu {
+  padding-right: 0.5rem;
+}

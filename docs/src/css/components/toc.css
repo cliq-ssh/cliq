@@ -1,0 +1,14 @@
+.table-of-contents__link {
+  display: inline-block;
+  font-size: 0.8125rem;
+  color: var(--cliq-muted-foreground);
+}
+
+.table-of-contents__link:hover,
+.table-of-contents__link--active {
+  color: var(--cliq-foreground);
+}
+
+.table-of-contents__link--active {
+  font-weight: 500;
+}

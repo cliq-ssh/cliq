@@ -10,9 +10,9 @@ import {themes as prismThemes} from 'prism-react-renderer';
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
-  title: 'cliq Documentation',
+  title: 'cliq',
   tagline: 'cliq - Open source SSH & SFTP client',
-  favicon: 'img/favicon.ico',
+  favicon: 'img/favicon.svg',
 
   // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
   future: {
@@ -32,6 +32,15 @@ const config = {
   trailingSlash: false,
 
   onBrokenLinks: 'throw',
+
+  clientModules: ['./src/fonts.ts'],
+
+  headTags: [
+    {
+      tagName: 'link',
+      attributes: {rel: 'alternate icon', href: '/img/favicon.ico'},
+    },
+  ],
 
   // Even if you don't use internationalization, you can use this field to set
   // useful metadata like html lang. For example, if your site is Chinese, you
@@ -88,7 +97,7 @@ const config = {
         respectPrefersColorScheme: true,
       },
       navbar: {
-        title: null,
+        title: 'cliq',
         logo: {
           alt: 'cliq logo',
           src: 'img/logo-light.svg',
@@ -98,10 +107,10 @@ const config = {
           {
             type: 'docSidebar',
             sidebarId: 'documentationSidebar',
-            position: 'left',
+            position: 'right',
             label: 'Documentation',
           },
-          {to: '/blog', label: 'Blog', position: 'left'},
+          {to: '/blog', label: 'Blog', position: 'right'},
           {
             href: 'https://github.com/cliq-ssh/cliq',
             label: 'GitHub',
@@ -110,7 +119,7 @@ const config = {
         ],
       },
       footer: {
-        style: 'dark',
+        style: 'light',
         links: [
           {
             title: 'Docs',

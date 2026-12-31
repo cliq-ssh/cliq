@@ -1,0 +1,18 @@
+.pagination-nav__link {
+  border: 1px solid var(--cliq-border);
+  border-radius: var(--cliq-radius-lg);
+  transition: border-color 0.15s;
+}
+
+.pagination-nav__link:hover {
+  border-color: color-mix(in srgb, var(--cliq-foreground) 20%, transparent);
+}
+
+.pagination-nav__sublabel {
+  font-size: 0.8125rem;
+  color: var(--cliq-muted-foreground);
+}
+
+.pagination-nav__label {
+  font-weight: 500;
+}

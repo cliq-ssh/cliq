@@ -1,0 +1,51 @@
+.card {
+  display: block;
+  height: 100%;
+  padding: 1rem;
+  border: 1px solid var(--cliq-border);
+  border-radius: var(--cliq-radius-lg);
+  background: var(--cliq-background);
+  box-shadow: var(--cliq-shadow);
+  color: inherit;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+
+.card:hover {
+  border-color: color-mix(in srgb, var(--cliq-foreground) 20%, transparent);
+  text-decoration: none;
+  color: inherit;
+}
+
+.card:hover :global(.cliq-link) {
+  color: var(--ifm-color-primary);
+  background-size: 100% 1px;
+}
+
+.title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 500;
+  color: var(--cliq-foreground);
+}
+
+.title svg {
+  color: var(--cliq-muted-foreground);
+  transition:
+    color 0.15s,
+    transform 0.15s;
+}
+
+.card:hover .title svg {
+  color: var(--ifm-color-primary);
+  transform: translateX(2px);
+}
+
+.text {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--cliq-muted-foreground);
+}

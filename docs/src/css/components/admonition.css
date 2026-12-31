@@ -1,0 +1,37 @@
+.theme-admonition {
+  --ifm-alert-background-color: var(--cliq-background);
+  --ifm-alert-background-color-highlight: rgba(var(--cliq-blue-rgb), 0.08);
+  --ifm-alert-foreground-color: var(--cliq-foreground);
+  --ifm-alert-border-color: var(--cliq-border);
+  --ifm-alert-border-left-width: 1px;
+  --ifm-alert-padding-horizontal: 1rem;
+  --ifm-alert-padding-vertical: 0.75rem;
+  border: 1px solid var(--cliq-border);
+  border-radius: var(--cliq-radius-md);
+  box-shadow: none;
+}
+
+.theme-admonition [class*='admonitionHeading'] {
+  margin-bottom: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-transform: none;
+}
+
+.theme-admonition [class*='admonitionIcon'] svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.theme-admonition [class*='admonitionContent'] {
+  font-size: 0.875rem;
+  color: var(--cliq-muted-foreground);
+}
+
+.theme-admonition.alert--warning [class*='admonitionHeading'] {
+  color: var(--cliq-warning);
+}
+
+.theme-admonition.alert--danger [class*='admonitionHeading'] {
+  color: var(--cliq-destructive);
+}

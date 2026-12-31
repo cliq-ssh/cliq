@@ -1,0 +1,19 @@
+.footer {
+  border-top: 1px solid var(--cliq-border);
+}
+
+.footer__title {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.footer__link-item,
+.footer__copyright {
+  font-size: 0.875rem;
+  color: var(--cliq-muted-foreground);
+}
+
+.footer__link-item:hover {
+  color: var(--cliq-foreground);
+  text-decoration: none;
+}

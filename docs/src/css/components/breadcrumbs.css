@@ -1,0 +1,20 @@
+.breadcrumbs__link {
+  padding: 0;
+  background: none !important;
+  border-radius: 0;
+  font-size: 0.875rem;
+  color: var(--cliq-muted-foreground);
+}
+
+.breadcrumbs__link:hover {
+  color: var(--cliq-foreground);
+}
+
+.breadcrumbs__item--active .breadcrumbs__link {
+  color: var(--cliq-foreground);
+  font-weight: 500;
+}
+
+.breadcrumbs__item:not(:last-child)::after {
+  margin: 0 0.5rem;
+}

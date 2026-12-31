@@ -1,0 +1,44 @@
+.markdown a:not(.button):not(.hash-link),
+.navbar__items .navbar__link,
+.footer__link-item,
+.table-of-contents__link,
+.breadcrumbs__item:not(:first-child) .breadcrumbs__link,
+.cliq-link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-origin: content-box;
+  background-position: left bottom;
+  background-size: 0 1px;
+  transition:
+    background-size 0.15s ease-out,
+    color 0.15s;
+}
+
+.markdown a:not(.button):not(.hash-link):hover,
+.navbar__items .navbar__link:hover,
+.footer__link-item:hover,
+.table-of-contents__link:hover,
+.breadcrumbs__item:not(:first-child) .breadcrumbs__link:hover,
+.cliq-link:hover {
+  color: var(--ifm-color-primary);
+  text-decoration: none;
+  background-size: 100% 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .markdown a:not(.button):not(.hash-link),
+  .navbar__items .navbar__link,
+  .footer__link-item,
+  .table-of-contents__link,
+  .breadcrumbs__item:not(:first-child) .breadcrumbs__link,
+  .cliq-link {
+    transition: none;
+  }
+}
+
+.menu__link:hover,
+.menu__link--active:hover,
+.pagination-nav__link:hover .pagination-nav__label,
+.breadcrumbs__item:first-child .breadcrumbs__link:hover {
+  color: var(--ifm-color-primary);
+}

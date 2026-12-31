@@ -1,0 +1,68 @@
+.hero {
+  padding: 5rem 0 3.5rem;
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--cliq-blue-rgb), 0.14),
+    rgba(var(--cliq-blue-rgb), 0.04) 60%,
+    transparent
+  );
+}
+
+[data-theme='dark'] .hero {
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--cliq-blue-rgb), 0.22),
+    rgba(var(--cliq-blue-rgb), 0.05) 60%,
+    transparent
+  );
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.lead {
+  max-width: 34rem;
+  margin-bottom: 1.5rem;
+  font-size: 1.125rem;
+  color: var(--cliq-foreground);
+}
+
+.leadLink {
+  color: var(--cliq-foreground);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--cliq-foreground) 30%, transparent);
+  text-underline-offset: 4px;
+}
+
+.leadLink:hover {
+  text-decoration: none;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.actions .iconButton {
+  justify-content: center;
+  width: 2.25rem;
+  padding: 0;
+}
+
+.actions .iconButton svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+@media screen and (max-width: 768px) {
+  .hero {
+    padding: 3rem 0 2.5rem;
+  }
+}

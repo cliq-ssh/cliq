@@ -1,0 +1,32 @@
+.markdown table {
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--cliq-border);
+  border-radius: var(--cliq-radius-md);
+  overflow: hidden;
+  font-size: 0.875rem;
+}
+
+.markdown table thead tr {
+  background: var(--cliq-muted);
+}
+
+.markdown table th {
+  text-align: left;
+  font-weight: 500;
+}
+
+.markdown table th,
+.markdown table td {
+  border: none;
+  border-bottom: 1px solid var(--cliq-border);
+}
+
+.markdown table tr:last-child td {
+  border-bottom: none;
+}
+
+.markdown table td + td,
+.markdown table th + th {
+  border-left: 1px solid var(--cliq-border);
+}
