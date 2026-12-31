@@ -10,6 +10,7 @@ import 'package:cliq/shared/ui/entity_card_view.dart';
 import 'package:cliq_api/cliq_api.dart';
 import 'package:flterm/flterm.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show appFlavor;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -294,6 +295,12 @@ class KeyValueStore {
       ? 'debug'
       : 'release';
 
+  /// The sandboxed macOS build has a database of its own, and reading the
+  /// Keychain items of the other build would block on an access prompt.
+  static const String _macOsSecureStorageNamespace = appFlavor == 'sandboxed'
+      ? '${_secureStorageNamespace}_sandboxed'
+      : _secureStorageNamespace;
+
   late final SharedPreferences _preferences;
   late final FlutterSecureStorage _secureStorage;
   bool _initialized = false;
@@ -330,7 +337,7 @@ class KeyValueStore {
         storageNamespace: 'cliq_$_secureStorageNamespace',
       ),
       mOptions: MacOsOptions(
-        accountName: 'cliq_$_secureStorageNamespace',
+        accountName: 'cliq_$_macOsSecureStorageNamespace',
         accessibility: KeychainAccessibility.first_unlock_this_device,
         usesDataProtectionKeychain: false,
       ),
