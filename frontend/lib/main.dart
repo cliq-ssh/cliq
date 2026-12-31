@@ -57,26 +57,37 @@ void main() async {
       _handleError(details.exception, details.stack ?? StackTrace.empty);
     };
 
-    SharedPreferences.setPrefix('cliq.');
-    await EasyLocalization.ensureInitialized();
-    await KeyValueStore.init();
-    await CliqDatabase.initializeEncryption();
-    await PasswordCipher.init();
-
-    final ProviderContainer container = ProviderContainer();
-    _initLogger(container);
-
-    globalScope(Widget child) => EasyLocalization(
-      path: 'assets/translations',
-      supportedLocales: Constants.supportedLocales.values.toList(),
-      fallbackLocale: Constants.supportedLocales.values.first,
-      useFallbackTranslations: true,
-      child: UncontrolledProviderScope(container: container, child: child),
-    );
-
     if (kIsWeb) throw UnsupportedError('Web is not supported');
+
+    Widget Function(int viewId) root;
+    Widget Function(Widget child) globalScope;
+    try {
+      SharedPreferences.setPrefix('cliq.');
+      await EasyLocalization.ensureInitialized();
+      await KeyValueStore.init();
+      await CliqDatabase.initializeEncryption();
+      await PasswordCipher.init();
+
+      final ProviderContainer container = ProviderContainer();
+      _initLogger(container);
+
+      root = windowRoot;
+      globalScope = (child) => EasyLocalization(
+        path: 'assets/translations',
+        supportedLocales: Constants.supportedLocales.values.toList(),
+        fallbackLocale: Constants.supportedLocales.values.first,
+        useFallbackTranslations: true,
+        child: UncontrolledProviderScope(container: container, child: child),
+      );
+    } catch (error, stackTrace) {
+      // without this, a failed startup leaves the (hidden) window unshown
+      stderr.writeln('Failed to start cliq: $error\n$stackTrace');
+      root = (_) => _StartupErrorApp(error: error, stackTrace: stackTrace);
+      globalScope = (child) => child;
+    }
+
     if (PlatformUtils.isMobile) {
-      runApp(globalScope(windowRoot(0)));
+      runApp(globalScope(root(0)));
       return;
     }
 
@@ -87,7 +98,7 @@ void main() async {
           win.setTitleBarStyle(.hidden);
           win.completeShow();
         });
-        return windowRoot(viewId);
+        return root(viewId);
       },
       globalScope: globalScope,
       config: MultiAppConfig(
@@ -214,6 +225,34 @@ void _initLogger(ProviderContainer ref) {
           onError: (Object e) => debugPrint('Failed to save log: $e'),
         );
   });
+}
+
+/// Shown instead of the app when its startup fails.
+class _StartupErrorApp extends StatelessWidget {
+  final Object error;
+  final StackTrace stackTrace;
+
+  const new({required this.error, required this.stackTrace});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(brightness: Brightness.light),
+      darkTheme: ThemeData(brightness: Brightness.dark),
+      home: Scaffold(
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+            child: SelectableText(
+              'cliq failed to start.\n\n$error\n\n$stackTrace',
+              style: const TextStyle(fontFamily: 'IBMPlexMono', fontSize: 12),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class CliqApp extends StatefulHookConsumerWidget {
