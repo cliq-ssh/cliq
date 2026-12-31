@@ -796,10 +796,10 @@ packages:
     dependency: "direct main"
     description:
       name: lucide_flutter
-      sha256: bcf7e7a1e7de5c56a69a3f88cc0dc578f28e3d55aca1c0979637c9a5341bdcba
+      sha256: "63ffe0b1d02f99b67862c3e0e5c9a997fc9a8e8696977c3cc76ce3a6e66db0ba"
       url: "https://pub.dev"
     source: hosted
-    version: "1.97.0"
+    version: "1.98.0"
   macos_window_utils:
     dependency: "direct main"
     description:
