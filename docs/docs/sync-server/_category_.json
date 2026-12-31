@@ -1,0 +1,5 @@
+{
+  "label": "Sync Server",
+  "position": 5,
+  "link": { "type": "doc", "id": "sync-server/index" }
+}

@@ -52,20 +52,11 @@
   transform: translateX(2px);
 }
 
-.media {
-  overflow: hidden;
-  aspect-ratio: 16 / 10;
-  border: 1px solid var(--cliq-border);
-  border-radius: var(--cliq-radius-lg);
-  background: var(--cliq-card);
-  box-shadow: var(--cliq-shadow);
-}
-
+/* Screenshots bring their own window frame and shadow */
 .media img {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
 }
 
 @media screen and (max-width: 768px) {

@@ -12,7 +12,7 @@ export default function Hero() {
         <h1 className={styles.srOnly}>cliq</h1>
         <p className={styles.lead}>
           Open source SSH and SFTP client for desktop and mobile, with{' '}
-          <Link to="/docs/backend/quickstart" className={`${styles.leadLink} cliq-link`}>
+          <Link to="/docs/sync-server" className={`${styles.leadLink} cliq-link`}>
             sync through your own server
           </Link>
           .

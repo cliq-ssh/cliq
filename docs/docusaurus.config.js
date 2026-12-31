@@ -125,8 +125,12 @@ const config = {
             title: 'Docs',
             items: [
               {
-                label: 'Backend Deployment',
-                to: '/docs/backend/install/deployment',
+                label: 'Download',
+                to: '/docs/install',
+              },
+              {
+                label: 'Sync Server',
+                to: '/docs/sync-server',
               },
             ],
           },

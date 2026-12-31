@@ -3,7 +3,9 @@
   border-spacing: 0;
   border: 1px solid var(--cliq-border);
   border-radius: var(--cliq-radius-md);
-  overflow: hidden;
+  overflow: auto;
+  width: max-content;
+  max-width: 100%;
   font-size: 0.875rem;
 }
 
