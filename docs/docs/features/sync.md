@@ -55,6 +55,11 @@ identity of a host, move with it.
 cliq syncs on its own after each change. **Sync Now** in **Settings › Sync** syncs right away, and
 the status shows when the vault was last updated.
 
+Next to **Sync Now**, icons show how many hosts, identities, keys, known hosts and color
+schemes are in your synced vault.
+
+![The Sync settings with the account, Sync Now and the number of synced items](/img/screenshots/sync.webp)
+
 ## Log out
 
 Logging out removes all synced data from this device. It stays on the server, and you get it
