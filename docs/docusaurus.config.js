@@ -45,6 +45,10 @@ const config = {
       tagName: 'link',
       attributes: {rel: 'alternate icon', href: `${baseUrl}img/favicon.ico`},
     },
+    {
+      tagName: 'link',
+      attributes: {rel: 'apple-touch-icon', href: `${baseUrl}img/apple-touch-icon.png`},
+    },
   ],
 
   // Even if you don't use internationalization, you can use this field to set
@@ -97,7 +101,13 @@ const config = {
   /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
       // Replace with your project's social card
-      image: 'img/cliq-banner.png',
+      image: 'img/cliq-banner.gif',
+      metadata: [
+        {property: 'og:image:type', content: 'image/gif'},
+        {property: 'og:image:width', content: '2000'},
+        {property: 'og:image:height', content: '1000'},
+        {property: 'og:image:alt', content: 'cliq'},
+      ],
       colorMode: {
         respectPrefersColorScheme: true,
       },

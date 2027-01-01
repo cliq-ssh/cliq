@@ -1,9 +1,17 @@
 flutter_launcher_icons:
   image_path: assets/icon/icon.png
   android: 'ic_launcher'
+  adaptive_icon_background: assets/icon/android-background.png
+  adaptive_icon_foreground: assets/icon/android-foreground.png
+  adaptive_icon_monochrome: assets/icon/android-monochrome.png
   ios: true
+  remove_alpha_ios: true
+  image_path_ios_dark_transparent: assets/icon/icon-ios-dark.png
+  image_path_ios_tinted_grayscale: assets/icon/icon-ios-tinted.png
+  desaturate_tinted_to_grayscale_ios: true
   macos:
     generate: true
+    image_path: assets/icon/icon-macos.png
+  # windows/runner/resources/app_icon.ico is a copy of assets/icon/icon.ico (16–256px); this tool only writes one size
   windows:
-    generate: true
-  remove_alpha_ios: true
+    generate: false
