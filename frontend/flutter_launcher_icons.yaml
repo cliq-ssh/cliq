@@ -12,7 +12,6 @@ flutter_launcher_icons:
   macos:
     generate: true
     image_path: assets/icon/icon-macos.png
+  # windows/runner/resources/app_icon.ico is a copy of assets/icon/icon.ico (16–256px); this tool only writes one size
   windows:
-    generate: true
-    image_path: assets/icon/icon.png
-    icon_size: 256
+    generate: false
