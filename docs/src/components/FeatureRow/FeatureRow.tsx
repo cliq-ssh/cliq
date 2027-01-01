@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import ThemedImage from '@theme/ThemedImage';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import { ArrowRight } from 'lucide-react';
 import type { Feature } from '@site/src/data/features';
 
@@ -11,6 +12,7 @@ type Props = Required<Feature> & {
 };
 
 export default function FeatureRow({ title, to, text, image, reverse = false }: Props) {
+  const sources = { light: useBaseUrl(image.light), dark: useBaseUrl(image.dark) };
   return (
     <div className={clsx(styles.row, reverse && styles.reverse)}>
       <div>
@@ -23,7 +25,7 @@ export default function FeatureRow({ title, to, text, image, reverse = false }: 
       </div>
       <div className={styles.media}>
         <ThemedImage
-          sources={image}
+          sources={sources}
           alt={`${title} screenshot`}
           width={1600}
           height={1000}

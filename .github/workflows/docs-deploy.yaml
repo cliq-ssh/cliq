@@ -1,47 +1,202 @@
 name: "Docs: Deploy"
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'docs/**'
+  workflow_call:
+    inputs:
+      ref:
+        description: "Commit to build the docs from"
+        type: string
+        required: true
+      channel:
+        description: "edge or stable"
+        type: string
+        required: true
+      version:
+        description: "Release tag like v1.2.3, required for stable"
+        type: string
+        required: false
+        default: ''
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit or branch to build the docs from (default: the selected branch)"
+        type: string
+        required: false
+        default: ''
+      channel:
+        description: "Docs channel"
+        type: choice
+        required: true
+        default: edge
+        options:
+          - edge
+          - stable
+      version:
+        description: "Release tag like v1.2.3, required for stable"
+        type: string
+        required: false
+        default: ''
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: docs-deploy
-  cancel-in-progress: true
-
-defaults:
-  run:
-    working-directory: ./docs
+  contents: write
 
 jobs:
-  build:
+  publish:
+    name: Deploy ${{ inputs.channel }} docs
     runs-on: ubuntu-latest
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
+    env:
+      CHANNEL: ${{ inputs.channel }}
+      VERSION: ${{ inputs.version }}
     steps:
-      - name: Checkout repository
+      - name: Validate inputs
+        run: |
+          case "$CHANNEL" in
+            edge) ;;
+            stable)
+              if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                echo "::error::Stable docs need a release tag like v1.2.3, got '$VERSION'"
+                exit 1
+              fi
+              ;;
+            *)
+              echo "::error::Unknown docs channel '$CHANNEL'"
+              exit 1
+              ;;
+          esac
+
+      - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Lint and build documentation
         uses: ./.github/actions/docs-build
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: docs/build
+      # A worktree also works for the first run, before gh-pages exists
+      - name: Check out gh-pages
+        id: pages
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
+            git fetch --depth 1 origin +refs/heads/gh-pages:refs/remotes/origin/gh-pages
+            git worktree add -B gh-pages gh-pages origin/gh-pages
+          else
+            git worktree add --orphan -b gh-pages gh-pages
+          fi
+          # Drafts do not show up as releases yet, so archived versions decide
+          if [[ -f gh-pages/archive/versions.json ]] &&
+            [[ "$(jq length gh-pages/archive/versions.json)" -gt 0 ]]; then
+            echo "has-stable=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has-stable=false" >> "$GITHUB_OUTPUT"
+          fi
 
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
+      # Variables are set inline, the build runs in the docs container via dev/just
+      - name: Build edge documentation
+        if: inputs.channel == 'edge'
+        env:
+          NODE_ENV: production
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 2
+          max_attempts: 3
+          command: cd docs && DOCS_BASE_URL=/edge/ DOCS_VERSION=edge bash dev/just build
+
+      - name: Add edge documentation
+        if: inputs.channel == 'edge'
+        run: |
+          set -euo pipefail
+          rm -rf gh-pages/edge
+          cp -R docs/build gh-pages/edge
+
+      - name: Build archived documentation
+        if: inputs.channel == 'stable'
+        env:
+          NODE_ENV: production
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 2
+          max_attempts: 3
+          command: cd docs && DOCS_BASE_URL="/archive/${VERSION}/" DOCS_VERSION="${VERSION}" bash dev/just build
+
+      - name: Add archive and update versions.json
+        id: archive
+        if: inputs.channel == 'stable'
+        working-directory: gh-pages
+        run: |
+          set -euo pipefail
+          mkdir -p archive
+          rm -rf "archive/$VERSION"
+          cp -R ../docs/build "archive/$VERSION"
+
+          [ -f archive/versions.json ] || echo '[]' > archive/versions.json
+          jq -r '.[]' archive/versions.json | { cat; echo "$VERSION"; } |
+            sort -uVr | jq -R . | jq -s . > archive/versions.tmp
+          mv archive/versions.tmp archive/versions.json
+          cat archive/versions.json
+
+          # Publishing an older version must not replace the root
+          if [[ "$(jq -r '.[0]' archive/versions.json)" == "$VERSION" ]]; then
+            echo "newest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "newest=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The root serves the newest stable release, or edge until there is one
+      - name: Decide root
+        id: root
+        env:
+          HAS_STABLE: ${{ steps.pages.outputs.has-stable }}
+          NEWEST: ${{ steps.archive.outputs.newest }}
+        run: |
+          if [[ "$CHANNEL" == "edge" && "$HAS_STABLE" == "false" ]]; then
+            echo "replace=true" >> "$GITHUB_OUTPUT"
+            echo "version=edge" >> "$GITHUB_OUTPUT"
+          elif [[ "$CHANNEL" == "stable" && "$NEWEST" == "true" ]]; then
+            echo "replace=true" >> "$GITHUB_OUTPUT"
+            echo "version=latest" >> "$GITHUB_OUTPUT"
+          else
+            echo "replace=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build root documentation
+        if: steps.root.outputs.replace == 'true'
+        env:
+          NODE_ENV: production
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 2
+          max_attempts: 3
+          command: cd docs && DOCS_BASE_URL=/ DOCS_VERSION=${{ steps.root.outputs.version }} bash dev/just build
+
+      - name: Replace root
+        if: steps.root.outputs.replace == 'true'
+        working-directory: gh-pages
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name archive ! -name edge -exec rm -rf {} +
+          cp -R ../docs/build/. .
+
+      - name: Commit and push
+        working-directory: gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to publish"
+            exit 0
+          fi
+          if [[ "$CHANNEL" == "stable" ]]; then
+            MESSAGE="Publish docs for $VERSION"
+          else
+            MESSAGE="Publish edge docs ($(git -C .. rev-parse --short HEAD))"
+          fi
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "$MESSAGE"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages

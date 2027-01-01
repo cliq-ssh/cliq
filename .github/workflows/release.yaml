@@ -32,6 +32,11 @@ on:
         type: boolean
         required: false
         default: true
+      publish-docs:
+        description: "Build and publish the docs"
+        type: boolean
+        required: false
+        default: true
 
 concurrency:
   group: release
@@ -332,15 +337,28 @@ jobs:
       packages: write
       actions: read
 
+  # Edge and beta releases update the edge docs
+  publish-docs:
+    name: Publish docs
+    needs: [ builds-passed, bump-version, resolve-release ]
+    if: ${{ inputs.publish-docs }}
+    uses: ./.github/workflows/docs-deploy.yaml
+    with:
+      ref: ${{ needs.bump-version.outputs.sha || github.sha }}
+      channel: ${{ inputs.release-channel == 'prod' && 'stable' || 'edge' }}
+      version: ${{ inputs.release-channel == 'prod' && needs.resolve-release.outputs.release-tag || '' }}
+    permissions:
+      contents: write
+
   publish-passed:
     name: Publishing passed
-    needs: [ publish-ios, publish-macos, publish-backend-edge, publish-backend-beta, publish-backend-prod ]
+    needs: [ publish-ios, publish-macos, publish-backend-edge, publish-backend-beta, publish-backend-prod, publish-docs ]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
       - uses: re-actors/alls-green@release/v1
         with:
-          allowed-skips: publish-ios,publish-macos,publish-backend-edge,publish-backend-beta,publish-backend-prod
+          allowed-skips: publish-ios,publish-macos,publish-backend-edge,publish-backend-beta,publish-backend-prod,publish-docs
           jobs: ${{ toJSON(needs) }}
 
   release:
