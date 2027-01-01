@@ -25,11 +25,6 @@ You can find downloads, guides and all features on **[www.cliq.sh](https://www.c
 > [edge release](https://github.com/cliq-ssh/cliq/releases/tag/edge), which follows the latest
 > development state. Expect bugs and changes between builds.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/static/img/features/terminal-dark.webp">
-  <img src="docs/static/img/features/terminal-light.webp" alt="An SSH session in the cliq terminal">
-</picture>
-
 # What is cliq?
 
 cliq is an open source SSH and SFTP client for macOS, Windows, Linux, iOS and Android. It keeps your
@@ -110,3 +105,11 @@ This repository holds all parts of cliq:
 # License
 
 cliq is licensed under the [GNU Affero General Public License v3.0](LICENSE).
+
+# Contributors
+
+Thanks to everyone who has contributed to cliq!
+
+<a href="https://github.com/cliq-ssh/cliq/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=cliq-ssh/cliq" alt="Contributors to cliq">
+</a>
