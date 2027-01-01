@@ -3,3 +3,7 @@
 
 ARCHS = arm64
 EXCLUDED_ARCHS[sdk=macos*] = x86_64
+
+// multiview_desktop looks up its @_cdecl functions in the executable at runtime
+// App Store archives must keep global symbols
+STRIP_STYLE = non-global
