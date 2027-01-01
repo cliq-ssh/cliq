@@ -13,6 +13,7 @@ type Props = {
 };
 
 function versionLabel(version: string): string {
+  if (version === 'edge') return 'Edge';
   if (version === 'latest') return 'Latest';
   return version;
 }
@@ -42,8 +43,10 @@ export default function VersionSwitcher({ mobile, position }: Props) {
   const linkClass = mobile ? 'menu__link' : 'dropdown__link';
   const activeClass = mobile ? 'menu__link--active' : 'dropdown__link--active';
 
+  // Before the first stable release the root serves main, so only edge exists
   const items = [
-    { version: 'latest', base: '/' },
+    { version: 'edge', base: '/edge/' },
+    ...(tags.length > 0 ? [{ version: 'latest', base: '/' }] : []),
     ...tags.map((tag) => ({ version: tag, base: `/archive/${tag}/` })),
   ].map(({ version, base }) => ({
     type: 'html' as const,

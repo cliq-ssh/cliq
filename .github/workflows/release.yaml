@@ -343,10 +343,23 @@ jobs:
           allowed-skips: publish-ios,publish-macos,publish-backend-edge,publish-backend-beta,publish-backend-prod
           jobs: ${{ toJSON(needs) }}
 
-  release:
-    name: Create or update ${{ inputs.release-channel }} release
+  # Edge and beta releases update the edge docs
+  deploy-docs:
+    name: Deploy docs
     needs: [ publish-passed, bump-version, resolve-release ]
     if: ${{ always() && needs.publish-passed.result == 'success' && needs.bump-version.result == 'success' && needs.resolve-release.result == 'success' }}
+    uses: ./.github/workflows/docs-deploy.yaml
+    with:
+      ref: ${{ needs.bump-version.outputs.sha || github.sha }}
+      channel: ${{ inputs.release-channel == 'prod' && 'stable' || 'edge' }}
+      version: ${{ inputs.release-channel == 'prod' && needs.resolve-release.outputs.release-tag || '' }}
+    permissions:
+      contents: write
+
+  release:
+    name: Create or update ${{ inputs.release-channel }} release
+    needs: [ publish-passed, bump-version, resolve-release, deploy-docs ]
+    if: ${{ always() && needs.publish-passed.result == 'success' && needs.bump-version.result == 'success' && needs.resolve-release.result == 'success' && needs.deploy-docs.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
