@@ -1,0 +1,79 @@
+name: "Docs: Archive"
+
+# Keeps the docs of each production release at /archive/<tag>/ and lists it in
+# /archive/versions.json
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to archive, like v1.2.3"
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    # Only stable releases, no betas or edge
+    if: ${{ github.event_name == 'workflow_dispatch' || !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+    steps:
+      - name: Validate tag
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Only release tags like v1.2.3 are archived, got '$TAG'"
+            exit 1
+          fi
+          echo "DOCS_BASE_URL=/archive/$TAG/" >> "$GITHUB_ENV"
+          echo "DOCS_VERSION=$TAG" >> "$GITHUB_ENV"
+
+      - name: Checkout release
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Lint and build documentation
+        uses: ./.github/actions/docs-build
+
+      # Tags from before the docs supported archives would build for "/"
+      - name: Check base URL
+        run: |
+          if ! grep -q "/archive/$TAG/" docs/build/index.html; then
+            echo "::error::$TAG does not support archived docs (DOCS_BASE_URL was ignored)"
+            exit 1
+          fi
+
+      - name: Checkout gh-pages
+        uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          path: gh-pages
+
+      - name: Add archive and update versions.json
+        working-directory: gh-pages
+        run: |
+          set -euo pipefail
+          mkdir -p archive
+          rm -rf "archive/$TAG"
+          cp -R ../docs/build "archive/$TAG"
+
+          [ -f archive/versions.json ] || echo '[]' > archive/versions.json
+          jq -r '.[]' archive/versions.json | { cat; echo "$TAG"; } |
+            sort -uVr | jq -R . | jq -s . > archive/versions.tmp
+          mv archive/versions.tmp archive/versions.json
+          cat archive/versions.json
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add archive
+          git commit -m "Archive docs for $TAG"
+          git push

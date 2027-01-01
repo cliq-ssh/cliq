@@ -8,20 +8,18 @@ on:
       - 'docs/**'
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
-  group: docs-deploy
-  cancel-in-progress: true
+  group: gh-pages
+  cancel-in-progress: false
 
 defaults:
   run:
     working-directory: ./docs
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -30,18 +28,10 @@ jobs:
       - name: Lint and build documentation
         uses: ./.github/actions/docs-build
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5
+      # Archived releases live next to the latest docs
+      - name: Deploy to gh-pages
+        uses: JamesIves/github-pages-deploy-action@v4
         with:
-          path: docs/build
-
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
+          folder: docs/build
+          branch: gh-pages
+          clean-exclude: archive/

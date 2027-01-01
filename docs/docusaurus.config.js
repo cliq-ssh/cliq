@@ -8,6 +8,10 @@ import {themes as prismThemes} from 'prism-react-renderer';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
+// Set by CI for archived releases, served at /archive/<tag>/
+const baseUrl = process.env.DOCS_BASE_URL || '/';
+const docsVersion = process.env.DOCS_VERSION || 'latest';
+
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'cliq',
@@ -21,9 +25,10 @@ const config = {
 
   // Set the production url of your site here
   url: 'https://www.cliq.sh',
-  // Set the /<baseUrl>/ pathname under which your site is served
-  // For GitHub pages deployment, it is often '/<projectName>/'
-  baseUrl: '/',
+  baseUrl,
+  // Archives stay out of search engines
+  noIndex: baseUrl !== '/',
+  customFields: {docsVersion},
 
   // GitHub pages deployment config.
   // If you aren't using GitHub pages, you don't need these.
@@ -38,7 +43,7 @@ const config = {
   headTags: [
     {
       tagName: 'link',
-      attributes: {rel: 'alternate icon', href: '/img/favicon.ico'},
+      attributes: {rel: 'alternate icon', href: `${baseUrl}img/favicon.ico`},
     },
   ],
 
@@ -111,6 +116,7 @@ const config = {
             label: 'Documentation',
           },
           {to: '/blog', label: 'Blog', position: 'right'},
+          {type: 'custom-versionSwitcher', position: 'right'},
           {
             href: 'https://github.com/cliq-ssh/cliq',
             label: 'GitHub',
