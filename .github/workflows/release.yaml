@@ -32,6 +32,11 @@ on:
         type: boolean
         required: false
         default: true
+      publish-docs:
+        description: "Build and publish the docs"
+        type: boolean
+        required: false
+        default: true
 
 concurrency:
   group: release
@@ -332,22 +337,11 @@ jobs:
       packages: write
       actions: read
 
-  publish-passed:
-    name: Publishing passed
-    needs: [ publish-ios, publish-macos, publish-backend-edge, publish-backend-beta, publish-backend-prod ]
-    if: ${{ always() }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: re-actors/alls-green@release/v1
-        with:
-          allowed-skips: publish-ios,publish-macos,publish-backend-edge,publish-backend-beta,publish-backend-prod
-          jobs: ${{ toJSON(needs) }}
-
   # Edge and beta releases update the edge docs
-  deploy-docs:
-    name: Deploy docs
-    needs: [ publish-passed, bump-version, resolve-release ]
-    if: ${{ always() && needs.publish-passed.result == 'success' && needs.bump-version.result == 'success' && needs.resolve-release.result == 'success' }}
+  publish-docs:
+    name: Publish docs
+    needs: [ builds-passed, bump-version, resolve-release ]
+    if: ${{ inputs.publish-docs }}
     uses: ./.github/workflows/docs-deploy.yaml
     with:
       ref: ${{ needs.bump-version.outputs.sha || github.sha }}
@@ -355,6 +349,17 @@ jobs:
       version: ${{ inputs.release-channel == 'prod' && needs.resolve-release.outputs.release-tag || '' }}
     permissions:
       contents: write
+
+  publish-passed:
+    name: Publishing passed
+    needs: [ publish-ios, publish-macos, publish-backend-edge, publish-backend-beta, publish-backend-prod, publish-docs ]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: re-actors/alls-green@release/v1
+        with:
+          allowed-skips: publish-ios,publish-macos,publish-backend-edge,publish-backend-beta,publish-backend-prod,publish-docs
+          jobs: ${{ toJSON(needs) }}
 
   release:
     name: Create or update ${{ inputs.release-channel }} release
