@@ -45,7 +45,7 @@ sessions, unless a [host overrides it](./hosts.md#appearance-per-host).
 
 There are three ways to get more color schemes:
 
-- **Browse** the [iTerm2 Color Schemes](https://iterm2colorschemes.com/) collection and add any of
+- **Browse** the [iTerm2 Color Schemes](https://terminalthemes.com/) collection and add any of
   them. cliq ships them through our own package,
   [iterm2_color_schemes_dart](https://github.com/cliq-ssh/iterm2_color_schemes_dart), which you can
   also use in your own Dart and Flutter projects.
