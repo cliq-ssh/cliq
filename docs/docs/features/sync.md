@@ -7,6 +7,15 @@ sidebar_position: 8
 Sync keeps your hosts, identities and keys the same on all your devices. It needs a
 [sync server](/docs/sync-server) that you host yourself.
 
+:::warning[Early version]
+
+Sync is an early version and not reliable yet. Each sync replaces the whole vault with the latest copy, so changes made on another device in the meantime can be lost.
+
+Back up your data regularly by [exporting it](/docs/features/import-export), in addition to
+syncing.
+
+:::
+
 ## What gets synced
 
 - hosts and groups;
