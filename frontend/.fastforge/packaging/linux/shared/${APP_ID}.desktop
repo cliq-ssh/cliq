@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=${APP_DISPLAY_NAME}
+GenericName=${APP_DISPLAY_NAME}
+Comment=${APP_DESCRIPTION}
+Exec=${APP_BINARY_NAME} %U
+Icon=${APP_ID}
+Categories=System;Utility;
+Keywords=Application;Terminal;
+StartupNotify=true
+StartupWMClass=${APP_ID}
