@@ -358,8 +358,8 @@ jobs:
 
   release:
     name: Create or update ${{ inputs.release-channel }} release
-    needs: [ publish-passed, bump-version, resolve-release, deploy-docs ]
-    if: ${{ always() && needs.publish-passed.result == 'success' && needs.bump-version.result == 'success' && needs.resolve-release.result == 'success' && needs.deploy-docs.result == 'success' }}
+    needs: [ publish-passed, bump-version, resolve-release ]
+    if: ${{ always() && needs.publish-passed.result == 'success' && needs.bump-version.result == 'success' && needs.resolve-release.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
