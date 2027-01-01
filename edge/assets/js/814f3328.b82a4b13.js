@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkcliq_docs=self.webpackChunkcliq_docs||[]).push([["1833"],{5513(e){e.exports=JSON.parse('{"title":"Recent posts","items":[{"title":"Introducing Cliq","permalink":"/edge/blog/cliq-introduciton","unlisted":false,"date":"2025-01-15T00:00:00.000Z"}]}')}}]);

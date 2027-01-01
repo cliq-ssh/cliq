@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?><?xml-stylesheet type="text/xsl" href="atom.xsl"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+    <id>https://www.cliq.sh/edge/blog</id>
+    <title>cliq Blog</title>
+    <updated>2025-01-15T00:00:00.000Z</updated>
+    <generator>https://github.com/jpmonette/feed</generator>
+    <link rel="alternate" href="https://www.cliq.sh/edge/blog"/>
+    <subtitle>cliq Blog</subtitle>
+    <icon>https://www.cliq.sh/edge/img/favicon.svg</icon>
+    <entry>
+        <title type="html"><![CDATA[Introducing Cliq]]></title>
+        <id>https://www.cliq.sh/edge/blog/cliq-introduciton</id>
+        <link href="https://www.cliq.sh/edge/blog/cliq-introduciton"/>
+        <updated>2025-01-15T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[Your personal SSH and SFTP client. Coming soon!]]></summary>
+        <content type="html"><![CDATA[<p>Your personal SSH and SFTP client. Coming soon!</p>]]></content>
+        <author>
+            <name>Timon Klinkert</name>
+            <uri>https://github.com/DenuxPlays</uri>
+        </author>
+        <category label="Community" term="Community"/>
+    </entry>
+</feed>

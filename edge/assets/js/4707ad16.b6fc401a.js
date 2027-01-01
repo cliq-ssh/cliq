@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkcliq_docs=self.webpackChunkcliq_docs||[]).push([["490"],{9020(e){e.exports=JSON.parse('{"authors":[{"name":"Timon Klinkert","title":"Creator of cliq","url":"https://github.com/DenuxPlays","page":null,"key":"klinkert","count":1}]}')}}]);

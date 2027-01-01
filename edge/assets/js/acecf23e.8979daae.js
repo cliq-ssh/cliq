@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkcliq_docs=self.webpackChunkcliq_docs||[]).push([["3220"],{1912(e){e.exports=JSON.parse('{"blogBasePath":"/edge/blog","blogTitle":"Blog","authorsListPath":"/edge/blog/authors"}')}}]);
