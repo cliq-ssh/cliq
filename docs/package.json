@@ -37,7 +37,7 @@
     "@types/react": "^19.3.4",
     "@vale-cli/vale": "^3.33.2",
     "prettier": "3.10.3",
-    "typescript": "~5.9"
+    "typescript": "~7.1.2"
   },
   "browserslist": {
     "production": [
