@@ -11,14 +11,20 @@
     "clear": "docusaurus clear",
     "serve": "docusaurus serve",
     "write-translations": "docusaurus write-translations",
-    "write-heading-ids": "docusaurus write-heading-ids"
+    "write-heading-ids": "docusaurus write-heading-ids",
+    "typecheck": "tsc",
+    "format": "prettier --write src",
+    "format:check": "prettier --check src"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.2",
     "@docusaurus/preset-classic": "3.10.2",
     "@easyops-cn/docusaurus-search-local": "^0.55.3",
+    "@fontsource-variable/inter": "^6.0.2",
+    "@fontsource/ibm-plex-mono": "^6.0.2",
     "@mdx-js/react": "^3.1.1",
     "clsx": "^2.1.1",
+    "lucide-react": "^1.97.0",
     "prism-react-renderer": "^2.4.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -26,8 +32,12 @@
   "devDependencies": {
     "@docusaurus/faster": "3.10.2",
     "@docusaurus/module-type-aliases": "3.10.2",
+    "@docusaurus/tsconfig": "3.10.2",
     "@docusaurus/types": "3.10.2",
-    "@vale-cli/vale": "^3.33.2"
+    "@types/react": "^19.3.4",
+    "@vale-cli/vale": "^3.33.2",
+    "prettier": "3.10.3",
+    "typescript": "~5.9"
   },
   "browserslist": {
     "production": [

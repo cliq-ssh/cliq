@@ -1,0 +1,37 @@
+---
+sidebar_position: 3
+---
+
+import DownloadTable from '@site/src/components/DownloadTable/DownloadTable';
+
+# Linux
+
+<DownloadTable platforms={['linux']} />
+
+Pick **x64** for most PCs, and **ARM64** for ARM devices. `uname -m` prints `x86_64` or
+`aarch64`.
+
+## AppImage
+
+The AppImage runs on most distributions without installing anything:
+
+```bash
+chmod +x cliq-linux-x64.AppImage
+./cliq-linux-x64.AppImage
+```
+
+## Debian, Ubuntu and derivatives
+
+```bash
+sudo apt install ./cliq-linux-x64.deb
+```
+
+## Fedora, openSUSE and other RPM-based distributions
+
+```bash
+sudo dnf install ./cliq-linux-x64.rpm
+```
+
+On openSUSE, use `sudo zypper install` instead.
+
+Replace `x64` with `arm64` in the commands if you downloaded the ARM64 build.

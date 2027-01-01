@@ -8,11 +8,15 @@ import {themes as prismThemes} from 'prism-react-renderer';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
+// Set by CI for archived releases, served at /archive/<tag>/
+const baseUrl = process.env.DOCS_BASE_URL || '/';
+const docsVersion = process.env.DOCS_VERSION || 'latest';
+
 /** @type {import('@docusaurus/types').Config} */
 const config = {
-  title: 'cliq Documentation',
+  title: 'cliq',
   tagline: 'cliq - Open source SSH & SFTP client',
-  favicon: 'img/favicon.ico',
+  favicon: 'img/favicon.svg',
 
   // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
   future: {
@@ -21,9 +25,10 @@ const config = {
 
   // Set the production url of your site here
   url: 'https://www.cliq.sh',
-  // Set the /<baseUrl>/ pathname under which your site is served
-  // For GitHub pages deployment, it is often '/<projectName>/'
-  baseUrl: '/',
+  baseUrl,
+  // Archives stay out of search engines
+  noIndex: baseUrl !== '/',
+  customFields: {docsVersion},
 
   // GitHub pages deployment config.
   // If you aren't using GitHub pages, you don't need these.
@@ -32,6 +37,15 @@ const config = {
   trailingSlash: false,
 
   onBrokenLinks: 'throw',
+
+  clientModules: ['./src/fonts.ts'],
+
+  headTags: [
+    {
+      tagName: 'link',
+      attributes: {rel: 'alternate icon', href: `${baseUrl}img/favicon.ico`},
+    },
+  ],
 
   // Even if you don't use internationalization, you can use this field to set
   // useful metadata like html lang. For example, if your site is Chinese, you
@@ -88,7 +102,7 @@ const config = {
         respectPrefersColorScheme: true,
       },
       navbar: {
-        title: null,
+        title: 'cliq',
         logo: {
           alt: 'cliq logo',
           src: 'img/logo-light.svg',
@@ -98,10 +112,11 @@ const config = {
           {
             type: 'docSidebar',
             sidebarId: 'documentationSidebar',
-            position: 'left',
+            position: 'right',
             label: 'Documentation',
           },
-          {to: '/blog', label: 'Blog', position: 'left'},
+          {to: '/blog', label: 'Blog', position: 'right'},
+          {type: 'custom-versionSwitcher', position: 'right'},
           {
             href: 'https://github.com/cliq-ssh/cliq',
             label: 'GitHub',
@@ -110,14 +125,18 @@ const config = {
         ],
       },
       footer: {
-        style: 'dark',
+        style: 'light',
         links: [
           {
             title: 'Docs',
             items: [
               {
-                label: 'Backend Deployment',
-                to: '/docs/backend/install/deployment',
+                label: 'Download',
+                to: '/docs/install',
+              },
+              {
+                label: 'Sync Server',
+                to: '/docs/sync-server',
               },
             ],
           },

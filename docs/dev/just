@@ -13,4 +13,12 @@ cd_into_work_dir() {
     cd "${WORK_DIR}"
 }
 
-docker compose exec node just "$@"
+# Forward build settings for archived releases
+ENV_ARGS=()
+for var in DOCS_BASE_URL DOCS_VERSION; do
+    if [[ -n "${!var:-}" ]]; then
+        ENV_ARGS+=(-e "${var}=${!var}")
+    fi
+done
+
+docker compose exec ${ENV_ARGS[@]+"${ENV_ARGS[@]}"} node just "$@"

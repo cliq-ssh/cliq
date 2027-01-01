@@ -1,0 +1,47 @@
+---
+sidebar_position: 0
+sidebar_label: Download
+slug: /install
+---
+
+import DownloadTable from '@site/src/components/DownloadTable/DownloadTable';
+
+# Download
+
+cliq has no stable release yet. All downloads come from the
+[edge release](https://github.com/cliq-ssh/cliq/releases/tag/edge).
+
+:::warning[Edge builds]
+Edge builds are made from the latest development state and replaced with every new build, so
+they can contain bugs. Beta and stable releases will follow.
+:::
+
+## Desktop
+
+<DownloadTable />
+
+The desktop builds are not signed yet, so your system will warn you the first time you open
+cliq. The guides for [macOS](./macos.mdx), [Windows](./windows.mdx) and [Linux](./linux.mdx) show
+how to get past the warning.
+
+## Mobile and app stores
+
+| Platform | Status                                                                          |
+|----------|---------------------------------------------------------------------------------|
+| iOS      | TestFlight for selected testers. The App Store is planned.                      |
+| Android  | No build to download yet. Google Play is planned.                               |
+| macOS    | TestFlight for selected testers, with the sandboxed build. Homebrew is planned. |
+
+See [Mobile](./mobile.md) for details.
+
+## Sync server
+
+The [sync server](/docs/sync-server) is not needed to use cliq. To host your own, follow the
+[quickstart](/docs/sync-server/quickstart); it downloads these files for you.
+
+<DownloadTable platforms={['server']} />
+
+## Updating
+
+cliq does not update itself. To update, download the latest build from the table above and
+install it over your current version.

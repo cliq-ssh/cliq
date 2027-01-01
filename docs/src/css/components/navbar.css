@@ -1,0 +1,94 @@
+.navbar {
+  border-bottom: 1px solid var(--cliq-border);
+}
+
+.navbar__title {
+  font-weight: 600;
+}
+
+.navbar__items--right {
+  gap: 0;
+}
+
+.navbar__items--right > .navbar__item {
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+
+@media (min-width: 997px) {
+  .navbar__items--right > .navbar__link {
+    padding-left: 0.875rem;
+    padding-right: 0.875rem;
+  }
+}
+
+[class*='colorModeToggle'] {
+  margin: 0 0 0 1rem;
+}
+
+[class*='colorModeToggle'][class*='toggle_'] {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+[class*='colorModeToggle'] [class*='toggleButton'] {
+  border: 1px solid var(--cliq-border);
+  border-radius: var(--cliq-radius-md);
+  color: var(--cliq-foreground);
+  background: transparent;
+}
+
+[class*='colorModeToggle'] [class*='toggleButton']:hover {
+  background: var(--cliq-muted);
+}
+
+[class*='systemToggleIcon'] {
+  display: none !important;
+}
+
+[data-theme-choice='system'][data-theme='light'] [class*='lightToggleIcon'],
+[data-theme-choice='system'][data-theme='dark'] [class*='darkToggleIcon'] {
+  display: initial;
+}
+
+[class*='navbarSearchContainer'] {
+  padding-left: 0;
+  margin-left: 0.5rem;
+}
+
+.navbar .navbar__search {
+  margin-left: 0;
+}
+
+.navbar__search-input {
+  height: 2.25rem;
+  border: 1px solid var(--cliq-border);
+  border-radius: var(--cliq-radius-md);
+  background: transparent;
+  color: var(--cliq-foreground);
+  font-size: 0.875rem;
+}
+
+.navbar__search-input::placeholder {
+  color: var(--cliq-muted-foreground);
+}
+
+.navbar__search > svg {
+  color: var(--cliq-muted-foreground);
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m21 21-4.34-4.34'/><circle cx='11' cy='11' r='8'/></svg>")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m21 21-4.34-4.34'/><circle cx='11' cy='11' r='8'/></svg>")
+    center / contain no-repeat;
+}
+
+.navbar__search > svg path {
+  display: none;
+}
+
+.navbar__search kbd {
+  background: transparent;
+  border: 1px solid var(--cliq-border);
+  box-shadow: none;
+  color: var(--cliq-muted-foreground);
+}

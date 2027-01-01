@@ -1,20 +1,31 @@
 ### Step 1 - Download the required files
 
-Create a directory of your choice (e.g. `./cliq-backend`) and download the following files into it.
-Download [`compose.yaml`](https://github.com/cliq-ssh/cliq/releases/latest/download/compose.yaml) and [
-`example.env`](https://github.com/cliq-ssh/cliq/releases/latest/download/example.env) by running the following
+Create a directory of your choice (e.g. `./cliq-sync-server`) and download the following files into it.
+Download [`compose.yaml`](https://github.com/cliq-ssh/cliq/releases/download/edge/compose.yaml) and [
+`example.env`](https://github.com/cliq-ssh/cliq/releases/download/edge/example.env) by running the following
 commands:
 
 ```bash title="Get compose.yaml file"
-wget -O compose.yaml https://github.com/cliq-ssh/cliq/releases/latest/download/compose.yaml
+wget -O compose.yaml https://github.com/cliq-ssh/cliq/releases/download/edge/compose.yaml
 ```
 
 ```bash title="Get .env file"
-wget -O .env https://github.com/cliq-ssh/cliq/releases/latest/download/example.env
+wget -O .env https://github.com/cliq-ssh/cliq/releases/download/edge/example.env
 ```
 
-Alternatively, you can download the files from the [latest release](https://github.com/cliq-ssh/cliq/releases/latest),
+Alternatively, you can download the files from the [edge release](https://github.com/cliq-ssh/cliq/releases/tag/edge),
 in that case ensure to rename `example.env` to `.env`.
+
+:::warning[Edge image]
+There is no stable release yet. Until there is, the downloaded `compose.yaml` refers to an image that
+does not exist. Point it at the edge image instead:
+
+```bash title="Use the edge image"
+sed -i 's|image: ghcr.io/cliq-ssh/backend:.*|image: ghcr.io/cliq-ssh/backend-dev:edge|' compose.yaml
+```
+
+Edge images are built from the latest development state. See [Edge images](/docs/sync-server/install/deployment.mdx#edge-images).
+:::
 
 ### Step 2 - Populate the `.env` file with custom values
 
@@ -23,22 +34,22 @@ in that case ensure to rename `example.env` to `.env`.
 - Populate `POSTGRES_PASSWORD` with a random string of at least 32 characters.
 
 If you want to use email features, populate the mail settings as well.
-See [Email-Configuration](/docs/backend/configuration.md) for details.
+See [Email-Configuration](/docs/sync-server/configuration.md) for details.
 
-### Step 3 - Start the backend
+### Step 3 - Start the sync server
 
-Run the following command to start the backend:
+Run the following command to start the sync server:
 
-```bash title="Start the backend"
+```bash title="Start the sync server"
 docker compose up -d
 ```
 
 ### Step 4 - Production-ready
 
 :::info
-More information about the production-ready setup can be found in the [deployment](/docs/backend/install/deployment.mdx) docs.
+More information about the production-ready setup can be found in the [deployment](/docs/sync-server/install/deployment.mdx) docs.
 :::
 
 :::info
-You should put the backend behind a [reverse proxy](/docs/backend/install/reverse-proxy.md)!
+You should put the sync server behind a [reverse proxy](/docs/sync-server/install/reverse-proxy.md)!
 :::

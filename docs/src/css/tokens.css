@@ -1,0 +1,85 @@
+:root {
+  --cliq-background: #ffffff;
+  --cliq-foreground: #0a0a0a;
+  --cliq-muted: #f5f5f5;
+  --cliq-muted-foreground: #737373;
+  --cliq-border: #e5e5e5;
+  --cliq-card: #ffffff;
+  --cliq-blue-rgb: 20, 71, 230;
+  --cliq-destructive: #e7000b;
+  --cliq-warning: #d97706;
+
+  --cliq-radius-sm: 8px;
+  --cliq-radius-md: 10px;
+  --cliq-radius-lg: 14px;
+  --cliq-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+
+  --ifm-color-primary: #1447e6;
+  --ifm-color-primary-dark: #1240cf;
+  --ifm-color-primary-darker: #113cc4;
+  --ifm-color-primary-darkest: #0e32a1;
+  --ifm-color-primary-light: #2b5bea;
+  --ifm-color-primary-lighter: #3866eb;
+  --ifm-color-primary-lightest: #5b81ee;
+
+  --ifm-background-color: var(--cliq-background);
+  --ifm-background-surface-color: var(--cliq-background);
+  --ifm-font-color-base: var(--cliq-foreground);
+  --ifm-color-emphasis-300: var(--cliq-border);
+  --ifm-toc-border-color: var(--cliq-border);
+  --ifm-hr-border-color: var(--cliq-border);
+  --ifm-table-border-color: var(--cliq-border);
+  --ifm-table-stripe-background: transparent;
+
+  --ifm-font-family-base: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ifm-font-family-monospace: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ifm-heading-font-weight: 600;
+  --ifm-font-size-base: 15px;
+  --ifm-line-height-base: 1.65;
+
+  --ifm-global-radius: var(--cliq-radius-md);
+  --ifm-button-border-radius: var(--cliq-radius-md);
+  --ifm-global-shadow-lw: none;
+  --ifm-navbar-shadow: none;
+  --ifm-navbar-background-color: var(--cliq-background);
+  --ifm-footer-background-color: var(--cliq-background);
+  --ifm-menu-color-background-active: var(--cliq-muted);
+  --ifm-menu-color-background-hover: var(--cliq-muted);
+
+  --ifm-code-font-size: 90%;
+  --ifm-code-background: var(--cliq-muted);
+  --ifm-code-border-radius: 6px;
+  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.06);
+}
+
+[data-theme='dark'] {
+  --cliq-background: #0a0a0a;
+  --cliq-foreground: #fafafa;
+  --cliq-muted: #262626;
+  --cliq-muted-foreground: #a1a1a1;
+  --cliq-border: rgba(255, 255, 255, 0.1);
+  --cliq-card: #171717;
+  --cliq-blue-rgb: 43, 127, 255;
+  --cliq-destructive: #ff6467;
+  --cliq-warning: #fbbf24;
+
+  --ifm-color-primary: #2b7fff;
+  --ifm-color-primary-dark: #1170ff;
+  --ifm-color-primary-darker: #0569ff;
+  --ifm-color-primary-darkest: #0057d9;
+  --ifm-color-primary-light: #4a92ff;
+  --ifm-color-primary-lighter: #579aff;
+  --ifm-color-primary-lightest: #7fb2ff;
+
+  --docusaurus-highlighted-code-line-bg: rgba(255, 255, 255, 0.08);
+}
+
+:root {
+  --ifm-menu-link-sublist-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m18 15-6-6-6 6'/></svg>");
+  --ifm-breadcrumb-separator: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m9 18 6-6-6-6'/></svg>");
+  --ifm-breadcrumb-separator-size: 0.875rem;
+}
+
+:root {
+  --ifm-link-hover-decoration: none;
+}

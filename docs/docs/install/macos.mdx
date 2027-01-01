@@ -1,0 +1,42 @@
+---
+sidebar_position: 1
+---
+
+import DownloadTable from '@site/src/components/DownloadTable/DownloadTable';
+
+# macOS
+
+<DownloadTable platforms={['macos']} />
+
+A Homebrew package is planned.
+
+## Which version to choose
+
+There are two builds. Both need a Mac with Apple silicon (M1 or later) and macOS 12 or later. Intel
+Macs are not supported.
+
+- **`cliq-macos.dmg`** is the full version. Pick this one unless you have a reason not to.
+- **`cliq-macos-sandboxed.dmg`** runs in the macOS App Sandbox. It is the same build that testers get through TestFlight.
+  The sandbox does not let it start programs or read your files freely, so it has no
+  [local terminal](/docs/features/terminal#local-terminal) and no local file browser.
+
+## Install
+
+1. Open the downloaded DMG.
+2. Drag **cliq** into the **Applications** folder.
+
+## Opening cliq for the first time
+
+The build is not signed with an Apple Developer ID yet, so macOS blocks it the first time.
+
+1. Open **Applications**, right-click **cliq** and choose **Open**.
+2. Confirm with **Open** in the dialog.
+
+If macOS says the app is damaged or still refuses to open it, remove the quarantine flag that it
+added to the download:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/cliq.app
+```
+
+You only need to do this once per installed build.

@@ -1,0 +1,33 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.25rem;
+  padding: 0 1rem;
+  border-radius: var(--cliq-radius-md);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: none;
+}
+
+.button--secondary:not(.button--outline) {
+  --ifm-button-background-color: var(--cliq-muted);
+  --ifm-button-border-color: var(--cliq-muted);
+  --ifm-button-color: var(--cliq-foreground);
+}
+
+.button--outline {
+  --ifm-button-border-color: var(--cliq-border);
+  --ifm-button-background-color: transparent;
+  --ifm-button-color: var(--cliq-foreground);
+  border-width: 1px;
+}
+
+.button--outline:hover,
+.button--outline.button--active {
+  --ifm-button-background-color: var(--cliq-muted);
+  --ifm-button-border-color: var(--cliq-border);
+  --ifm-button-color: var(--cliq-foreground);
+}

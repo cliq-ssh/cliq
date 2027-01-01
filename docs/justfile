@@ -10,3 +10,12 @@ build:
 lint:
     npx vale sync
     npx vale docs src/pages blog README.md static/deploy/docker/README.md
+
+typecheck:
+    npm run typecheck
+
+format:
+    npm run format
+
+format-check:
+    npm run format:check

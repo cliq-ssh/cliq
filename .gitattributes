@@ -1,8 +1,9 @@
-* eol=lf
+* text=auto eol=lf
 /gradlew text eol=lf
 *.bat text eol=crlf
 *.jar binary
 *.png binary
+*.webp binary
 *.ttf binary
 *.ico binary
 *.icns binary

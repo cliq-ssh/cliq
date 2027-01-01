@@ -1,2 +1,6 @@
 accept:
   - cliq: {ignorecase: true}
+  - Ghostty: {ignorecase: true}
+  - libghostty
+  - Scrollback: {ignorecase: true}
+  - Weblate

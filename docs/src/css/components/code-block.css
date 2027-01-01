@@ -1,0 +1,30 @@
+.theme-code-block {
+  border: 1px solid var(--cliq-border);
+  border-radius: var(--cliq-radius-md);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.theme-code-block pre[class*='language-'] {
+  border: none;
+  border-radius: 0;
+}
+
+.theme-code-block [class*='codeBlockTitle'] {
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--cliq-border);
+  background: var(--cliq-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--cliq-muted-foreground);
+}
+
+.theme-code-block [class*='buttonGroup'] button {
+  border: 1px solid var(--cliq-border);
+  border-radius: var(--cliq-radius-sm);
+  background: var(--cliq-background);
+}
+
+.theme-code-block [class*='buttonGroup'] button:hover {
+  background: var(--cliq-muted);
+}

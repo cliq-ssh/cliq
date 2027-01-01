@@ -1,0 +1,13 @@
+code {
+  border: 1px solid var(--cliq-border);
+  vertical-align: baseline;
+}
+
+pre code {
+  border: none;
+}
+
+svg[fill='none'][stroke='currentColor'] {
+  fill: none;
+  stroke: currentColor;
+}
