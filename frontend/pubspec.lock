@@ -430,7 +430,7 @@ packages:
     description:
       path: "packages/flterm"
       ref: main
-      resolved-ref: "49e67053bc00dd615432d890058b02bb083fea4a"
+      resolved-ref: a46252142a2bd2309137f904bc5c752eaf3087df
       url: "https://github.com/cliq-ssh/libghostty"
     source: git
     version: "0.0.6"
@@ -764,7 +764,7 @@ packages:
     description:
       path: "packages/libghostty"
       ref: main
-      resolved-ref: "49e67053bc00dd615432d890058b02bb083fea4a"
+      resolved-ref: a46252142a2bd2309137f904bc5c752eaf3087df
       url: "https://github.com/cliq-ssh/libghostty"
     source: git
     version: "0.0.13"
