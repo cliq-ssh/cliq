@@ -1,0 +1,12 @@
+Package: ${PACKAGE_NAME}
+Version: ${PACKAGE_VERSION}
+Architecture: ${PACKAGE_ARCH}
+Maintainer: ${APP_MAINTAINER}
+Uploaders: Timon Klinkert <timon.klinkert@denux.dev>
+Section: x11
+Priority: optional
+Essential: no
+Homepage: ${APP_HOMEPAGE}
+Depends: ${shlibs:Depends}, libgtk-3-0
+Description: ${APP_DESCRIPTION}
+ Open source SSH & SFTP client, for mobile and desktop.
