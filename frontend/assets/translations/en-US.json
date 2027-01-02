@@ -66,6 +66,7 @@
     "brand_color": "Brand Color",
     "cannot_connect_username_missing": "Cannot connect: Username is missing",
     "color_placeholder": "#RRGGBB",
+    "color_scheme_overrides": "Color Scheme Overrides",
     "connect_sftp": "Connect via SFTP",
     "connect_ssh": "Connect via SSH",
     "connecting_to": "Connecting to <b>{}</b>",
@@ -87,7 +88,6 @@
     "port": "Port",
     "port_placeholder": "22",
     "random_color": "Random Color",
-    "color_scheme_overrides": "Color Scheme Overrides",
     "title": "Connections",
     "ungrouped": "Ungrouped",
     "update_fingerprint_accept": "Accept",
@@ -295,6 +295,10 @@
       },
       "title": "Appearance"
     },
+    "color_schemes": {
+      "subtitle": "Customize the color scheme of the terminal.",
+      "title": "Color Schemes"
+    },
     "experimental": {
       "title": "Experimental"
     },
@@ -410,10 +414,6 @@
         "overrides_description": "Connections that override the above settings. You can <b>revert (<undoIcon/>)</b> the overrides to the default settings.",
         "overrides_revert": "Revert"
       }
-    },
-    "color_schemes": {
-      "subtitle": "Customize the color scheme of the terminal.",
-      "title": "Color Schemes"
     },
     "title": "Settings"
   },
