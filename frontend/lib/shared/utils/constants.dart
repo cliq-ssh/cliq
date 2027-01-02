@@ -11,6 +11,7 @@ final class Constants {
   static const String githubUrl = 'https://github.com/cliq-ssh/cliq';
   static const String githubCreateIssueUrl = '$githubUrl/issues/new';
   static const String weblateUrl = 'https://i18n.cliq.sh/projects/cliq';
+  static const String docsUrl = 'https://www.cliq.sh/docs/welcome';
 
   static const defaultMaxScrollbackLines = 2_000;
   static const minScrollbackLines = 0;

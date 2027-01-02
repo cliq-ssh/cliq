@@ -250,6 +250,7 @@ final class const Commons._() {
   static Future<void> launchGitHubCreateIssueUrl() =>
       _launchUrl(Constants.githubCreateIssueUrl);
   static Future<void> launchWeblateUrl() => _launchUrl(Constants.weblateUrl);
+  static Future<void> launchDocsUrl() => _launchUrl(Constants.docsUrl);
 
   static Future<void> _launchUrl(String url) async {
     if (!await launchUrl(Uri.parse(url))) {

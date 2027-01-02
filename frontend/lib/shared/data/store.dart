@@ -193,9 +193,7 @@ enum StoreKey<T> {
 
   // Enums
   static T? _enumFromValue<T extends Enum>(String? value, List<T> values) =>
-      value == null
-      ? null
-      : values.firstWhere((element) => element.name == value);
+      values.where((e) => e.name == value).firstOrNull;
 
   static String? _enumToValue<T extends Enum>(dynamic value) =>
       value is T? ? value?.name : null;

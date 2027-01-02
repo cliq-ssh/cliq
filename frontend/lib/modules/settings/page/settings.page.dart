@@ -10,6 +10,7 @@ import 'package:cliq/modules/settings/page/licenses.page.dart';
 import 'package:cliq/modules/settings/page/logs_settings.page.dart';
 import 'package:cliq/modules/settings/page/shortcuts_settings.page.dart';
 import 'package:cliq/modules/settings/page/sync_settings.page.dart';
+import 'package:cliq/modules/settings/page/terminal_color_scheme_settings.page.dart';
 import 'package:cliq/modules/settings/page/terminal_settings.page.dart';
 import 'package:cliq/modules/settings/provider/sync.provider.dart';
 import 'package:cliq/modules/settings/ui/version_indicator.dart';
@@ -162,9 +163,9 @@ class const _SettingsOverview() extends HookConsumerWidget {
                             settingsPage: const KnownHostsSettingsPage(),
                           ),
                           buildSettingsTile(
-                            prefix: LucideIcons.terminal,
+                            prefix: LucideIcons.palette,
                             suffix: LucideIcons.chevronRight,
-                            settingsPage: const TerminalSettingsPage(),
+                            settingsPage: const ColorSchemesSettingsPage(),
                           ),
                         ],
                       ),
@@ -176,6 +177,11 @@ class const _SettingsOverview() extends HookConsumerWidget {
                             prefix: LucideIcons.palette,
                             suffix: LucideIcons.chevronRight,
                             settingsPage: const AppearanceSettingsPage(),
+                          ),
+                          buildSettingsTile(
+                            prefix: LucideIcons.terminal,
+                            suffix: LucideIcons.chevronRight,
+                            settingsPage: const TerminalSettingsPage(),
                           ),
                           buildSettingsTile(
                             prefix: LucideIcons.languages,
@@ -217,6 +223,12 @@ class const _SettingsOverview() extends HookConsumerWidget {
                             prefix: LucideIcons.scale,
                             suffix: LucideIcons.chevronRight,
                             settingsPage: const LicenseSettingsPage(),
+                          ),
+                          FTile(
+                            prefix: const Icon(LucideIcons.bookText),
+                            suffix: const Icon(LucideIcons.externalLink),
+                            title: Text('common.documentation'.tr()),
+                            onPress: () => Commons.launchDocsUrl(),
                           ),
                           FTile(
                             prefix: const Icon(SimpleIcons.github),

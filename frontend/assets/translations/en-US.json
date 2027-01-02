@@ -34,6 +34,7 @@
     "delete_all": "Delete All",
     "deselect_all": "Deselect All",
     "developer": "Developer",
+    "documentation": "Documentation",
     "duplicate": "Duplicate",
     "edit": "Edit",
     "export": "Export",
@@ -86,7 +87,7 @@
     "port": "Port",
     "port_placeholder": "22",
     "random_color": "Random Color",
-    "terminal_theme_overrides": "Terminal Theme Overrides",
+    "color_scheme_overrides": "Color Scheme Overrides",
     "title": "Connections",
     "ungrouped": "Ungrouped",
     "update_fingerprint_accept": "Accept",
@@ -409,6 +410,10 @@
         "overrides_description": "Connections that override the above settings. You can <b>revert (<undoIcon/>)</b> the overrides to the default settings.",
         "overrides_revert": "Revert"
       }
+    },
+    "color_schemes": {
+      "subtitle": "Customize the color scheme of the terminal.",
+      "title": "Color Schemes"
     },
     "title": "Settings"
   },

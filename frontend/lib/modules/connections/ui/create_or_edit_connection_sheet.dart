@@ -435,7 +435,7 @@ class CreateOrEditConnectionSheet extends HookConsumerWidget {
 
     FAccordionItem buildThemeItem() {
       return FAccordionItem(
-        title: Text('connections.terminal_theme_overrides'.tr()),
+        title: Text('connections.color_scheme_overrides'.tr()),
         child: Padding(
           padding: const .symmetric(vertical: 20),
           child: Column(
