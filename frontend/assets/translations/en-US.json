@@ -34,6 +34,7 @@
     "delete_all": "Delete All",
     "deselect_all": "Deselect All",
     "developer": "Developer",
+    "documentation": "Documentation",
     "duplicate": "Duplicate",
     "edit": "Edit",
     "export": "Export",
@@ -65,6 +66,7 @@
     "brand_color": "Brand Color",
     "cannot_connect_username_missing": "Cannot connect: Username is missing",
     "color_placeholder": "#RRGGBB",
+    "color_scheme_overrides": "Color Scheme Overrides",
     "connect_sftp": "Connect via SFTP",
     "connect_ssh": "Connect via SSH",
     "connecting_to": "Connecting to <b>{}</b>",
@@ -86,7 +88,6 @@
     "port": "Port",
     "port_placeholder": "22",
     "random_color": "Random Color",
-    "terminal_theme_overrides": "Terminal Theme Overrides",
     "title": "Connections",
     "ungrouped": "Ungrouped",
     "update_fingerprint_accept": "Accept",
@@ -293,6 +294,10 @@
         "title": "Theme Mode"
       },
       "title": "Appearance"
+    },
+    "color_schemes": {
+      "subtitle": "Customize the color scheme of the terminal.",
+      "title": "Color Schemes"
     },
     "experimental": {
       "title": "Experimental"
